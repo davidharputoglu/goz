@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fingerprint Viewer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>🔍 Fingerprint Viewer</h1>
+    <p class="subtitle">Ce que les sites web peuvent voir de vous — via JavaScript uniquement.</p>
+  </header>
+
+  <div id="status" class="status">Analyse en cours…</div>
+
+  <div class="toolbar">
+    <button id="btn-refresh">↻ Réanalyser</button>
+    <button id="btn-copy">📋 Copier (JSON)</button>
+    <button id="btn-csv">⬇ Export CSV</button>
+    <span id="entropy-badge" class="badge"></span>
+  </div>
+
+  <main id="results"></main>
+
+  <footer>
+    <details>
+      <summary>ℹ️ À propos &amp; limites</summary>
+      <p>Cette extension collecte localement les mêmes informations que n'importe quel script
+      présent sur un site web (navigator, canvas, WebGL, fonts, etc.) et calcule une empreinte
+      unique (hash SHA-256). Si deux sites voient la même empreinte, ils peuvent vous suivre
+      entre leurs pages — même sans cookies.</p>
+      <p><strong>Limites :</strong> cette analyse ne couvre pas les données visibles côté serveur
+      (adresse IP, en-têtes HTTP, User-Agent envoyé au serveur, TLS/JA3, latence réseau) ni les
+      trackers réseau. Pour cela, utilisez des outils comme Cover Your Tracks (EFF),
+      Browserleaks ou Wireshark.</p>
+      <p>Aucune donnée n'est stockée ni envoyée ailleurs que dans cette fenêtre.</p>
+    </details>
+  </footer>
+
+  <script src="collect.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
