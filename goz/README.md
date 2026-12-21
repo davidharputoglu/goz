@@ -1,555 +1,681 @@
-# 👁 GÖZ — extension vie privée (Firefox, Chrome, Edge, Brave, Opera)
+# 👁 GÖZ — See what websites see about you
 
-> **GÖZ** signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
+> **GÖZ** means “the eye” in Turkish.
 
-**Version 0.1** · Firefox + Chrome, Edge, Brave, Opera, Vivaldi · 100 % local · Licence MIT
-**Langues** : anglais (par défaut), français, turc — automatiques selon le navigateur, ou choix manuel dans la popup
+**🇬🇧 English** · [🇫🇷 Français](#-français) · [🇹🇷 Türkçe](#-türkçe)
 
-GÖZ est une extension de navigateur qui affiche **tout ce qu'un site web peut lire de
-votre navigateur** via JavaScript (le « fingerprinting » ou empreinte numérique), puis
-calcule une **empreinte globale SHA-256**.
+**Version 0.1.0** · Firefox 78+ · Chrome, Edge, Brave, Opera, Vivaldi · 100 % local · MIT License
 
-- **Firefox** : Firefox 78+ (Manifest V2, API WebExtensions).
-- **Chrome, Edge, Brave, Opera, Vivaldi** : même code avec le manifeste Manifest V3
-  (`goz/manifest.chrome.json`). Safari demande une conversion avec Xcode sur macOS.
-- **Langue** : un menu dans la popup permet de choisir Automatique (langue du
-  navigateur), English, Français ou Türkçe. Le choix est mémorisé.
-- **100 % local** : l'analyse tourne dans la popup. Aucune donnée n'est envoyée à un serveur GÖZ.
-  Le panneau réseau interroge `api.ipify.org` (IP publique seule) et `httpbin.org/header`
-  (en-têtes réellement envoyés). La ville approximative via `ipwho.is` est une option : elle
-  n'est activée que si vous cochez la case dans le panneau réseau (décochée par défaut).
-  Les sites de test externes listés dans la popup ne sont contactés que si vous cliquez dessus.
-- **Licence** : MIT (voir [LICENSE](LICENSE)).
+This README is available in three languages: 🇬🇧 English (first), 🇫🇷 French, and 🇹🇷 Turkish.
 
-## Table des matières
+---
 
-- [📝 Changelog](#-changelog)
-- [🔍 Pourquoi GÖZ ?](#-pourquoi-göz-)
-- [✨ Fonctionnalités v0.1](#-fonctionnalités-v01)
-- [✅ Le verdict OUI, PARTIEL ou NON](#-le-verdict-oui-partiel-ou-non)
-- [🚫 Limites honnêtes](#-limites-honnêtes)
-- [🛠 Installation](#-installation)
-- [▶️ Utilisation](#-utilisation)
-- [📁 Structure du projet](#-structure-du-projet)
-- [📦 Emballer et distribuer](#-emballer-et-distribuer)
-- [👩‍💻 Développement](#-développement)
-- [🗺 Feuille de route et TODO](#-feuille-de-route-et-todo)
-- [🌐 Portage vers Chrome](#-portage-vers-chrome)
-- [❓ FAQ](#-faq)
-- [🔗 Ressources externes](#-ressources-externes)
-- [🤝 Contribuer](#-contribuer)
-- [👤 Auteur et crédits](#-auteur-et-crédits)
-- [📄 Licence](#-licence)
+## 🇬🇧 English
 
-## 🔍 Pourquoi GÖZ ?
+### About GÖZ
 
-Un site web peut lancer de petits programmes dans votre navigateur. Ces programmes
-lisent des informations que votre navigateur expose librement :
+**GÖZ** is a privacy extension for Firefox and Chromium browsers. It shows what a
+website can learn about your browser through JavaScript — the **digital fingerprint**
+(or *fingerprinting*) — and what the server receives without JavaScript. It also
+gives simple answers to 13 common questions and computes one global SHA-256
+fingerprint. **Everything is analysed on your device.**
 
-- votre écran, votre système, votre navigateur, vos langues, votre fuseau horaire ;
-- le dessin exact de votre carte graphique (Canvas, WebGL) ;
-- le son que produit votre carte son (AudioContext) ;
-- les polices installées, les API disponibles, la vitesse de votre processeur.
+A website can read, for example:
 
-Aucune de ces données n'est secrète. Mais **la combinaison** de toutes ces données est
-souvent unique. Deux sites qui reçoivent la même combinaison peuvent vous reconnaître
-sans cookie, même après un redémarrage du navigateur. C'est le **fingerprinting**.
+- your screen, operating system, browser, languages and time zone;
+- what your graphics card draws (Canvas, WebGL);
+- what your sound card produces (AudioContext);
+- your installed fonts, available device APIs and approximate CPU speed.
 
-GÖZ fait ce constat pour vous : il rejoue les mêmes lectures localement, les classe par
-niveau de risque et calcule votre **empreinte globale SHA-256**. Si deux sites
-obtiennent le même hash, ils peuvent vous suivre. Changez vos préférences ou vos
-extensions, et le hash change.
+Each value is not secret. But **the combination** is often unique. Two sites that
+receive the same combination can recognise you without cookies, even after a browser
+restart. GÖZ replays these reads locally, classifies them by risk and shows your hash.
+Change your settings or extensions, and the hash changes.
 
-## ✨ Fonctionnalités v0.1
+### Features (version 0.1.0)
 
-| # | Bloc | Ce qu'il fait |
-|---|---|---|
-| 1 | ❓ Panneau QA « Est-ce que les sites le savent ? » | 13 questions courantes, réponses en langage simple avec verdict **OUI / PARTIEL / NON**, dans la langue choisie |
-| 2 | 🧬 Empreinte JavaScript | 12 sections de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing, WebRTC et Client Hints, Cohérence (anti-falsification) |
-| 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
-| 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
-| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, ville approximative en option (case à cocher dans le panneau, via `ipwho.is`, désactivée par défaut), en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
-| 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
-| 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
-| 8 | 🌍 Langues | Interface en anglais, français et turc ; langue automatique selon le navigateur ou choix manuel dans la popup (mémorisé) |
-| 9 | ⚖️ Estimation locale d'unicité | Entropie estimée en bits (somme pondérée par la rareté locale des valeurs : les valeurs rares comptent plus que les valeurs courantes), affichée sous le hash global, avec un niveau : faible, moyen, élevé, très élevé |
-| 10 | 🛡️ Cohérence, WebRTC et Client Hints | Détection d'incohérences (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), candidats WebRTC et fuite d'IP locale, Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`), état des permissions (géolocalisation, caméra, microphone) |
-| 11 | 🔗 Sites de test externes | Bloc repliable avec liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark, pour ce que GÖZ ne peut pas voir seul (TLS/JA3, fuite DNS, unicité réelle) |
-| 12 | ⚙️ Page d'options | Réglages accessibles depuis la popup (bouton « ⚙️ Réglages ») ou depuis le menu de l'extension : langue de l'interface (Auto, English, Français, Türkçe) et case « ville approximative par IP » (décochée par défaut). Réglages enregistrés automatiquement, en anglais, français et turc |
+- **❓ Quick answers (13 questions)** — yes / partially / no, in simple words, for questions such as “Can a website read my IP address?” or “Do websites know my fonts?”
+- **Fingerprint scan — 12 sections** — General (navigator), Screen, Preferences and time zone, Canvas, WebGL, Audio, Fonts, DOM and storage, Device APIs, Navigation and timing, WebRTC and Client Hints, Consistency (anti-spoofing).
+- **Global SHA-256 fingerprint** — one hash for all collected values (`crypto.subtle`).
+- **Risk levels** — 1 to 3 dots ● (green, yellow, orange, red) for each value.
+- **🌐 Network panel “What the server sees”** — public IP, headers really sent, requests observed, requests with cookies, third-party domains called by the page, and an **optional approximate city** (checkbox, off by default).
+- **⚖️ Local uniqueness estimate (entropy)** — in bits, with more weight for rare values than for common ones.
+- **🛡️ Consistency, WebRTC and Client Hints** — detects simple inconsistencies (webdriver, headless, UA/platform, touch, languages, CPU/RAM), local WebRTC candidates and local IP leak, Client Hints (`userAgentData`, `Sec-CH-UA`), permission states.
+- **🔗 External test sites** — clickable links (new tab) for what GÖZ cannot see alone: BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
+- **📤 Exports** — full JSON to the clipboard, CSV file `fingerprint.csv`.
+- **🌍 Languages** — English (default), French, Turkish. Automatic from the browser language, or manual choice, remembered.
+- **⚙️ Options page** — language and the IP-city checkbox, saved automatically.
+- **Credits** — David HARPUTOGLU, with AI assistance; MIT license.
 
-**Langues de l'interface** : anglais (langue par défaut), français et turc. En mode
-« Automatique », l'extension suit la langue d'interface du navigateur : fr → fr,
-tr → tr, sinon en. Le menu de langue en haut à droite de la popup (ou la page
-d'options, bouton « ⚙️ Réglages ») force English, Français ou Türkçe, même si le
-navigateur est dans une autre langue. Le choix est enregistré dans `storage.local`
-(clé `gozLang`). Les traductions sont dans
-`goz/_locales/en`, `goz/_locales/fr` et `goz/_locales/tr` ; elles sont chargées par
-`goz/i18n.js`.
+### Installation
 
-## ✅ Le verdict OUI, PARTIEL ou NON
+GÖZ is **not yet published** on addons.mozilla.org (AMO) or on the Chrome Web Store.
+Install it from this repository in two steps.
 
-En haut des résultats, le panneau **« ❓ Est-ce que les sites le savent ? »** répond
-directement à 13 questions. Chaque question reçoit une seule réponse :
+#### Step 1 — Get the files and build the packages
 
-| # | Question | Verdict | Réponse de GÖZ (résumé) |
-|---|---|---|---|
-| 1 | Quelle taille d'écran ont-ils ? | **OUI** | `screen.width/height` est lisible. Avec Resist Fingerprinting (Firefox), la valeur est arrondie par paliers de 200 px. |
-| 2 | Quel système d'exploitation ? | **OUI** | Déduit de `User-Agent` et `Platform`. |
-| 3 | Quel navigateur et quelle version ? | **OUI** | `User-Agent` et API spécifiques (Firefox, WebKit, Blink). |
-| 4 | Ma langue et ma région ? | **OUI** | Langues (`navigator.languages`) et fuseau horaire (`Intl.DateTimeFormat`). |
-| 5 | La puissance de mon ordinateur ? | **PARTIEL** | Cœurs CPU et RAM sont arrondis par Firefox. Le renderer graphique réel est masqué si RFP est actif. |
-| 6 | Les polices installées sur mon PC ? | **PARTIEL** | Détection indirecte par mesure de largeur de rendu. Avec RFP, seules les polices standard sont visibles. |
-| 7 | Mon adresse IP ? | **NON** (pour JavaScript) | Le JavaScript de la page ne peut pas la lire. Le serveur, lui, la voit toujours : voir le panneau réseau. |
-| 8 | Ma position GPS exacte ? | **NON** | Jamais sans autorisation explicite (Geolocation API). Zone approximative possible via fuseau, langue et IP. |
-| 9 | Mes fichiers, historique, mots de passe ? | **NON** | Inaccessibles sans action de l'utilisateur. L'astuce CSS `:visited` est corrigée partout depuis les années 2010. |
-| 10 | Ma webcam et mon micro ? | **NON** | Jamais activés sans permission. Le site peut seulement savoir que le matériel existe après autorisation. |
-| 11 | Ma batterie ? | **NON** | L'API Battery a été retirée de Firefox en 2022 à cause du fingerprinting. |
-| 12 | Mon adresse MAC et mes appareils Bluetooth ? | **NON** | L'adresse MAC ne quitte jamais le réseau local. Bluetooth exige une interaction. Les API USB, Serial et HID indiquent seulement leur présence. |
-| 13 | Une empreinte unique me suivant partout ? | **OUI** | Canvas, WebGL, audio, polices et fuseau combinés forment une empreinte quasi unique, même sans cookie. Chaque ligne ●●● est une brique de cette empreinte. |
-
-## 🚫 Limites honnêtes
-
-GÖZ montre ce que **JavaScript côté client** peut lire, et une partie de ce que le
-serveur reçoit. Il ne montre pas tout :
-
-- **Pas d'empreinte TLS / JA3 ni de test de fuite DNS** : la poignée de main TLS et les
-  requêtes DNS ne sont pas accessibles depuis une extension. Ces tests demandent un serveur :
-  la popup donne des liens cliquables vers des sites externes (BrowserLeaks, DNS Leak Test).
-- **Ville approximative par IP** : sur demande uniquement. Si vous cochez la case du panneau
-  réseau, GÖZ demande la ville au service externe `ipwho.is` (votre IP est alors envoyée à ce
-  service). C'est une indication de ville, pas une position GPS. La case est décochée par
-  défaut : sans elle, l'extension reste locale.
-- **Pas de latence réseau ni de mesure fine du serveur**.
-- **Pas de déductions côté serveur** : GÖZ ne montre pas les croisements que fait un
-  serveur entre votre IP, votre User-Agent et vos requêtes pour deviner votre ville
-  ou votre appareil.
-- **Pas de profil publicitaire** : GÖZ n'interroge aucune base de données publicitaire.
-- **WebRTC sans serveur STUN** : GÖZ montre les candidats locaux (adresse locale ou nom
-  mDNS). Il n'utilise pas de serveur STUN externe, donc il ne teste pas la fuite via STUN.
-- **Entropie estimée** : c'est une formule locale pondérée par la rareté connue de certaines
-  valeurs (Windows, 1920×1080 ou 4 cœurs comptent moins ; les valeurs rares comptent plus).
-  Ce n'est pas un score statistique comparé à des visiteurs réels : pour cela, utilisez les
-  liens vers Cover Your Tracks ou AmIUnique dans la popup.
-- **Cohérence heuristique** : GÖZ repère les incohérences simples (webdriver, headless,
-  UA/plateforme, tactile, langues, CPU/RAM). Il ne prouve pas qu'un Canvas est falsifié.
-- **Panneau réseau partiel** : il couvre l'IP publique, les en-têtes HTTP envoyés, le
-  nombre de requêtes et les domaines tiers de la page active. Il ne montre pas les
-  cookies tiers dans le détail.
-- **Pas un bloqueur** : GÖZ observe, il ne bloque pas les traqueurs et ne modifie pas
-  votre empreinte.
-
-Pour compléter, utilisez Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin ou
-Canvas Blocker (voir [Ressources externes](#-ressources-externes)). La popup propose
-aussi des liens cliquables vers ces sites de test externes.
-
-## 🛠 Installation
-
-Construisez d'abord les paquets (voir [Emballer et distribuer](#-emballer-et-distribuer)) :
-`./scripts/build.sh` crée `dist/firefox/`, `dist/chrome/`, le `.xpi` et le `.zip`.
-
-### Firefox (Manifest V2, Firefox 78+)
-
-#### Méthode 1 — Module temporaire (développement)
-
-1. Ouvrez Firefox et tapez `about:debugging#/runtime/this-firefox` dans la barre d'adresse.
-2. Cliquez sur **« Charger un module temporaire… »**.
-3. Sélectionnez le fichier `goz/manifest.json`.
-4. Cliquez sur l'icône 👁 GÖZ dans la barre d'outils. L'analyse démarre.
-
-> Un module temporaire est retiré au redémarrage de Firefox. Pour un usage quotidien,
-> utilisez la méthode 2.
-
-#### Méthode 2 — Fichier `.xpi` signé (AMO)
-
-1. Créez le fichier `.xpi` (voir [Emballer et distribuer](#-emballer-et-distribuer)).
-2. Créez un compte développeur sur [addons.mozilla.org](https://addons.mozilla.org/developers/).
-3. Cliquez sur **« Soumettre un module »**, choisissez la distribution **« Pour compte personnel »**
-   (non listé) ou **« Sur ce site »**.
-4. Téléversez le `.xpi` (ou le `.zip` produit par `web-ext build`).
-5. Mozilla signe le module. Téléchargez le `.xpi` signé.
-6. Dans Firefox : `about:addons` → roue dentée → **« Installer un module depuis un fichier… »**
-   → choisissez le `.xpi` signé.
-
-### Chrome, Edge, Brave, Opera, Vivaldi (Manifest V3)
-
-#### Méthode 1 — Dossier non empaqueté (développement)
-
-1. Lancez `./scripts/build.sh` (crée `dist/chrome/`).
-2. Ouvrez `chrome://extensions` (ou `edge://extensions`, `brave://extensions`,
-   `opera://extensions`).
-3. Activez le **mode développeur**.
-4. Cliquez sur **« Charger l'extension non empaquetée »** et choisissez `dist/chrome/`.
-5. Épinglez l'icône 👁 GÖZ et cliquez dessus.
-
-#### Méthode 2 — Chrome Web Store
-
-1. Lancez `./scripts/build.sh` (crée `dist/goz-0.1.0-chrome.zip`).
-2. Ouvrez le [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
-   (compte développeur payant).
-3. Créez un article, téléversez le `.zip`, remplissez la fiche et publiez.
-
-### Safari (macOS)
-
-Safari n'accepte pas directement une extension WebExtension. Il faut convertir le dossier
-`dist/chrome/` avec `xcrun safari-web-extension-converter dist/chrome` dans Xcode, puis
-signer et distribuer via un compte Apple Developer. Cette étape n'est pas automatisée
-dans ce dépôt et peut demander des ajustements.
-
-## ▶️ Utilisation
-
-Cliquez sur l'icône 👁 GÖZ. La popup s'ouvre (620 px de large, thème sombre) et
-lance deux actions : le scan JavaScript et le chargement du panneau réseau.
-
-En haut à droite, un menu **langue** propose : Automatique (navigateur), English,
-Français, Türkçe. Changer la langue relance le scan dans la langue choisie et
-mémorise votre choix pour la prochaine ouverture.
-
-De haut en bas :
-
-1. **Ligne d'état** : « Analyse en cours… », puis « Analyse terminée — N donnée(s) très
-   discriminante(s) détectée(s) ».
-2. **Boutons** :
-   - **↻ Réanalyser** : relance le scan JavaScript complet.
-   - **📋 Copier (JSON)** : copie l'analyse complète dans le presse-papiers.
-   - **⬇ Export CSV** : télécharge `fingerprint.csv` (séparateur `;`, colonnes
-     Catégorie, Donnée, Valeur, Risque).
-   - **⚙️ Réglages** : ouvre la page d'options (langue de l'interface et case
-     « ville approximative par IP »).
-   - **↻ Actualiser le réseau** : recharge le résumé réseau de la page active.
-   - **🗑 Effacer l'historique observé** : vide les requêtes et domaines tiers observés
-     depuis le démarrage.
-3. **🌐 Ce que le serveur voit (réseau — sans JavaScript)** :
-   - IP publique (via `api.ipify.org`) ;
-   - case à cocher « Rechercher ma ville approximative via ipwho.is » (décochée par défaut) :
-     si elle est cochée, la ville approximative donnée par le service externe `ipwho.is` à
-     partir de l'IP s'affiche (ce n'est pas une position GPS) ; sinon la ligne indique
-     « désactivé ». Le choix est mémorisé ;
-   - hôte de la page analysée ;
-   - nombre de requêtes observées et nombre de requêtes avec cookie ;
-   - en-têtes envoyés (via `httpbin.org/header`) : `User-Agent`, `Accept`,
-     `Accept-Language`, `Accept-Encoding`, `DNT`, `Sec-Fetch-Mode`, `Sec-Fetch-Site`,
-     `X-Goz-Probe`, `Cookie` ;
-   - domaines tiers appelés depuis la page active, avec leur nombre d'appels.
-4. **🔗 Ce que GÖZ ne voit pas : sites de test externes** (bloc repliable) : liens
-   cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique,
-   CreepJS, DNS Leak Test et Wireshark. Ces sites ne font pas partie de GÖZ ; ils s'ouvrent
-   dans un nouvel onglet et reçoivent votre adresse IP comme n'importe quel site.
-5. **Empreinte globale (SHA-256)** : votre hash global. Deux sites qui obtiennent le même
-   hash peuvent vous identifier sans cookie. Juste en dessous, l'**estimation locale
-   d'unicité (entropie)** affiche un nombre de bits et un niveau (faible, moyen, élevé,
-   très élevé).
-6. **❓ Est-ce que les sites le savent ?** : les 13 questions et leurs verdicts.
-7. **Les 12 sections de collecte**, chacune dépliable :
-   🧭 Général (navigator) · 🖥️ Écran et affichage · ⚙️ Préférences et fuseau horaire ·
-   🎨 Canvas · 🧊 WebGL · 🔊 Audio · 🔤 Polices installées · 🧬 DOM et stockage ·
-   📡 APIs appareils et capteurs · 🕒 Navigation et timing (avec un benchmark CPU simple) ·
-   📡 WebRTC et Client Hints · 🛡️ Cohérence (anti-falsification).
-   Chaque ligne affiche : libellé, valeur, niveau de risque.
-8. **ℹ️ À propos et limites** (en pied de page) : rappel du fonctionnement et des limites.
-
-Lecture du risque : chaque ligne affiche 1 à 3 points ● colorés (vert → rouge). Le
-survol affiche le libellé : faible, moyen, élevé.
-
-## 📁 Structure du projet
-
-```
-.
-├── README.md            # ce fichier (documentation du dépôt)
-├── LICENSE              # licence MIT
-├── .gitignore           # ignore *.xpi, dist/ et node_modules/
-├── scripts/
-│   ├── build.sh         # construit dist/firefox/, dist/chrome/, le .xpi et le .zip
-│   └── make_icons.py    # régénère les icônes (œil orange) en PNG pur Python
-├── goz/                 # source unique de l'extension
-│   ├── manifest.json    # manifeste Firefox MV2 (nom, version, permissions, popup,
-│   │                    #   default_locale "en", auteur)
-│   ├── manifest.chrome.json  # manifeste Chromium MV3 (action, service_worker,
-│   │                    #   host_permissions)
-│   ├── i18n.js          # traductions : mode auto / en / fr / tr, fonction t(), alias api
-│   ├── _locales/        # traductions de l'interface (en, fr, tr)
-│   │   ├── en/messages.json   # anglais (langue par défaut)
-│   │   ├── fr/messages.json   # français
-│   │   └── tr/messages.json   # turc
-│   ├── background.js    # script d'arrière-plan non persistant : observation webRequest,
-│   │                    #   IP publique, en-têtes envoyés, résumé réseau pour la popup
-│   ├── collect.js       # collecteurs JavaScript (12 sections, dont cohérence et WebRTC),
-│   │                    #   calcul SHA-256, entropie estimée, 13 réponses QA, runFullScan()
-│   ├── popup.html       # structure de la popup (boutons, panneau réseau, résultats)
-│   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau,
-│   │                    #   menu de langue, bouton Réglages
-│   ├── popup.css        # style sombre de la popup
-│   ├── options.html     # page de réglages (langue, case ville par IP)
-│   ├── options.js       # logique des réglages (storage.local + message setGeoEnabled)
-│   ├── options.css      # style de la page de réglages
-│   ├── README.md        # copie de cette documentation + changelog v0.1
-│   └── icons/
-│       ├── icon-48.png  # icône 48×48
-│       ├── icon-96.png  # icône 96×96
-│       └── icon-128.png # icône 128×128 (Chrome Web Store)
-└── _docs/               # documentation technique générée (index DocBot, fiches par fichier)
-```
-
-Permissions demandées dans `manifest.json` :
-
-| Permission | Raison |
-|---|---|
-| `activeTab` | Accéder à l'onglet actif quand vous ouvrez la popup |
-| `storage` | Mémoriser la langue choisie (`storage.local`) et l'état réseau de session (`storage.session`) |
-| `tabs` | Lire l'URL de l'onglet actif pour le panneau réseau |
-| `webRequest` | Observer les en-têtes des requêtes (`onSendHeaders`) |
-| `<all_urls>` | Observer les requêtes de tous les sites (dans `host_permissions` pour le manifeste Chrome) |
-
-## 📦 Emballer et distribuer
-
-Un `.xpi` (Firefox) ou un `.zip` (Chrome) est une simple archive ZIP. Le fichier
-`manifest.json` doit être **à la racine de l'archive**, pas dans un sous-dossier.
-
-### Script de construction (recommandé)
+You need `git`, `bash` and `zip` (Linux, macOS, or WSL on Windows). Open a terminal
+in the folder where you want the project, then run:
 
 ```bash
+git clone https://github.com/davidharputoglu/goz.git
+cd goz
 ./scripts/build.sh
 ```
 
-Il produit dans `dist/` (ignoré par git) :
+The script creates:
 
-| Fichier | Usage |
+| Path | What it is |
 |---|---|
-| `dist/goz-0.1.0-firefox.xpi` | À signer sur AMO, puis installer dans Firefox |
-| `dist/firefox/` | Dossier à charger dans `about:debugging` |
-| `dist/goz-0.1.0-chrome.zip` | À téléverser sur le Chrome Web Store |
-| `dist/chrome/` | Dossier à charger dans `chrome://extensions` (mode développeur) |
+| `dist/firefox/` | Folder for Firefox (Manifest V2) |
+| `dist/goz-0.1.0-firefox.xpi` | Firefox package to sign on AMO |
+| `dist/chrome/` | Folder for Chrome, Edge, Brave, Opera and Vivaldi (Manifest V3) |
+| `dist/goz-0.1.0-chrome.zip` | Chromium package for the Chrome Web Store |
 
-Le script copie `goz/manifest.json` pour Firefox et `goz/manifest.chrome.json` (renommé
-`manifest.json`) pour Chromium. Le code JavaScript est le même pour tous les navigateurs.
+> No `git`? On GitHub, click **Code → Download ZIP**, unzip the archive, then run
+> `./scripts/build.sh` inside the folder (on Windows, use WSL or Git Bash).
+>
+> `dist/` is not stored in git: the build script always recreates it.
 
-### Construction manuelle (Firefox)
+#### Step 2 — Load GÖZ in your browser
 
-Depuis la racine du dépôt :
+##### 🦊 Firefox (78 and later)
+
+GÖZ uses `goz/manifest.json` (Manifest V2). You have two methods.
+
+**Method A — temporary add-on (quick, removed when Firefox closes)**
+
+1. Open Firefox and type `about:debugging#/runtime/this-firefox` in the address bar. Press Enter.
+2. Click **“Load Temporary Add-on…”**.
+3. Select the file `goz/manifest.json` (or `dist/firefox/manifest.json`).
+4. GÖZ appears in the list with the 👁 icon. Click the puzzle-piece icon (Extensions) in the toolbar and pin **👁 GÖZ**.
+
+**Method B — signed XPI (stays after a restart)**
+
+1. Create a free developer account on [addons.mozilla.org/developers](https://addons.mozilla.org/developers/).
+2. Click **“Submit a New Add-on”**, then choose **“On your own”** (unlisted, personal use).
+3. Upload `dist/goz-0.1.0-firefox.xpi`.
+4. Wait for Mozilla to sign the file, then download the signed `.xpi`.
+5. In Firefox, open `about:addons`, click the gear icon ⚙️ → **“Install Add-on From File…”**, select the signed `.xpi`, then click **“Add”**.
+
+> Developers: `npx --yes web-ext run --source-dir dist/firefox` starts a test Firefox
+> with GÖZ already loaded.
+
+##### 🟠 Chrome (and Chromium)
+
+GÖZ uses the Manifest V3 folder `dist/chrome/` (its `manifest.json` is the Chrome one).
+
+1. Open `chrome://extensions` in the address bar.
+2. Turn on **Developer mode** (switch on the Extensions page).
+3. Click **Load unpacked**.
+4. Select the folder `dist/chrome/` — the folder that directly contains `manifest.json`. Do not select the parent folder.
+5. GÖZ appears in the list. Click the puzzle-piece icon (Extensions) in the toolbar and pin **👁 GÖZ**.
+6. Some Chrome launches show a “Disable developer mode extensions” notice: click ✕ or **Cancel** to keep GÖZ. Never click “Disable”.
+
+##### 🟦 Edge (Microsoft Edge)
+
+1. Type `edge://extensions` in the address bar.
+2. Turn on **Developer mode** (switch on the Extensions page).
+3. Click **Load unpacked**.
+4. Select the folder `dist/chrome/`.
+5. In the toolbar, click the Extensions icon (puzzle piece), find GÖZ, then click the eye icon → **Show in toolbar**.
+
+##### 🦁 Brave
+
+1. Type `brave://extensions` in the address bar.
+2. Turn on **Developer mode** (switch on the Extensions page).
+3. Click **Load unpacked**.
+4. Select the folder `dist/chrome/`.
+5. Click the puzzle-piece icon in the toolbar, then pin **👁 GÖZ**.
+
+##### 🔴 Opera
+
+1. Type `opera://extensions` in the address bar (or menu → Extensions).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the folder `dist/chrome/`.
+5. Pin **👁 GÖZ** from the Extensions menu (puzzle-piece icon).
+
+##### 🟣 Vivaldi
+
+1. Type `vivaldi://extensions` in the address bar.
+2. Turn on **Developer mode** (switch on the Extensions page).
+3. Click **Load unpacked**.
+4. Select the folder `dist/chrome/`.
+5. Pin **👁 GÖZ** from the Extensions menu (puzzle-piece icon).
+
+##### 🧭 Safari (macOS) — not available yet
+
+Safari cannot load the Firefox or Chrome packages directly. A conversion with Xcode on a Mac is required:
+
+1. In Terminal, run `xcrun safari-web-extension-converter dist/chrome`.
+2. Open the generated Xcode project, choose your developer team, then build and run it.
+3. In Safari: **Settings → Advanced → Show features for web developers**. Then open **Safari → Settings → Developer** and enable the GÖZ extension.
+4. Distribution needs an Apple Developer account. This step is not automated in this repository.
+
+##### Updating after a code change
+
+- **Firefox temporary add-on**: click **Reload** in `about:debugging`.
+- **Chrome, Edge, Brave, Opera, Vivaldi**: on the Extensions page, click the **Reload** button (circular arrow) on the GÖZ card, then reopen the popup.
+- After changing translations or a manifest: run `./scripts/build.sh` again and repeat the load step.
+
+### How to use GÖZ
+
+1. Click **👁 GÖZ** in the toolbar. The scan starts automatically; the status line says “Analysis complete — N very discriminating data point(s) detected.”
+2. Top blocks: the **global fingerprint hash**, the **local entropy estimate**, and the **13-question quick answers** block (❓ Do websites know it?).
+3. Toolbar buttons: **↻ Re-analyze**, **📋 Copy (JSON)**, **⬇ Export CSV**, **⚙️ Settings**.
+4. **🌐 What the server sees** (network panel):
+   - public IP address;
+   - approximate city — shown only when the checkbox is ticked; otherwise the row says “off”;
+   - analyzed page, requests observed, requests with cookies;
+   - headers really sent (`User-Agent`, `Accept`, `Accept-Language`, `Cookie`, `Sec-CH-UA`, …);
+   - third-party domains called by the page, with counts;
+   - buttons **↻ Refresh network** and **🗑 Clear observed history**;
+   - checkbox **“Look up my approximate city via ipwho.is (external service — sends my IP address to ipwho.is)”** — **off by default**.
+5. **🔗 What GÖZ cannot see: external test sites** — clickable links that open in a new tab; each link says what it tests. They are contacted only when you click them.
+6. **The 12 collection sections** — each line shows a label, a value and risk dots (● green → red).
+7. Footer **ℹ️ About & limitations** — reminder of how GÖZ works, its limits, and the list of external services.
+8. **Language menu** (top right): Automatic (browser), English, Français, Türkçe. The choice is stored in `gozLang`.
+9. **Options page**: change the language and the city checkbox; each change is saved automatically. Open it with **⚙️ Settings** in the popup, or from the browser's extension menu (**Options / Settings**).
+
+### Privacy: what leaves your browser
+
+- **The analysis stays on your device.** No account, no GÖZ server, no analytics, no telemetry.
+- **Network panel** contacts `api.ipify.org` (public IP only) and `httpbin.org/header` (the headers really sent). The city lookup via `ipwho.is` happens **only** when you tick the checkbox in the network panel or in the settings page: your IP address is then sent to `ipwho.is`. These requests reveal your IP address to those services, like any website you visit.
+- **External test sites** are contacted only when you click their link.
+- **Storage**: `storage.local` keeps your language (`gozLang`) and the city checkbox (`gozGeoEnabled`). `storage.session` keeps the network state for the session. No browsing history is stored.
+- **Uninstall**: removing the extension deletes this local data.
+
+### Limitations (honest)
+
+- **No TLS/JA3 fingerprint and no DNS leak test**: an extension cannot read the TLS handshake or DNS queries. These tests need a server; the popup links to external sites for them.
+- **Approximate city by IP**: optional data from the external service `ipwho.is`; it is a city, not a GPS position.
+- **Entropy is a local estimate**: a weighted sum of discrimination power, not a comparison with a real visitor database. For a real uniqueness score, use Cover Your Tracks or AmIUnique.
+- **No network latency or fine server-side measurement.**
+- **No server-side deductions**: GÖZ does not show how a server crosses your IP, User-Agent and requests.
+- **WebRTC without STUN**: shows local candidates (local address or mDNS name); it does not test STUN leaks.
+- **Heuristic consistency**: detects simple inconsistencies (webdriver, headless, UA/platform, touch, languages, CPU/RAM); it does not prove that a Canvas is spoofed.
+- **Network panel**: covers the active page's third-party domains; it does not show third-party cookies in detail.
+- **Observer, not a blocker**: GÖZ shows; it does not block trackers and does not change your fingerprint.
+
+To go further: Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canvas Blocker.
+
+### Quick FAQ
+
+**Does GÖZ send my data somewhere?**
+No. The analysis and results stay in the popup. The network panel contacts `api.ipify.org` (IP only) and `httpbin.org/header` (headers). `ipwho.is` (city) is called only if you tick the city checkbox. External test sites open only when you click them. There is no GÖZ server.
+
+**Why doesn't JavaScript see my IP address?**
+A page script cannot read the source IP address of its connection; the server sees it. GÖZ shows it in the network panel, not in the JavaScript scan.
+
+**Can I load `goz/` directly in Chrome?**
+No. Chrome expects a Manifest V3 `manifest.json`: select `dist/chrome/` after running `./scripts/build.sh`. Firefox loads `goz/manifest.json` (Manifest V2) directly.
+
+**Does the hash change on every scan?**
+No. The hash is stable as long as your data does not change. It changes when you change settings, extensions, fonts, screen or language preferences.
+
+**How is the extension language chosen?**
+By default (“Automatic”), GÖZ follows the browser interface language: French → French, Turkish → Turkish, otherwise English. You can force English, Français or Türkçe in the popup menu or in the options page. The choice is remembered.
+
+**Does GÖZ work on all browsers?**
+It is ready for Firefox 78+ and Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi). Safari needs a conversion with Xcode on macOS (not automated here).
+
+### About and credits
+
+- **Name**: GÖZ is the Turkish word for “eye”.
+- **Author**: David HARPUTOGLU — <kasparof57@gmail.com>
+- **Made with AI assistance.**
+- **License**: MIT — Copyright 2026 David HARPUTOGLU. See [LICENSE](LICENSE).
+- **Repository**: <https://github.com/davidharputoglu/goz>
+
+---
+
+## 🇫🇷 Français
+
+### À propos de GÖZ
+
+**GÖZ** signifie « l'œil » en turc. C'est une extension de vie privée pour Firefox et
+les navigateurs Chromium. Elle affiche ce qu'un site web peut apprendre de votre
+navigateur via JavaScript — l'**empreinte numérique** (*fingerprinting*) — et ce que
+le serveur reçoit sans JavaScript. Elle répond aussi simplement à 13 questions
+courantes et calcule une **empreinte globale SHA-256**. **Tout est analysé sur votre
+appareil.**
+
+Un site web peut lire par exemple :
+
+- votre écran, votre système, votre navigateur, vos langues et votre fuseau horaire ;
+- le dessin exact de votre carte graphique (Canvas, WebGL) ;
+- le son que produit votre carte son (AudioContext) ;
+- les polices installées, les API disponibles et la vitesse approximative de votre processeur.
+
+Chaque valeur n'est pas secrète. Mais **la combinaison** est souvent unique. Deux sites
+qui reçoivent la même combinaison peuvent vous reconnaître sans cookie, même après un
+redémarrage du navigateur. GÖZ rejoue ces lectures localement, les classe par niveau de
+risque et calcule votre hash. Changez vos réglages ou vos extensions, et le hash change.
+
+### Fonctionnalités (version 0.1.0)
+
+- **❓ Réponses rapides (13 questions)** — oui / partiel / non, en langage simple, pour des questions comme « Est-ce qu'un site peut lire mon adresse IP ? » ou « Les sites connaissent-ils mes polices ? ».
+- **Analyse de l'empreinte — 12 sections** — Général (navigator), Écran, Préférences et fuseau horaire, Canvas, WebGL, Audio, Polices, DOM et stockage, API appareils, Navigation et timing, WebRTC et Client Hints, Cohérence (anti-falsification).
+- **Empreinte globale SHA-256** — un seul hash pour toutes les valeurs collectées (`crypto.subtle`).
+- **Niveaux de risque** — 1 à 3 points ● (vert, jaune, orange, rouge) pour chaque donnée.
+- **🌐 Panneau réseau « Ce que le serveur voit »** — IP publique, en-têtes réellement envoyés, requêtes observées, requêtes avec cookies, domaines tiers appelés par la page, et une **ville approximative en option** (case à cocher, décochée par défaut).
+- **⚖️ Estimation locale d'unicité (entropie)** — en bits, avec plus de poids pour les valeurs rares que pour les valeurs courantes.
+- **🛡️ Cohérence, WebRTC et Client Hints** — repère les incohérences simples (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), les candidats WebRTC locaux et la fuite d'IP locale, les Client Hints (`userAgentData`, `Sec-CH-UA`), l'état des permissions.
+- **🔗 Sites de test externes** — liens cliquables (nouvel onglet) pour ce que GÖZ ne voit pas seul : BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
+- **📤 Exports** — JSON complet dans le presse-papiers, fichier CSV `fingerprint.csv`.
+- **🌍 Langues** — anglais (par défaut), français, turc. Automatique selon la langue du navigateur, ou choix manuel mémorisé.
+- **⚙️ Page d'options** — langue et case ville par IP, enregistrées automatiquement.
+- **Crédits** — David HARPUTOGLU, avec l'aide d'une IA ; licence MIT.
+
+### Installation
+
+GÖZ n'est **pas encore publié** sur addons.mozilla.org (AMO) ni sur le Chrome Web
+Store. Installez-le depuis ce dépôt en deux étapes.
+
+#### Étape 1 — Récupérer les fichiers et construire les paquets
+
+Il faut `git`, `bash` et `zip` (Linux, macOS, ou WSL sous Windows). Ouvrez un terminal
+dans le dossier où vous voulez le projet, puis lancez :
 
 ```bash
+git clone https://github.com/davidharputoglu/goz.git
 cd goz
-zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js i18n.js popup.html popup.js popup.css options.html options.js options.css icons _locales
+./scripts/build.sh
 ```
 
-Le fichier `goz-0.1.0.xpi` est créé à la racine du dépôt (ignoré par git via `*.xpi`).
+Le script crée :
 
-Alternative avec `web-ext` (sans installation) :
+| Chemin | Ce que c'est |
+|---|---|
+| `dist/firefox/` | Dossier pour Firefox (Manifest V2) |
+| `dist/goz-0.1.0-firefox.xpi` | Paquet Firefox à signer sur AMO |
+| `dist/chrome/` | Dossier pour Chrome, Edge, Brave, Opera et Vivaldi (Manifest V3) |
+| `dist/goz-0.1.0-chrome.zip` | Paquet Chromium pour le Chrome Web Store |
 
-```bash
-npx web-ext build --source-dir goz --artifacts-dir web-ext-artifacts
-```
+> Pas de `git` ? Sur GitHub, cliquez sur **Code → Download ZIP**, décompressez
+> l'archive, puis lancez `./scripts/build.sh` dans le dossier (sous Windows, utilisez
+> WSL ou Git Bash).
+>
+> `dist/` n'est pas enregistré dans git : le script de construction le recrée à chaque fois.
 
-Cela produit `web-ext-artifacts/goz-0.1.0.zip`.
+#### Étape 2 — Charger GÖZ dans votre navigateur
 
-⚠️ **Piège courant** : depuis la racine, ne faites pas
-`zip -r goz-0.1.0.xpi goz/`. L'archive contiendrait un dossier `goz/` au-dessus de
-`manifest.json`, et le navigateur refuserait le module. Vérifiez avec :
+##### 🦊 Firefox (78 et plus)
 
-```bash
-unzip -l goz-0.1.0.xpi
-```
+GÖZ utilise `goz/manifest.json` (Manifest V2). Deux méthodes existent.
 
-La première ligne utile doit être `manifest.json`, pas `goz/manifest.json`.
+**Méthode A — module temporaire (rapide, retiré à la fermeture de Firefox)**
 
-Pour distribuer : téléversez le `.xpi` (ou le `.zip`) sur
-[addons.mozilla.org](https://addons.mozilla.org/developers/) pour signature, ou
-hébergez le `.xpi` signé sur votre site. Pour Chrome, Edge, Brave et Opera, le même
-`.zip` (`dist/goz-0.1.0-chrome.zip`) se téléverse sur le Chrome Web Store (ou Edge
-Add-ons, Opera Add-ons). `goz/README.md` est inclus dans le dépôt mais n'est pas
-nécessaire au fonctionnement de l'extension.
+1. Ouvrez Firefox et tapez `about:debugging#/runtime/this-firefox` dans la barre d'adresse. Appuyez sur Entrée.
+2. Cliquez sur **« Charger un module temporaire… »**.
+3. Sélectionnez le fichier `goz/manifest.json` (ou `dist/firefox/manifest.json`).
+4. GÖZ apparaît dans la liste avec l'icône 👁. Cliquez sur l'icône puzzle (Extensions) dans la barre d'outils et épinglez **👁 GÖZ**.
 
-## 👩‍💻 Développement
+**Méthode B — XPI signé (reste après un redémarrage)**
 
-Aucune dépendance : JavaScript natif. Le script `scripts/build.sh` ne fait que copier
-les fichiers et créer les archives (il utilise `zip`).
+1. Créez un compte développeur gratuit sur [addons.mozilla.org/developers](https://addons.mozilla.org/developers/).
+2. Cliquez sur **« Soumettre un module »**, puis choisissez **« Pour compte personnel »** (non listé).
+3. Téléversez `dist/goz-0.1.0-firefox.xpi`.
+4. Attendez la signature par Mozilla, puis téléchargez le `.xpi` signé.
+5. Dans Firefox, ouvrez `about:addons`, cliquez sur la roue dentée ⚙️ → **« Installer un module depuis un fichier… »**, choisissez le `.xpi` signé, puis cliquez sur **« Ajouter »**.
 
-```bash
-# Vérifier le manifeste et le code
-npx web-ext lint --source-dir goz
+> Développeurs : `npx --yes web-ext run --source-dir dist/firefox` lance un Firefox de
+> test avec GÖZ déjà chargé.
 
-# Lancer Firefox avec l'extension chargée automatiquement
-npx web-ext run --source-dir goz
-```
+##### 🟠 Chrome (et Chromium)
 
-Icônes : `python3 scripts/make_icons.py` régénère `goz/icons/icon-48.png`,
-`icon-96.png` et `icon-128.png` (œil orange sur fond sombre, sans dépendance).
+GÖZ utilise le dossier Manifest V3 `dist/chrome/` (son `manifest.json` est celui de Chrome).
 
-Chargement manuel Firefox : `about:debugging#/runtime/this-firefox` → « Charger un module
-temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez sur
-**« Recharger »** dans `about:debugging`.
+1. Ouvrez `chrome://extensions` dans la barre d'adresse.
+2. Activez le **Mode développeur** (interrupteur sur la page Extensions).
+3. Cliquez sur **Charger l'extension non empaquetée**.
+4. Choisissez le dossier `dist/chrome/` — celui qui contient directement `manifest.json`. Ne choisissez pas le dossier parent.
+5. GÖZ apparaît dans la liste. Cliquez sur l'icône puzzle (Extensions) dans la barre d'outils et épinglez **👁 GÖZ**.
+6. Certains lancements de Chrome affichent « Désactiver les extensions en mode développeur » : cliquez sur ✕ ou **Annuler** pour garder GÖZ. Ne cliquez jamais sur « Désactiver ».
 
-Chargement Chrome : `./scripts/build.sh`, puis `chrome://extensions` → mode développeur →
-« Charger l'extension non empaquetée » → `dist/chrome/`. Après une modification, relancez
-`./scripts/build.sh` et cliquez sur **« Actualiser »** dans `chrome://extensions`.
+##### 🟦 Edge (Microsoft Edge)
 
-### Conventions de code
+1. Tapez `edge://extensions` dans la barre d'adresse.
+2. Activez le **Mode développeur** (interrupteur sur la page Extensions).
+3. Cliquez sur **Charger l'extension non empaquetée**.
+4. Choisissez le dossier `dist/chrome/`.
+5. Dans la barre d'outils, cliquez sur l'icône Extensions (puzzle), trouvez GÖZ, puis cliquez sur l'icône œil → **Afficher dans la barre d'outils**.
 
-- Deux espaces d'indentation, guillemets doubles, point-virgule, `"use strict"`.
-- Commentaires en français.
-- Dans `collect.js`, chaque collecteur est une méthode `async` de l'objet `Collectors`.
-- `popup.js` construit le DOM avec `document.createElement` et `textContent` (pas de
-  HTML injecté depuis les valeurs collectées).
-- Le code utilise un alias `api` (`browser` s'il existe, sinon `chrome`) pour marcher
-  sur Firefox et sur Chromium.
-- `background.js` garde l'état en mémoire (maximum 400 requêtes), le copie dans
-  `storage.session` quand l'API existe (service worker MV3, page événementielle MV2) et
-  répond par messages `api.runtime.sendMessage` : `getNetworkSummary`, `getAllTrackers`,
-  `toggleMonitoring`, `resetNetwork`.
+##### 🦁 Brave
 
-### Textes et traductions
+1. Tapez `brave://extensions` dans la barre d'adresse.
+2. Activez le **Mode développeur** (interrupteur sur la page Extensions).
+3. Cliquez sur **Charger l'extension non empaquetée**.
+4. Choisissez le dossier `dist/chrome/`.
+5. Cliquez sur l'icône puzzle dans la barre d'outils, puis épinglez **👁 GÖZ**.
 
-Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cle")` dans
-`popup.js` et `collect.js` (fonction fournie par `i18n.js`). Ajoutez la clé dans les trois
-fichiers `goz/_locales/en/messages.json`, `goz/_locales/fr/messages.json` et
-`goz/_locales/tr/messages.json`. Les substitutions utilisent `$1`, `$2`, etc. Les noms
-de clés ne contiennent que des lettres, des chiffres et `_` (pas de point). Le menu de
-langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
+##### 🔴 Opera
 
-### Ajouter un collecteur
+1. Tapez `opera://extensions` dans la barre d'adresse (ou menu → Extensions).
+2. Activez le **Mode développeur**.
+3. Cliquez sur **Charger l'extension non empaquetée**.
+4. Choisissez le dossier `dist/chrome/`.
+5. Épinglez **👁 GÖZ** depuis le menu Extensions (icône puzzle).
 
-1. Dans `goz/collect.js`, ajoutez une méthode `async maSection()` dans `Collectors`.
-   Elle retourne un tableau d'objets `{ label, value, risk }`. Les libellés passent par
-   `t("cle_i18n")` (une clé par langue dans `_locales`).
-   `risk` vaut `0` (banal, partagé par beaucoup d'utilisateurs), `1` (faible),
-   `2` (moyen) ou `3` (très discriminant).
-2. Dans `runFullScan()`, ajoutez une entrée dans le tableau `sections`, par exemple
-   `{ title: "📌 Ma section", fn: Collectors.maSection }`.
-3. Si la donnée mérite une réponse dans le panneau QA, ajoutez un `add(...)` dans
-   `buildQaResults()` avec l'un des verdicts `VERDICTS.KNOWN`, `VERDICTS.PARTIAL` ou
-   `VERDICTS.NO`.
-4. Rechargez l'extension et vérifiez que la section apparaît, que le hash global change
-   et que l'export CSV contient les nouvelles lignes.
+##### 🟣 Vivaldi
 
-## 🗺 Feuille de route et TODO
+1. Tapez `vivaldi://extensions` dans la barre d'adresse.
+2. Activez le **Mode développeur** (interrupteur sur la page Extensions).
+3. Cliquez sur **Charger l'extension non empaquetée**.
+4. Choisissez le dossier `dist/chrome/`.
+5. Épinglez **👁 GÖZ** depuis le menu Extensions (icône puzzle).
 
-### v0.1 (actuelle) — Firefox et Chromium
-- [x] Scan JavaScript en 10 sections (navigator, écran, préférences, Canvas, WebGL,
-      Audio, polices, DOM, APIs appareils, timing)
-- [x] Empreinte globale SHA-256
-- [x] Panneau QA : 13 questions, verdicts OUI / PARTIEL / NON
-- [x] Panneau réseau : IP publique, en-têtes envoyés, cookies, domaines tiers
-- [x] Exports JSON (presse-papiers) et CSV
-- [x] Page « À propos et limites »
-- [x] Interface en 3 langues (en, fr, tr) avec détection automatique par la langue du navigateur
-- [x] Choix manuel de la langue dans la popup (Auto, English, Français, Türkçe), mémorisé
-- [x] Compatibilité Chromium : manifeste MV3, service worker, alias `api`, build multi-navigateurs
-- [x] Cohérence anti-falsification (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM)
-- [x] WebRTC (candidats locaux, fuite d'IP locale) et Client Hints (`userAgentData`, `Sec-CH-UA`)
-- [x] État des permissions (géolocalisation, caméra, microphone)
-- [x] Estimation locale d'unicité (entropie en bits, pondérée par la rareté des valeurs)
-- [x] Nouvelle icône : œil orange sur fond sombre (48, 96, 128 px)
-- [x] Ville approximative par IP en option : case à cocher dans le panneau réseau (décochée par défaut, choix mémorisé), service externe `ipwho.is`, message clair
-- [x] Liens cliquables vers les sites de test externes (BrowserLeaks, TLS/JA3, Cover Your Tracks, AmIUnique, CreepJS, DNS Leak Test, Wireshark)
+##### 🧭 Safari (macOS) — pas encore disponible
 
-### v0.2 — Bouclier anti-fingerprint
-- [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
-- [ ] Recommandations personnalisées selon les risques détectés
-- [ ] Comparaison de deux analyses (avant / après changement de réglages)
-- [ ] Aperçu des en-têtes avant envoi
+Safari ne peut pas charger directement les paquets Firefox ou Chrome. Une conversion avec Xcode sur un Mac est nécessaire :
 
-### v0.3 — Réseau approfondi
-- [ ] Empreinte TLS / JA3 (demande un serveur — lien externe fourni dans la popup)
-- [x] Géolocalisation approximative de l'IP en option (case à cocher décochée par défaut, ville via le service externe `ipwho.is`)
-- [ ] Latence et détail par requête (méthode, type, taille)
-- [ ] Historique réseau par onglet
+1. Dans le Terminal, lancez `xcrun safari-web-extension-converter dist/chrome`.
+2. Ouvrez le projet Xcode généré, choisissez votre équipe de développement, puis compilez et lancez-le.
+3. Dans Safari : **Réglages → Avancées → Afficher les fonctionnalités pour les développeurs web**. Puis ouvrez **Safari → Réglages → Développement** et activez l'extension GÖZ.
+4. La distribution demande un compte Apple Developer. Cette étape n'est pas automatisée dans ce dépôt.
 
-### v1.0 — Distribution
-- [x] Portage Chrome / Chromium (Manifest V3)
-- [ ] Publication sur addons.mozilla.org (AMO) et Chrome Web Store
-- [x] Traductions (anglais, français, turc)
-- [x] Page d'options (langue + case ville par IP), accessible depuis la popup et le menu de l'extension
-- [ ] Safari (conversion Xcode + compte Apple Developer)
+##### Mettre à jour après une modification du code
 
-## 🌐 Portage vers Chrome
+- **Module temporaire Firefox** : cliquez sur **Recharger** dans `about:debugging`.
+- **Chrome, Edge, Brave, Opera, Vivaldi** : sur la page Extensions, cliquez sur le bouton **Actualiser** (flèche circulaire) de la carte GÖZ, puis rouvrez la popup.
+- Après un changement de traduction ou de manifeste : relancez `./scripts/build.sh` et refaites l'étape de chargement.
 
-Le portage est en place : le même code tourne avec `goz/manifest.json` (Firefox MV2) et
-`goz/manifest.chrome.json` (Chromium MV3). `./scripts/build.sh` prépare les deux paquets.
-Tableau des correspondances appliquées :
+### Utilisation
 
-| Sujet | Firefox MV2 | Chrome MV3 (fait) |
-|---|---|---|
-| Clé de version | `"manifest_version": 2` | `"manifest_version": 3` |
-| Popup | `browser_action` | `action` |
-| Script d'arrière-plan | `background.scripts` + `persistent: false` | `background.service_worker` (un seul fichier, sans état persistant garanti) |
-| API navigateur | `browser.*` (promesses) | `chrome.*` (promesses) ; garder un petit adaptateur si besoin |
-| Permissions d'hôte | `<all_urls>` dans `permissions` | `<all_urls>` déplacé dans `host_permissions` |
-| Observation réseau | `webRequest.onSendHeaders` | même écoute, mais l'état doit vivre dans `chrome.storage.session` ou `storage.local` |
-| Blocage réseau (futur) | `webRequest` bloquant | `declarativeNetRequest` |
-| Identifiant Firefox | `browser_specific_settings.gecko` | à retirer ou ignorer côté Chrome |
-| Minimum | Firefox 78.0 | préciser `minimum_chrome_version` |
-| Signature | AMO (addons.mozilla.org) | Chrome Web Store |
+1. Cliquez sur **👁 GÖZ** dans la barre d'outils. L'analyse démarre seule ; la ligne d'état affiche « Analyse terminée — N donnée(s) très discriminante(s) détectée(s) ».
+2. Blocs du haut : le **hash global de l'empreinte**, l'**estimation locale d'unicité** et le bloc **13 questions** (❓ Est-ce que les sites le savent ?).
+3. Boutons : **↻ Réanalyser**, **📋 Copier (JSON)**, **⬇ Export CSV**, **⚙️ Réglages**.
+4. **🌐 Ce que le serveur voit** (panneau réseau) :
+   - adresse IP publique ;
+   - ville approximative — affichée seulement si la case est cochée ; sinon la ligne indique « désactivé » ;
+   - page analysée, requêtes observées, requêtes avec cookies ;
+   - en-têtes réellement envoyés (`User-Agent`, `Accept`, `Accept-Language`, `Cookie`, `Sec-CH-UA`, …) ;
+   - domaines tiers appelés par la page, avec leur nombre d'appels ;
+   - boutons **↻ Actualiser le réseau** et **🗑 Effacer l'historique observé** ;
+   - case **« Rechercher ma ville approximative via ipwho.is (service externe — envoie mon adresse IP à ipwho.is) »** — **décochée par défaut**.
+5. **🔗 Ce que GÖZ ne voit pas : sites de test externes** — liens cliquables qui s'ouvrent dans un nouvel onglet ; chaque lien dit ce qu'il teste. Ils ne sont contactés que si vous cliquez dessus.
+6. **Les 12 sections de collecte** — chaque ligne affiche un libellé, une valeur et des points de risque (● vert → rouge).
+7. Pied de page **ℹ️ À propos et limites** — rappel du fonctionnement, des limites et de la liste des services externes.
+8. **Menu de langue** (en haut à droite) : Automatique (navigateur), English, Français, Türkçe. Le choix est stocké dans `gozLang`.
+9. **Page d'options** : changez la langue et la case ville ; chaque changement est enregistré automatiquement. Ouvrez-la avec **⚙️ Réglages** dans la popup, ou depuis le menu de l'extension du navigateur (**Options / Réglages**).
 
-Points d'attention :
+### Vie privée : ce qui sort de votre navigateur
 
-- Un service worker s'arrête quand il est inactif. `background.js` sauvegarde donc son
-  état dans `storage.session` (quand l'API existe) et le recharge au réveil.
-- En MV3, `webRequest.onSendHeaders` reste disponible en observation avec
-  `host_permissions: ["<all_urls>"]`. Le blocage éventuel passera par
-  `declarativeNetRequest`.
-- La popup utilise le même HTML et les mêmes scripts ; `i18n.js` fournit l'alias `api`
-  et le chargement des traductions pour Firefox et Chromium.
-- `crypto.subtle`, `navigator.clipboard` et les API de collecte (canvas, WebGL, audio)
-  fonctionnent de la même façon dans la popup.
-- Safari : convertir `dist/chrome/` avec `xcrun safari-web-extension-converter` (macOS,
-  Xcode, compte Apple Developer). Ce n'est pas automatisé ici.
+- **L'analyse reste sur votre appareil.** Aucun compte, aucun serveur GÖZ, aucune analyse d'audience, aucune télémétrie.
+- **Panneau réseau** : contacte `api.ipify.org` (IP publique seule) et `httpbin.org/header` (les en-têtes réellement envoyés). La recherche de ville via `ipwho.is` a lieu **uniquement** si vous cochez la case dans le panneau réseau ou dans la page d'options : votre adresse IP est alors envoyée à `ipwho.is`. Ces requêtes révèlent votre adresse IP à ces services, comme n'importe quel site que vous visitez.
+- **Sites de test externes** : contactés seulement quand vous cliquez sur leur lien.
+- **Stockage** : `storage.local` garde votre langue (`gozLang`) et la case ville (`gozGeoEnabled`). `storage.session` garde l'état réseau de la session. Aucun historique de navigation n'est stocké.
+- **Désinstallation** : retirer l'extension supprime ces données locales.
 
-## ❓ FAQ
+### Limites honnêtes
+
+- **Pas d'empreinte TLS/JA3 ni de test de fuite DNS** : une extension ne peut pas lire la poignée de main TLS ni les requêtes DNS. Ces tests demandent un serveur ; la popup donne des liens vers des sites externes pour les faire.
+- **Ville approximative par IP** : donnée en option du service externe `ipwho.is` ; c'est une ville, pas une position GPS.
+- **L'entropie est une estimation locale** : somme pondérée du pouvoir de discrimination, pas une comparaison avec une vraie base de visiteurs. Pour un vrai score d'unicité, utilisez Cover Your Tracks ou AmIUnique.
+- **Pas de latence réseau ni de mesure fine du serveur.**
+- **Pas de déductions côté serveur** : GÖZ ne montre pas les croisements que fait un serveur entre votre IP, votre User-Agent et vos requêtes.
+- **WebRTC sans STUN** : montre les candidats locaux (adresse locale ou nom mDNS) ; ne teste pas les fuites via STUN.
+- **Cohérence heuristique** : repère les incohérences simples (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM) ; ne prouve pas qu'un Canvas est falsifié.
+- **Panneau réseau** : couvre les domaines tiers de la page active ; ne montre pas les cookies tiers dans le détail.
+- **Observateur, pas bloqueur** : GÖZ montre ; il ne bloque pas les traqueurs et ne modifie pas votre empreinte.
+
+Pour compléter : Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canvas Blocker.
+
+### FAQ rapide
 
 **GÖZ envoie-t-il mes données quelque part ?**
-Non. L'analyse et les résultats restent dans la popup. Rien n'est stocké sur un serveur.
-Deux services externes sont contactés pour le panneau réseau : `api.ipify.org` (votre IP
-publique seule) et `httpbin.org/header` (les en-têtes envoyés). Un troisième, `ipwho.is`
-(ville approximative), n'est contacté que si vous cochez la case « Rechercher ma ville
-approximative » dans le panneau réseau (décochée par défaut). Ces services reçoivent la
-requête, comme n'importe quel site que vous visitez. Le bouton « Effacer l'historique
-observé » vide l'état en mémoire du script d'arrière-plan. Les sites de test listés dans
-la popup (BrowserLeaks, Cover Your Tracks…) ne sont contactés que si vous cliquez dessus.
+Non. L'analyse et les résultats restent dans la popup. Le panneau réseau contacte `api.ipify.org` (IP seule) et `httpbin.org/header` (en-têtes). `ipwho.is` (ville) n'est appelé que si vous cochez la case ville. Les sites de test externes ne s'ouvrent que si vous cliquez dessus. Il n'y a pas de serveur GÖZ.
 
-**Quelle est la différence avec Cover Your Tracks (EFF) ?**
-Cover Your Tracks teste votre protection contre le pistage sur son propre site et vous
-donne un score. GÖZ collecte les données brutes dans votre navigateur, les explique en
-français simple (13 questions OUI / PARTIEL / NON), calcule votre hash SHA-256 et montre
-ce que le serveur voit sur la page que vous consultez. Les deux sont complémentaires.
+**Pourquoi JavaScript ne voit-il pas mon adresse IP ?**
+Le script d'une page n'a pas accès à l'IP source de la connexion ; c'est le serveur qui la voit. GÖZ l'affiche dans le panneau réseau, pas dans l'analyse JavaScript.
 
-**Comment réduire mon empreinte ?**
-Activez la protection renforcée contre le pistage (Mode strict), activez
-`privacy.resistFingerprinting` dans `about:config` (attention : cela modifie aussi le
-fuseau horaire et la résolution affichés), installez uBlock Origin et éventuellement
-Canvas Blocker, et limitez les polices exotiques. Rouvrez GÖZ ensuite : le hash global
-doit changer.
+**Puis-je charger `goz/` directement dans Chrome ?**
+Non. Chrome attend un `manifest.json` Manifest V3 : choisissez `dist/chrome/` après avoir lancé `./scripts/build.sh`. Firefox charge `goz/manifest.json` (Manifest V2) directement.
 
-**Pourquoi le Ö de GÖZ ?**
-GÖZ est le mot turc pour « œil ». Le tréma se prononce comme le « eu » de « fleur ».
-Le mot se dit donc « gueuz ». Sans le tréma, on lirait « goze ».
-
-**Pourquoi GÖZ ne voit-il pas mon adresse IP côté JavaScript ?**
-Parce que le JavaScript d'une page n'a pas accès à l'IP source de la connexion. C'est
-le serveur qui la voit. GÖZ l'affiche dans le panneau réseau, pas dans le scan JavaScript.
-
-**Le hash change à chaque analyse ?**
-Non, le hash est stable si vos données ne changent pas. Il change quand vous modifiez
-vos réglages, extensions, polices, écran ou préférences de langue.
+**Le hash change-t-il à chaque analyse ?**
+Non. Le hash est stable tant que vos données ne changent pas. Il change quand vous modifiez vos réglages, extensions, polices, écran ou préférences de langue.
 
 **Comment la langue de l'extension est-elle choisie ?**
-Par défaut (« Automatique »), elle suit la langue d'interface du navigateur : français →
-français, turc → turc, sinon anglais. Vous pouvez forcer English, Français ou Türkçe
-avec le menu en haut à droite de la popup. Le choix est mémorisé : il ne change pas si
-vous voyagez ou si la langue du navigateur change.
-
-**GÖZ fait-il comme CreepJS ou BrowserLeaks ?**
-En partie : cohérence anti-falsification, WebRTC local, Client Hints, permissions,
-Canvas, WebGL, Audio, polices, IP publique, ville approximative et en-têtes envoyés. Le
-TLS/JA3, la fuite DNS et le score « unique parmi X visiteurs » demandent un serveur : cela
-reste le rôle de ces sites. La popup de GÖZ contient des liens cliquables vers eux.
+Par défaut (« Automatique »), GÖZ suit la langue d'interface du navigateur : français → français, turc → turc, sinon anglais. Vous pouvez forcer English, Français ou Türkçe dans le menu de la popup ou dans la page d'options. Le choix est mémorisé.
 
 **L'extension marche-t-elle sur tous les navigateurs ?**
-Elle est prête pour Firefox 78+ et pour les navigateurs Chromium : Chrome, Edge, Brave,
-Opera, Vivaldi. Un seul code source, deux manifestes, un script `scripts/build.sh`.
-Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
+Elle est prête pour Firefox 78+ et les navigateurs Chromium (Chrome, Edge, Brave, Opera, Vivaldi). Safari demande une conversion avec Xcode sur macOS (non automatisée ici).
 
-## 📝 Changelog
+### Auteur et crédits
+
+- **Nom** : GÖZ est le mot turc pour « œil ».
+- **Auteur** : David HARPUTOGLU — <kasparof57@gmail.com>
+- **Réalisé avec l'aide d'une IA.**
+- **Licence** : MIT — Copyright 2026 David HARPUTOGLU. Voir [LICENSE](LICENSE).
+- **Dépôt** : <https://github.com/davidharputoglu/goz>
+
+---
+
+## 🇹🇷 Türkçe
+
+### GÖZ hakkında
+
+**GÖZ**, Firefox ve Chromium tarayıcıları için bir gizlilik uzantısıdır. Bir web
+sitesinin JavaScript ile tarayıcınız hakkında neler öğrenebileceğini — **dijital parmak
+izini** (*fingerprinting*) — ve sunucunun JavaScript olmadan neler aldığını gösterir.
+Ayrıca 13 yaygın soruya sade yanıtlar verir ve tek bir **genel SHA-256 parmak izi**
+hesaplar. **Her şey cihazınızda analiz edilir.**
+
+Örneğin bir web sitesi şunları okuyabilir:
+
+- ekranınız, işletim sisteminiz, tarayıcınız, dilleriniz ve saat diliminiz;
+- ekran kartınızın çizdikleri (Canvas, WebGL);
+- ses kartınızın ürettiği ses (AudioContext);
+- yüklü yazı tipleriniz, kullanılabilir cihaz API'leri ve yaklaşık işlemci hızınız.
+
+Tek bir değer gizli değildir. Ancak **bunların birleşimi** çoğu zaman benzersizdir. Aynı
+birleşimi gören iki site, tarayıcı yeniden başlatılsa bile sizi çerez olmadan
+tanıyabilir. GÖZ bu okumaları yerel olarak tekrarlar, risk düzeyine göre sınıflandırır ve
+özetinizi hesaplar. Ayarlarınızı veya uzantılarınızı değiştirdiğinizde özet de değişir.
+
+### Özellikler (sürüm 0.1.0)
+
+- **❓ Hızlı yanıtlar (13 soru)** — “Bir web sitesi IP adresimi okuyabilir mi?” veya “Siteler yazı tiplerimi biliyor mu?” gibi sorulara sade bir dille evet / kısmen / hayır.
+- **Parmak izi taraması — 12 bölüm** — Genel (navigator), Ekran, Tercihler ve saat dilimi, Canvas, WebGL, Ses, Yazı tipleri, DOM ve depolama, Cihaz API'leri, Gezinme ve zamanlama, WebRTC ve Client Hints, Tutarlılık (sahteciliğe karşı).
+- **Genel SHA-256 parmak izi** — toplanan tüm değerler için tek özet (`crypto.subtle`).
+- **Risk düzeyleri** — her değer için 1 ila 3 nokta ● (yeşil, sarı, turuncu, kırmızı).
+- **🌐 “Sunucunun gördükleri” ağ paneli** — genel IP, gerçekten gönderilen başlıklar, gözlenen istekler, çerezli istekler, sayfanın çağırdığı üçüncü taraf alan adları ve **isteğe bağlı yaklaşık şehir** (onay kutusu, varsayılan olarak kapalı).
+- **⚖️ Yerel benzersizlik tahmini (entropi)** — bit cinsinden; nadir değerler yaygın değerlerden daha fazla ağırlık taşır.
+- **🛡️ Tutarlılık, WebRTC ve Client Hints** — basit tutarsızlıkları bulur (webdriver, headless, UA/platform, dokunma, diller, CPU/RAM); yerel WebRTC adayları ve yerel IP sızıntısı; Client Hints (`userAgentData`, `Sec-CH-UA`); izin durumları.
+- **🔗 Harici test siteleri** — GÖZ'ün tek başına göremedikleri için tıklanabilir bağlantılar (yeni sekme): BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
+- **📤 Dışa aktarma** — panoya tam JSON, `fingerprint.csv` CSV dosyası.
+- **🌍 Diller** — İngilizce (varsayılan), Fransızca, Türkçe. Tarayıcı diline göre otomatik ya da hatırlanan elle seçim.
+- **⚙️ Ayarlar sayfası** — dil ve IP-şehir onay kutusu, otomatik kaydedilir.
+- **Emeği geçenler** — David HARPUTOGLU, yapay zekâ desteğiyle; MIT lisansı.
+
+### Kurulum
+
+GÖZ henüz addons.mozilla.org (AMO) veya Chrome Web Store'da **yayınlanmadı**. Bu
+depodan iki adımda yükleyin.
+
+#### 1. Adım — Dosyaları alın ve paketleri oluşturun
+
+`git`, `bash` ve `zip` gerekir (Linux, macOS veya Windows'ta WSL). Projeyi istediğiniz
+klasörde bir terminal açın ve şunu çalıştırın:
+
+```bash
+git clone https://github.com/davidharputoglu/goz.git
+cd goz
+./scripts/build.sh
+```
+
+Betik şunları oluşturur:
+
+| Yol | Nedir |
+|---|---|
+| `dist/firefox/` | Firefox için klasör (Manifest V2) |
+| `dist/goz-0.1.0-firefox.xpi` | AMO'da imzalanacak Firefox paketi |
+| `dist/chrome/` | Chrome, Edge, Brave, Opera ve Vivaldi için klasör (Manifest V3) |
+| `dist/goz-0.1.0-chrome.zip` | Chrome Web Store için Chromium paketi |
+
+> `git` yok mu? GitHub'da **Code → Download ZIP** düğmesine tıklayın, arşivi açın ve
+> klasörün içinde `./scripts/build.sh` komutunu çalıştırın (Windows'ta WSL veya Git Bash kullanın).
+>
+> `dist/` git'te saklanmaz: derleme betiği onu her seferinde yeniden oluşturur.
+
+#### 2. Adım — GÖZ'ü tarayıcınıza yükleyin
+
+##### 🦊 Firefox (78 ve üzeri)
+
+GÖZ `goz/manifest.json` (Manifest V2) dosyasını kullanır. İki yöntem vardır.
+
+**Yöntem A — geçici eklenti (hızlı, Firefox kapanınca kaldırılır)**
+
+1. Firefox'u açın, adres çubuğuna `about:debugging#/runtime/this-firefox` yazıp Enter'a basın.
+2. **“Load Temporary Add-on…”** düğmesine tıklayın.
+3. `goz/manifest.json` (veya `dist/firefox/manifest.json`) dosyasını seçin.
+4. GÖZ listede 👁 simgesiyle görünür. Araç çubuğundaki yapboz simgesine (Uzantılar) tıklayıp **👁 GÖZ**'ü sabitleyin.
+
+**Yöntem B — imzalı XPI (yeniden başlatmada kalır)**
+
+1. [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) adresinde ücretsiz geliştirici hesabı açın.
+2. **“Submit a New Add-on”** düğmesine tıklayın, ardından **“On your own”** (listelenmeyen, kişisel kullanım) seçeneğini seçin.
+3. `dist/goz-0.1.0-firefox.xpi` dosyasını yükleyin.
+4. Mozilla dosyayı imzalayana kadar bekleyin, sonra imzalı `.xpi` dosyasını indirin.
+5. Firefox'ta `about:addons` sayfasını açın, dişli simgesi ⚙️ → **“Install Add-on From File…”** seçeneğine tıklayın, imzalı `.xpi` dosyasını seçin ve **“Add”** düğmesine tıklayın.
+
+> Geliştiriciler için: `npx --yes web-ext run --source-dir dist/firefox` komutu GÖZ
+> yüklü bir test Firefox'u başlatır.
+
+##### 🟠 Chrome (ve Chromium)
+
+GÖZ `dist/chrome/` Manifest V3 klasörünü kullanır (`manifest.json` dosyası Chrome içindir).
+
+1. Adres çubuğuna `chrome://extensions` yazın.
+2. **Geliştirici modu** (*Developer mode*) anahtarını açın.
+3. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine tıklayın.
+4. `dist/chrome/` klasörünü seçin — doğrudan `manifest.json` dosyasını içeren klasör. Üst klasörü seçmeyin.
+5. GÖZ listede görünür. Araç çubuğundaki yapboz simgesine (Uzantılar) tıklayıp **👁 GÖZ**'ü sabitleyin.
+6. Chrome bazı açılışlarda “Disable developer mode extensions” uyarısı gösterir: GÖZ'ü korumak için ✕ veya **Cancel** seçeneğine tıklayın. Asla “Disable” seçeneğine tıklamayın.
+
+##### 🟦 Edge (Microsoft Edge)
+
+1. Adres çubuğuna `edge://extensions` yazın.
+2. **Geliştirici modu** (*Developer mode*) anahtarını açın.
+3. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine tıklayın.
+4. `dist/chrome/` klasörünü seçin.
+5. Araç çubuğunda Uzantılar simgesine (yapboz) tıklayın, GÖZ'ü bulun, göz simgesine tıklayıp **Show in toolbar** (araç çubuğunda göster) seçeneğini seçin.
+
+##### 🦁 Brave
+
+1. Adres çubuğuna `brave://extensions` yazın.
+2. **Geliştirici modu** (*Developer mode*) anahtarını açın.
+3. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine tıklayın.
+4. `dist/chrome/` klasörünü seçin.
+5. Araç çubuğundaki yapboz simgesine tıklayıp **👁 GÖZ**'ü sabitleyin (*Pin*).
+
+##### 🔴 Opera
+
+1. Adres çubuğuna `opera://extensions` yazın (veya menü → Extensions).
+2. **Geliştirici modu** (*Developer mode*) anahtarını açın.
+3. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine tıklayın.
+4. `dist/chrome/` klasörünü seçin.
+5. **👁 GÖZ**'ü Uzantılar menüsünden (yapboz simgesi) sabitleyin.
+
+##### 🟣 Vivaldi
+
+1. Adres çubuğuna `vivaldi://extensions` yazın.
+2. **Geliştirici modu** (*Developer mode*) anahtarını açın.
+3. **Paketlenmemiş öğe yükle** (*Load unpacked*) düğmesine tıklayın.
+4. `dist/chrome/` klasörünü seçin.
+5. **👁 GÖZ**'ü Uzantılar menüsünden (yapboz simgesi) sabitleyin.
+
+##### 🧭 Safari (macOS) — henüz yok
+
+Safari, Firefox veya Chrome paketlerini doğrudan yükleyemez. Mac'te Xcode ile dönüştürmek gerekir:
+
+1. Terminal'de `xcrun safari-web-extension-converter dist/chrome` komutunu çalıştırın.
+2. Oluşan Xcode projesini açın, geliştirici ekibinizi seçin, derleyip çalıştırın.
+3. Safari'de **Ayarlar → Gelişmiş → Show features for web developers** seçeneğini açın. Sonra **Safari → Ayarlar → Geliştirici** bölümünü açıp GÖZ uzantısını etkinleştirin.
+4. Dağıtım için Apple Developer hesabı gerekir. Bu adım bu depoda otomatikleştirilmedi.
+
+##### Kod değişikliğinden sonra güncelleme
+
+- **Firefox geçici eklentisi**: `about:debugging` sayfasında **Reload** (Yeniden yükle) düğmesine tıklayın.
+- **Chrome, Edge, Brave, Opera, Vivaldi**: Uzantılar sayfasındaki GÖZ kartında **Reload** (dairesel ok) düğmesine tıklayın, sonra açılır pencereyi yeniden açın.
+- Çevirileri veya manifesti değiştirdiyseniz: `./scripts/build.sh` komutunu yeniden çalıştırın ve yükleme adımını tekrarlayın.
+
+### GÖZ nasıl kullanılır?
+
+1. Araç çubuğunda **👁 GÖZ**'e tıklayın. Tarama kendiliğinden başlar; durum satırı “Analiz tamamlandı — N çok ayırt edici veri noktası bulundu.” yazar.
+2. Üst bloklar: **genel parmak izi özeti**, **yerel entropi tahmini** ve **13 soruluk hızlı yanıtlar** bloğu (❓ Siteler bunları biliyor mu?).
+3. Araç çubuğu düğmeleri: **↻ Yeniden analiz et**, **📋 Kopyala (JSON)**, **⬇ CSV indir**, **⚙️ Ayarlar**.
+4. **🌐 Sunucunun gördükleri** (ağ paneli):
+   - genel IP adresi;
+   - yaklaşık şehir — yalnızca kutu işaretliyse gösterilir; değilse satır “kapalı” yazar;
+   - analiz edilen sayfa, gözlenen istekler, çerezli istekler;
+   - gerçekten gönderilen başlıklar (`User-Agent`, `Accept`, `Accept-Language`, `Cookie`, `Sec-CH-UA`, …);
+   - sayfanın çağırdığı üçüncü taraf alan adları ve sayıları;
+   - **↻ Ağı yenile** ve **🗑 Gözlenen geçmişi temizle** düğmeleri;
+   - **“ipwho.is üzerinden yaklaşık şehrimi bul (harici servis — IP adresimi ipwho.is'e gönderir)”** onay kutusu — **varsayılan olarak kapalı**.
+5. **🔗 GÖZ'ün göremedikleri: harici test siteleri** — yeni sekmede açılan tıklanabilir bağlantılar; her bağlantı neyi test ettiğini söyler. Yalnızca tıkladığınızda bağlanılır.
+6. **12 toplama bölümü** — her satırda etiket, değer ve risk noktaları (● yeşilden kırmızıya).
+7. Altbilgi **ℹ️ Hakkında ve sınırlar** — GÖZ'ün nasıl çalıştığı, sınırları ve harici servislerin listesi.
+8. **Dil menüsü** (sağ üst): Otomatik (tarayıcı), English, Français, Türkçe. Seçim `gozLang` anahtarında saklanır.
+9. **Ayarlar sayfası**: dili ve şehir onay kutusunu değiştirin; her değişiklik otomatik kaydedilir. Açılır penceredeki **⚙️ Ayarlar** düğmesiyle ya da tarayıcının uzantı menüsünden (**Options / Ayarlar**) açın.
+
+### Gizlilik: tarayıcınızdan neler çıkar?
+
+- **Analiz cihazınızda kalır.** Hesap yok, GÖZ sunucusu yok, analitik yok, telemetri yok.
+- **Ağ paneli**: `api.ipify.org` (yalnızca genel IP) ve `httpbin.org/header` (gerçekten gönderilen başlıklar) adreslerine bağlanır. `ipwho.is` ile şehir araması **yalnızca** ağ panelindeki veya ayarlar sayfasındaki kutuyu işaretlerseniz yapılır: IP adresiniz o zaman `ipwho.is`'e gönderilir. Bu istekler, ziyaret ettiğiniz her site gibi IP adresinizi bu servislere gösterir.
+- **Harici test siteleri** yalnızca bağlantılarına tıkladığınızda açılır.
+- **Depolama**: `storage.local` dilinizi (`gozLang`) ve şehir onay kutusunu (`gozGeoEnabled`) saklar. `storage.session` oturumun ağ durumunu saklar. Gezinti geçmişi saklanmaz.
+- **Kaldırma**: uzantıyı kaldırmak bu yerel verileri siler.
+
+### Sınırlar (dürüstçe)
+
+- **TLS/JA3 parmak izi ve DNS sızıntısı testi yok**: uzantılar TLS el sıkışmasını ve DNS sorgularını okuyamaz. Bu testler sunucu gerektirir; açılır pencere bunun için harici sitelere bağlantı verir.
+- **IP'den yaklaşık şehir**: isteğe bağlı olarak `ipwho.is` harici servisinden gelen veri; bir şehirdir, GPS konumu değildir.
+- **Entropi yerel bir tahmindir**: ayırt etme gücünün ağırlıklı toplamı; gerçek ziyaretçi veritabanıyla karşılaştırma değildir. Gerçek benzersizlik için Cover Your Tracks veya AmIUnique kullanın.
+- **Ağ gecikmesi veya ince sunucu ölçümü yok.**
+- **Sunucu tarafı çıkarımlar yok**: GÖZ, bir sunucunun IP'niz, User-Agent'ınız ve istekleriniz arasında kurduğu ilişkileri göstermez.
+- **STUN'suz WebRTC**: yerel adayları gösterir (yerel adres veya mDNS adı); STUN sızıntılarını test etmez.
+- **Sezgisel tutarlılık**: basit tutarsızlıkları bulur (webdriver, headless, UA/platform, dokunma, diller, CPU/RAM); bir Canvas'ın sahte olduğunu kanıtlamaz.
+- **Ağ paneli**: etkin sayfanın üçüncü taraf alan adlarını kapsar; üçüncü taraf çerezlerini ayrıntılı göstermez.
+- **Gözlemci, engelleyici değil**: GÖZ gösterir; izleyicileri engellemez ve parmak izinizi değiştirmez.
+
+Daha fazlası için: Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canvas Blocker.
+
+### Kısa SSS
+
+**GÖZ verilerimi bir yere gönderiyor mu?**
+Hayır. Analiz ve sonuçlar açılır pencerede kalır. Ağ paneli `api.ipify.org` (yalnızca IP) ve `httpbin.org/header` (başlıklar) adreslerine bağlanır. `ipwho.is` (şehir) yalnızca şehir onay kutusunu işaretlerseniz çağrılır. Harici test siteleri yalnızca tıkladığınızda açılır. GÖZ sunucusu yoktur.
+
+**JavaScript neden IP adresimi göremiyor?**
+Sayfa betiği bağlantının kaynak IP adresine erişemez; onu sunucu görür. GÖZ bunu JavaScript taramasında değil, ağ panelinde gösterir.
+
+**`goz/` klasörünü doğrudan Chrome'a yükleyebilir miyim?**
+Hayır. Chrome bir Manifest V3 `manifest.json` bekler: `./scripts/build.sh` komutundan sonra `dist/chrome/` klasörünü seçin. Firefox ise `goz/manifest.json` (Manifest V2) dosyasını doğrudan yükler.
+
+**Özet her taramada değişir mi?**
+Hayır. Verileriniz değişmediği sürece özet aynı kalır. Ayarlarınızı, uzantılarınızı, yazı tiplerinizi, ekranınızı veya dil tercihlerinizi değiştirdiğinizde değişir.
+
+**Uzantının dili nasıl seçilir?**
+Varsayılan olarak (“Otomatik”), GÖZ tarayıcının arayüz dilini izler: Fransızca → Fransızca, Türkçe → Türkçe, aksi halde İngilizce. Açılır penceredeki menüden veya Ayarlar sayfasından English, Français ya da Türkçe seçebilirsiniz. Seçim hatırlanır.
+
+**Uzantı tüm tarayıcılarda çalışır mı?**
+Firefox 78+ ve Chromium tarayıcıları (Chrome, Edge, Brave, Opera, Vivaldi) için hazırdır. Safari, macOS'ta Xcode ile dönüştürme ister (burada otomatik değildir).
+
+### Hakkında ve emeği geçenler
+
+- **Ad**: GÖZ, Türkçede “göz” demektir.
+- **Geliştirici**: David HARPUTOGLU — <kasparof57@gmail.com>
+- **Yapay zekâ desteğiyle yapıldı.**
+- **Lisans**: MIT — Telif hakkı 2026 David HARPUTOGLU. Bkz. [LICENSE](LICENSE).
+- **Depo**: <https://github.com/davidharputoglu/goz>
+
+---
+
+## 📝 Changelog (français)
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- README trilingue (🇬🇧 anglais, 🇫🇷 français, 🇹🇷 turc) : présentation, fonctionnalités, installation détaillée pour Firefox, Chrome, Edge, Brave, Opera, Vivaldi et Safari, utilisation, vie privée, limites, FAQ et « À propos / About / Hakkında » dans les trois langues.
 - Page d'options (`options.html`, `options.js`, `options.css`) en anglais, français et turc : langue de l'interface et case « ville approximative par IP » ; bouton « ⚙️ Réglages » dans la popup (`runtime.openOptionsPage()`) et `options_ui` dans les deux manifestes.
 - Bloc « 🔗 Ce que GÖZ ne voit pas : sites de test externes » dans la popup : liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark.
 - Ville approximative par IP en option : case à cocher dans le panneau réseau (décochée par défaut, choix mémorisé dans `storage.local`, clé `gozGeoEnabled`) ; le service `ipwho.is` n'est contacté que si la case est cochée ; message « À propos » mis à jour.
@@ -572,43 +698,3 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 - Empreinte globale SHA-256 et niveaux de risque par donnée.
 - Exports JSON (presse-papiers) et CSV (`fingerprint.csv`).
 - Badge `v0.1` dans la popup, manifeste en version `0.1.0`.
-
-## 🔗 Ressources externes
-
-- [Cover Your Tracks — EFF](https://coveryourtracks.eff.org/) : test d'empreinte et de pistage.
-- [EFF — Comment fonctionne le fingerprinting](https://coveryourtracks.eff.org/learn/) : explications.
-- [BrowserLeaks](https://browserleaks.com/) : tests détaillés (Canvas, WebGL, polices, WebRTC…).
-- [BrowserLeaks — TLS/JA3](https://browserleaks.com/tls) : signature de la poignée de main TLS.
-- [AmIUnique](https://amiunique.org/) : votre empreinte comparée à celle d'autres visiteurs.
-- [CreepJS](https://abrahamjuliot.github.io/creepjs/) : tests avancés d'empreinte et d'anti-falsification.
-- [DNS Leak Test](https://www.dnsleaktest.com/) : quels serveurs DNS résolvent vos requêtes.
-- [Wireshark](https://www.wireshark.org/) : logiciel pour enregistrer et inspecter votre propre trafic.
-- [MDN — WebExtensions](https://developer.mozilla.org/fr/docs/Mozilla/Add-ons/WebExtensions) : documentation des API Firefox.
-- [MDN — Manifest V3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json) : référence du manifeste.
-- [MDN — Resist Fingerprinting](https://support.mozilla.org/kb/resist-fingerprinting) : réglage `privacy.resistFingerprinting`.
-- [Mozilla Bugzilla — resistFingerprinting](https://bugzilla.mozilla.org/buglist.cgi?quicksearch=resistFingerprinting) : tickets liés à RFP.
-- [addons.mozilla.org — Développeurs](https://addons.mozilla.org/developers/) : signature et publication.
-
-## 🤝 Contribuer
-
-Les contributions sont bienvenues : nouveau collecteur, correction, traduction, portage
-Chrome.
-
-1. Ouvrez une issue pour décrire le besoin ou le bug.
-2. Créez une branche par sujet.
-3. Suivez les [conventions de code](#-développement).
-4. Lancez `npx web-ext lint --source-dir goz` avant de proposer la modification.
-5. Décrivez dans la demande de fusion ce que vous avez changé et pourquoi.
-
-Ne joignez jamais de données personnelles réelles (IP, empreinte, JSON exporté) dans une
-issue.
-
-## 👤 Auteur et crédits
-
-- **Auteur** : David HARPUTOGLU — <kasparof57@gmail.com>
-- **Aide** : projet réalisé avec l'aide d'une IA (code, documentation, traductions)
-- **Traductions** : anglais, français, turc
-
-## 📄 Licence
-
-MIT — voir le fichier [LICENSE](LICENSE).
