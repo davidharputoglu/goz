@@ -481,5 +481,146 @@
   },
   "lang_label": {
     "message": "Langue"
+  },
+  "sec_webrtc": {
+    "message": "📡 WebRTC & Client Hints"
+  },
+  "sec_coherence": {
+    "message": "🛡️ Cohérence (anti-falsification)"
+  },
+  "entropy_title": {
+    "message": "Estimation locale d'unicité (entropie)"
+  },
+  "entropy_value": {
+    "message": "$1 bits — $2"
+  },
+  "entropy_hint": {
+    "message": "Estimation grossière : somme du pouvoir de discrimination des données collectées. Ce n'est pas une comparaison avec une base de visiteurs."
+  },
+  "entropy_low": {
+    "message": "faible"
+  },
+  "entropy_medium": {
+    "message": "moyen"
+  },
+  "entropy_high": {
+    "message": "élevé"
+  },
+  "entropy_veryHigh": {
+    "message": "très élevé"
+  },
+  "coh_webdriver": {
+    "message": "navigator.webdriver (automatisation)"
+  },
+  "coh_webdriverOn": {
+    "message": "true — automatisation détectée"
+  },
+  "coh_webdriverOff": {
+    "message": "false (normal)"
+  },
+  "coh_headless": {
+    "message": "Indice « headless » dans le User-Agent"
+  },
+  "coh_uaPlatform": {
+    "message": "Cohérence User-Agent / plateforme"
+  },
+  "coh_consistent": {
+    "message": "cohérent"
+  },
+  "coh_uaMismatch": {
+    "message": "INCOHÉRENT — UA : $1, plateforme : $2"
+  },
+  "coh_touch": {
+    "message": "Cohérence tactile / mobile"
+  },
+  "coh_touchMismatch": {
+    "message": "INCOHÉRENT — points de contact : $1, UA mobile : $2"
+  },
+  "coh_lang": {
+    "message": "Cohérence des langues (langue principale dans la liste)"
+  },
+  "coh_langMismatch": {
+    "message": "INCOHÉRENT — $1 absent de $2"
+  },
+  "coh_cpu": {
+    "message": "Valeurs CPU / RAM plausibles"
+  },
+  "coh_cpuMismatch": {
+    "message": "INCOHÉRENT — CPU : $1, RAM : $2"
+  },
+  "coh_summary": {
+    "message": "Signaux d'incohérence détectés ($1)"
+  },
+  "coh_none": {
+    "message": "aucun"
+  },
+  "coh_some": {
+    "message": "$1 signal(aux) — voir les lignes ci-dessous"
+  },
+  "os_windows": {
+    "message": "Windows"
+  },
+  "os_mac": {
+    "message": "macOS"
+  },
+  "os_ios": {
+    "message": "iOS"
+  },
+  "os_android": {
+    "message": "Android"
+  },
+  "os_linux": {
+    "message": "Linux"
+  },
+  "os_chromeos": {
+    "message": "ChromeOS"
+  },
+  "os_unknown": {
+    "message": "inconnu"
+  },
+  "hints_brands": {
+    "message": "Client Hints — marques"
+  },
+  "hints_mobile": {
+    "message": "Client Hints — mobile"
+  },
+  "hints_platform": {
+    "message": "Client Hints — plateforme"
+  },
+  "perm_geo": {
+    "message": "Permission — géolocalisation"
+  },
+  "perm_camera": {
+    "message": "Permission — caméra"
+  },
+  "perm_mic": {
+    "message": "Permission — microphone"
+  },
+  "val_granted": {
+    "message": "accordée"
+  },
+  "val_denied": {
+    "message": "refusée"
+  },
+  "val_prompt": {
+    "message": "demande (prompt)"
+  },
+  "val_unknown": {
+    "message": "inconnue"
+  },
+  "rtc_candidates": {
+    "message": "Candidats WebRTC (adresses locales)"
+  },
+  "rtc_leak": {
+    "message": "Fuite d'IP locale via WebRTC"
+  },
+  "rtc_leakYes": {
+    "message": "OUI — exposée : $1"
+  },
+  "rtc_leakNo": {
+    "message": "non (masquée ou absente)"
+  },
+  "rtc_mdns": {
+    "message": "noms mDNS uniquement (masquée)"
   }
 }

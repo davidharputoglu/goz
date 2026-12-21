@@ -481,5 +481,146 @@
   },
   "lang_label": {
     "message": "Dil"
+  },
+  "sec_webrtc": {
+    "message": "📡 WebRTC ve Client Hints"
+  },
+  "sec_coherence": {
+    "message": "🛡️ Tutarlılık (sahteciliğe karşı)"
+  },
+  "entropy_title": {
+    "message": "Yerel benzersizlik tahmini (entropi)"
+  },
+  "entropy_value": {
+    "message": "$1 bit — $2"
+  },
+  "entropy_hint": {
+    "message": "Kaba tahmin: toplanan verilerin ayırt etme gücünün toplamı. Ziyaretçi veritabanıyla karşılaştırma değildir."
+  },
+  "entropy_low": {
+    "message": "düşük"
+  },
+  "entropy_medium": {
+    "message": "orta"
+  },
+  "entropy_high": {
+    "message": "yüksek"
+  },
+  "entropy_veryHigh": {
+    "message": "çok yüksek"
+  },
+  "coh_webdriver": {
+    "message": "navigator.webdriver (otomasyon)"
+  },
+  "coh_webdriverOn": {
+    "message": "true — otomasyon algılandı"
+  },
+  "coh_webdriverOff": {
+    "message": "false (normal)"
+  },
+  "coh_headless": {
+    "message": "User-Agent içinde « headless » ipucu"
+  },
+  "coh_uaPlatform": {
+    "message": "User-Agent / platform tutarlılığı"
+  },
+  "coh_consistent": {
+    "message": "tutarlı"
+  },
+  "coh_uaMismatch": {
+    "message": "TUTARSIZ — UA: $1, platform: $2"
+  },
+  "coh_touch": {
+    "message": "Dokunma / mobil tutarlılık"
+  },
+  "coh_touchMismatch": {
+    "message": "TUTARSIZ — dokunma noktası: $1, mobil UA: $2"
+  },
+  "coh_lang": {
+    "message": "Dil tutarlılığı (ana dil listede)"
+  },
+  "coh_langMismatch": {
+    "message": "TUTARSIZ — $1, $2 listesinde yok"
+  },
+  "coh_cpu": {
+    "message": "Makul CPU / RAM değerleri"
+  },
+  "coh_cpuMismatch": {
+    "message": "TUTARSIZ — CPU: $1, RAM: $2"
+  },
+  "coh_summary": {
+    "message": "Algılanan tutarsızlık sinyalleri ($1)"
+  },
+  "coh_none": {
+    "message": "yok"
+  },
+  "coh_some": {
+    "message": "$1 sinyal — aşağıdaki satırlara bakın"
+  },
+  "os_windows": {
+    "message": "Windows"
+  },
+  "os_mac": {
+    "message": "macOS"
+  },
+  "os_ios": {
+    "message": "iOS"
+  },
+  "os_android": {
+    "message": "Android"
+  },
+  "os_linux": {
+    "message": "Linux"
+  },
+  "os_chromeos": {
+    "message": "ChromeOS"
+  },
+  "os_unknown": {
+    "message": "bilinmiyor"
+  },
+  "hints_brands": {
+    "message": "Client Hints — markalar"
+  },
+  "hints_mobile": {
+    "message": "Client Hints — mobil"
+  },
+  "hints_platform": {
+    "message": "Client Hints — platform"
+  },
+  "perm_geo": {
+    "message": "İzin — konum"
+  },
+  "perm_camera": {
+    "message": "İzin — kamera"
+  },
+  "perm_mic": {
+    "message": "İzin — mikrofon"
+  },
+  "val_granted": {
+    "message": "verildi"
+  },
+  "val_denied": {
+    "message": "reddedildi"
+  },
+  "val_prompt": {
+    "message": "sorar (istem)"
+  },
+  "val_unknown": {
+    "message": "bilinmiyor"
+  },
+  "rtc_candidates": {
+    "message": "WebRTC adayları (yerel adresler)"
+  },
+  "rtc_leak": {
+    "message": "WebRTC üzerinden yerel IP sızıntısı"
+  },
+  "rtc_leakYes": {
+    "message": "EVET — açığa çıktı: $1"
+  },
+  "rtc_leakNo": {
+    "message": "hayır (gizli veya yok)"
+  },
+  "rtc_mdns": {
+    "message": "yalnızca mDNS adları (gizli)"
   }
 }

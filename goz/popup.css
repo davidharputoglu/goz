@@ -80,6 +80,15 @@ main { padding: 0 16px; }
   word-break: break-all;
 }
 .fingerprint-box code { color: var(--accent); font-size: 12px; }
+
+.entropy-box {
+  background: #242a32;
+  border: 1px solid #3a4a44;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.entropy-box code { color: var(--risk1); font-size: 12px; }
 .hint { color: var(--muted); font-size: 11px; }
 
 details {

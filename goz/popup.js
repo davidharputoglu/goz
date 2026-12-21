@@ -54,6 +54,21 @@ function render(data) {
   fpDiv.append(fpTitle, document.createElement("br"), fpCode, document.createElement("br"), fpHint);
   main.appendChild(fpDiv);
 
+  // Estimation locale d'unicité (entropie)
+  if (data.entropy) {
+    const enDiv = document.createElement("div");
+    enDiv.className = "entropy-box";
+    const enTitle = document.createElement("strong");
+    enTitle.textContent = t("entropy_title");
+    const enVal = document.createElement("code");
+    enVal.textContent = t("entropy_value", [String(data.entropy.bits), t(data.entropy.levelKey)]);
+    const enHint = document.createElement("span");
+    enHint.className = "hint";
+    enHint.textContent = t("entropy_hint");
+    enDiv.append(enTitle, document.createElement("br"), enVal, document.createElement("br"), enHint);
+    main.appendChild(enDiv);
+  }
+
   // Bloc « Est-ce que les sites le savent ? » — réponses directes, sans jargon
   if (data.qa && data.qa.length) {
     const qaDet = document.createElement("details");
@@ -190,7 +205,8 @@ async function loadNetwork() {
   if (resp.sentHeaders) {
     const keys = Object.keys(resp.sentHeaders);
     const interesting = ["User-Agent", "Accept", "Accept-Language", "Accept-Encoding",
-                         "DNT", "Sec-Fetch-Mode", "Sec-Fetch-Site", "X-Goz-Probe"];
+                         "DNT", "Sec-Fetch-Mode", "Sec-Fetch-Site", "X-Goz-Probe",
+                         "Sec-CH-UA", "Sec-CH-UA-Mobile", "Sec-CH-UA-Platform"];
     for (const k of keys) {
       if (interesting.includes(k) || /cookie/i.test(k)) {
         add(t("net_headerRow", [k]), String(resp.sentHeaders[k]));

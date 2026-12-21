@@ -63,13 +63,15 @@ extensions, et le hash change.
 | # | Bloc | Ce qu'il fait |
 |---|---|---|
 | 1 | ❓ Panneau QA « Est-ce que les sites le savent ? » | 13 questions courantes, réponses en langage simple avec verdict **OUI / PARTIEL / NON**, dans la langue choisie |
-| 2 | 🧬 Empreinte JavaScript | 10 blocs de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing |
+| 2 | 🧬 Empreinte JavaScript | 12 sections de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing, WebRTC et Client Hints, Cohérence (anti-falsification) |
 | 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
 | 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
 | 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
 | 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
 | 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
 | 8 | 🌍 Langues | Interface en anglais, français et turc ; langue automatique selon le navigateur ou choix manuel dans la popup (mémorisé) |
+| 9 | ⚖️ Estimation locale d'unicité | Entropie estimée en bits (somme grossière), affichée sous le hash global, avec un niveau : faible, moyen, élevé, très élevé |
+| 10 | 🛡️ Cohérence, WebRTC et Client Hints | Détection d'incohérences (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), candidats WebRTC et fuite d'IP locale, Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`), état des permissions (géolocalisation, caméra, microphone) |
 
 **Langues de l'interface** : anglais (langue par défaut), français et turc. En mode
 « Automatique », l'extension suit la langue d'interface du navigateur : fr → fr,
@@ -111,6 +113,12 @@ serveur reçoit. Il ne montre pas tout :
   serveur entre votre IP, votre User-Agent et vos requêtes pour deviner votre ville
   ou votre appareil.
 - **Pas de profil publicitaire** : GÖZ n'interroge aucune base de données publicitaire.
+- **WebRTC sans serveur STUN** : GÖZ montre les candidats locaux (adresse locale ou nom
+  mDNS). Il n'utilise pas de serveur STUN externe, donc il ne teste pas la fuite via STUN.
+- **Entropie estimée** : c'est une formule grossière locale, pas un score statistique
+  comparé à des visiteurs comme Cover Your Tracks ou AmIUnique.
+- **Cohérence heuristique** : GÖZ repère les incohérences simples (webdriver, headless,
+  UA/plateforme, tactile, langues, CPU/RAM). Il ne prouve pas qu'un Canvas est falsifié.
 - **Panneau réseau partiel** : il couvre l'IP publique, les en-têtes HTTP envoyés, le
   nombre de requêtes et les domaines tiers de la page active. Il ne montre pas les
   cookies tiers dans le détail.
@@ -203,12 +211,15 @@ De haut en bas :
      `X-Goz-Probe`, `Cookie` ;
    - domaines tiers appelés depuis la page active, avec leur nombre d'appels.
 4. **Empreinte globale (SHA-256)** : votre hash global. Deux sites qui obtiennent le même
-   hash peuvent vous identifier sans cookie.
+   hash peuvent vous identifier sans cookie. Juste en dessous, l'**estimation locale
+   d'unicité (entropie)** affiche un nombre de bits et un niveau (faible, moyen, élevé,
+   très élevé).
 5. **❓ Est-ce que les sites le savent ?** : les 13 questions et leurs verdicts.
-6. **Les 10 sections de collecte**, chacune dépliable :
+6. **Les 12 sections de collecte**, chacune dépliable :
    🧭 Général (navigator) · 🖥️ Écran et affichage · ⚙️ Préférences et fuseau horaire ·
    🎨 Canvas · 🧊 WebGL · 🔊 Audio · 🔤 Polices installées · 🧬 DOM et stockage ·
-   📡 APIs appareils et capteurs · 🕒 Navigation et timing (avec un benchmark CPU simple).
+   📡 APIs appareils et capteurs · 🕒 Navigation et timing (avec un benchmark CPU simple) ·
+   📡 WebRTC et Client Hints · 🛡️ Cohérence (anti-falsification).
    Chaque ligne affiche : libellé, valeur, niveau de risque.
 7. **ℹ️ À propos et limites** (en pied de page) : rappel du fonctionnement et des limites.
 
@@ -223,7 +234,8 @@ survol affiche le libellé : faible, moyen, élevé.
 ├── LICENSE              # licence MIT
 ├── .gitignore           # ignore *.xpi, dist/ et node_modules/
 ├── scripts/
-│   └── build.sh         # construit dist/firefox/, dist/chrome/, le .xpi et le .zip
+│   ├── build.sh         # construit dist/firefox/, dist/chrome/, le .xpi et le .zip
+│   └── make_icons.py    # régénère les icônes (œil orange) en PNG pur Python
 ├── goz/                 # source unique de l'extension
 │   ├── manifest.json    # manifeste Firefox MV2 (nom, version, permissions, popup,
 │   │                    #   default_locale "en", auteur)
@@ -236,8 +248,8 @@ survol affiche le libellé : faible, moyen, élevé.
 │   │   └── tr/messages.json   # turc
 │   ├── background.js    # script d'arrière-plan non persistant : observation webRequest,
 │   │                    #   IP publique, en-têtes envoyés, résumé réseau pour la popup
-│   ├── collect.js       # collecteurs JavaScript (10 sections), calcul SHA-256,
-│   │                    #   construction des 13 réponses QA, runFullScan()
+│   ├── collect.js       # collecteurs JavaScript (12 sections, dont cohérence et WebRTC),
+│   │                    #   calcul SHA-256, entropie estimée, 13 réponses QA, runFullScan()
 │   ├── popup.html       # structure de la popup (boutons, panneau réseau, résultats)
 │   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau,
 │   │                    #   menu de langue
@@ -245,7 +257,8 @@ survol affiche le libellé : faible, moyen, élevé.
 │   ├── README.md        # copie de cette documentation + changelog v0.1
 │   └── icons/
 │       ├── icon-48.png  # icône 48×48
-│       └── icon-96.png  # icône 96×96
+│       ├── icon-96.png  # icône 96×96
+│       └── icon-128.png # icône 128×128 (Chrome Web Store)
 └── _docs/               # documentation technique générée (index DocBot, fiches par fichier)
 ```
 
@@ -331,6 +344,9 @@ npx web-ext lint --source-dir goz
 npx web-ext run --source-dir goz
 ```
 
+Icônes : `python3 scripts/make_icons.py` régénère `goz/icons/icon-48.png`,
+`icon-96.png` et `icon-128.png` (œil orange sur fond sombre, sans dépendance).
+
 Chargement manuel Firefox : `about:debugging#/runtime/this-firefox` → « Charger un module
 temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez sur
 **« Recharger »** dans `about:debugging`.
@@ -390,6 +406,11 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 - [x] Interface en 3 langues (en, fr, tr) avec détection automatique par la langue du navigateur
 - [x] Choix manuel de la langue dans la popup (Auto, English, Français, Türkçe), mémorisé
 - [x] Compatibilité Chromium : manifeste MV3, service worker, alias `api`, build multi-navigateurs
+- [x] Cohérence anti-falsification (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM)
+- [x] WebRTC (candidats locaux, fuite d'IP locale) et Client Hints (`userAgentData`, `Sec-CH-UA`)
+- [x] État des permissions (géolocalisation, caméra, microphone)
+- [x] Estimation locale d'unicité (entropie en bits)
+- [x] Nouvelle icône : œil orange sur fond sombre (48, 96, 128 px)
 
 ### v0.2 — Bouclier anti-fingerprint
 - [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
@@ -483,6 +504,12 @@ français, turc → turc, sinon anglais. Vous pouvez forcer English, Français o
 avec le menu en haut à droite de la popup. Le choix est mémorisé : il ne change pas si
 vous voyagez ou si la langue du navigateur change.
 
+**GÖZ fait-il comme CreepJS ou BrowserLeaks ?**
+En partie : cohérence anti-falsification, WebRTC local, Client Hints, permissions,
+Canvas, WebGL, Audio, polices, IP publique et en-têtes envoyés. Le TLS/JA3, la fuite DNS
+et le score « unique parmi X visiteurs » demandent un serveur : cela reste le rôle de
+ces sites.
+
 **L'extension marche-t-elle sur tous les navigateurs ?**
 Elle est prête pour Firefox 78+ et pour les navigateurs Chromium : Chrome, Edge, Brave,
 Opera, Vivaldi. Un seul code source, deux manifestes, un script `scripts/build.sh`.
@@ -490,7 +517,11 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 
 ## 📝 Changelog
 
-### Non publié (après v0.1) — multi-navigateurs et choix de la langue
+### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- Cohérence anti-falsification : `navigator.webdriver`, indice headless, UA / plateforme, tactile / mobile, langues, CPU / RAM.
+- WebRTC : candidats locaux (sans STUN) et détection de fuite d'IP locale ; Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`) ; état des permissions géolocalisation, caméra, microphone.
+- Estimation locale d'unicité (entropie en bits, niveau faible → très élevé), affichée sous le hash SHA-256.
+- Nouvelle icône : œil orange sur fond sombre, en 48, 96 et 128 px (`scripts/make_icons.py`).
 - Choix manuel de la langue dans la popup : Automatique (navigateur), English, Français, Türkçe ; préférence mémorisée (`storage.local`, clé `gozLang`).
 - Compatibilité Chromium : `manifest.chrome.json` (MV3, `action`, `service_worker`, `host_permissions`), alias `api`, état réseau dans `storage.session`.
 - `scripts/build.sh` construit `dist/goz-0.1.0-firefox.xpi`, `dist/goz-0.1.0-chrome.zip`, `dist/firefox/` et `dist/chrome/`.
