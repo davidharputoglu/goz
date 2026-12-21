@@ -1,0 +1,129 @@
+/* popup.css — style de la popup GÖZ */
+
+:root {
+  --bg: #1e1f24;
+  --panel: #2a2b32;
+  --text: #e8e8ea;
+  --muted: #9a9ba3;
+  --accent: #ff9500;
+  --risk0: #6cc04a;
+  --risk1: #c9d34a;
+  --risk2: #ff9500;
+  --risk3: #ff4d4d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 620px;
+  max-height: 580px;
+  overflow-y: auto;
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header { padding: 12px 16px 4px; }
+h1 { margin: 0; font-size: 17px; }
+h1 .ver { font-size: 11px; font-weight: normal; color: #8a8f98; vertical-align: super; }
+.subtitle { margin: 4px 0 0; color: var(--muted); }
+
+.status {
+  margin: 10px 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+}
+.status.ok { border-left-color: var(--risk0); }
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 16px 10px;
+}
+button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #44454e;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+button:hover { border-color: var(--accent); }
+.badge { margin-left: auto; color: var(--muted); }
+
+main { padding: 0 16px; }
+
+.fingerprint-box {
+  background: linear-gradient(135deg, #32242a, #242a32);
+  border: 1px solid #4a3a44;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.fingerprint-box code { color: var(--accent); font-size: 12px; }
+.hint { color: var(--muted); font-size: 11px; }
+
+details {
+  background: var(--panel);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  font-weight: 600;
+  user-select: none;
+}
+summary:hover { background: #33343c; }
+
+table { width: 100%; border-collapse: collapse; }
+td {
+  padding: 5px 12px;
+  border-top: 1px solid #3a3b44;
+  vertical-align: top;
+}
+td.label { color: var(--muted); width: 34%; }
+td.value { word-break: break-word; }
+td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+td.riskcell { width: 60px; text-align: right; }
+
+.risk { font-size: 11px; letter-spacing: 1px; }
+.risk-0 { color: var(--risk0); }
+.risk-1 { color: var(--risk1); }
+.risk-2 { color: var(--risk2); }
+.risk-3 { color: var(--risk3); }
+
+footer { padding: 8px 16px 16px; color: var(--muted); }
+footer details { background: transparent; }
+footer p { line-height: 1.5; }
+
+/* ---------- Panneau réseau ---------- */
+.section-net { margin: 10px 0; border: 1px solid #3a3f4b; border-radius: 6px; padding: 6px 10px; background: #232733; }
+.section-net summary { cursor: pointer; font-weight: bold; color: #e8b04b; }
+.net-content { margin: 8px 0; font-size: 12px; }
+.net-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted #333846; word-break: break-all; }
+.net-row strong { color: #9aa4b5; flex: 0 0 40%; }
+.net-tracker span:first-child { color: #ff7b72; }
+.net-ok { color: #7ee787; }
+
+/* ---------- Bloc Q/A « Est-ce que les sites le savent ? » ---------- */
+.qa-section { margin: 10px 0; border: 1px solid #333846; border-radius: 6px; padding: 6px 10px; }
+.qa-section > summary { font-weight: bold; cursor: pointer; color: var(--accent, #58a6ff); }
+.qa-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px dotted #333846; }
+.qa-row:last-child { border-bottom: none; }
+.qa-body { flex: 1; }
+.qa-body strong { display: block; margin-bottom: 2px; }
+.qa-answer { font-size: 12px; color: #9aa4b5; line-height: 1.45; }
+.qa-badge { flex: 0 0 auto; font-size: 10px; font-weight: bold; letter-spacing: .5px;
+            padding: 2px 7px; border-radius: 10px; margin-top: 2px; text-transform: uppercase; }
+.qa-badge-known   { background: rgba(255, 77, 77, .18);  color: var(--risk3); border: 1px solid var(--risk3); }
+.qa-badge-partial { background: rgba(255, 149, 0, .15);  color: var(--risk2); border: 1px solid var(--risk2); }
+.qa-badge-no      { background: rgba(108, 192, 74, .15); color: var(--risk0); border: 1px solid var(--risk0); }

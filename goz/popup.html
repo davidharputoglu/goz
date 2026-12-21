@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>GÖZ</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>👁 GÖZ <span class="ver">v0.1</span></h1>
+    <p class="subtitle">Ce que les sites web peuvent voir de vous — via JavaScript uniquement.</p>
+  </header>
+
+  <div id="status" class="status">Analyse en cours…</div>
+
+  <div class="toolbar">
+    <button id="btn-refresh">↻ Réanalyser</button>
+    <button id="btn-copy">📋 Copier (JSON)</button>
+    <button id="btn-csv">⬇ Export CSV</button>
+    <span id="entropy-badge" class="badge"></span>
+  </div>
+
+  <details id="network-panel" class="section-net" open>
+    <summary>🌐 Ce que le serveur voit (réseau — sans JavaScript)</summary>
+    <div id="network-content" class="net-content">Chargement…</div>
+    <div class="toolbar">
+      <button id="btn-net-refresh">↻ Actualiser le réseau</button>
+      <button id="btn-net-reset">🗑 Effacer l'historique observé</button>
+    </div>
+  </details>
+
+  <main id="results"></main>
+
+  <footer>
+    <details>
+      <summary>ℹ️ À propos &amp; limites</summary>
+      <p>Cette extension collecte localement les mêmes informations que n'importe quel script
+      présent sur un site web (navigator, canvas, WebGL, fonts, etc.) et calcule une empreinte
+      unique (hash SHA-256). Si deux sites voient la même empreinte, ils peuvent vous suivre
+      entre leurs pages — même sans cookies.</p>
+      <p><strong>Limites :</strong> le panneau « Ce que le serveur voit » couvre les données
+      réseau (adresse IP publique, en-têtes HTTP réellement envoyés, domaines tierces appelées
+      depuis la page). Il ne couvre pas encore l'empreinte TLS/JA3 ni la latence réseau.
+      Pour approfondir : Cover Your Tracks (EFF), Browserleaks, Wireshark.</p>
+      <p>Aucune donnée n'est stockée ni envoyée ailleurs que dans cette fenêtre.</p>
+    </details>
+  </footer>
+
+  <script src="collect.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
