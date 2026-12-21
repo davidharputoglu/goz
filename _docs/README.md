@@ -1,57 +1,120 @@
-[Documentation Home](README.md)
+# 📚 goz Documentation
+
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 5](https://img.shields.io/badge/Files_Documented-5-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-21](https://img.shields.io/badge/Last_Updated-2026--12--21-gray)
+
+## 🔗 Quick Links
+
+[📂 goz](./goz/README.md)
+
 
 ---
 
-# 📁 _docs
-
-> **Purpose:** Top-level project repository root that organizes documentation, git ignores, and the goz browser extension module subdirectory.
-> 
-
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
-
-## 📑 Table of Contents
+> A Firefox privacy extension that inspects network-visible information, collects fingerprinting-observable data, and presents results in a popup UI.
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [Architecture Notes](#architecture-notes)
+
+## 📖 Overview
+
+goz is the client-side implementation of the GÖZ browser extension focused on privacy inspection for Firefox. The repository contains the extension's core modules: background scanning, data collection of fingerprint-observable signals, and a popup-based user interface.
+
+The main JavaScript modules coordinate the work: background.js runs background inspection of network interactions; collect.js gathers observable fingerprinting data and produces structured results; popup.js reads those results and renders the popup defined by popup.html and styled by popup.css. The codebase is built with JavaScript, HTML and CSS.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **background.js** | Performs background inspection of network interactions for the extension. | `JavaScript` |
+| **collect.js** | Gathers fingerprint-observable data and produces structured results for reporting. | `JavaScript` |
+| **popup (popup.js, popup.html, popup.css)** | Implements the extension's popup UI: popup.html provides markup, popup.css provides styling, and popup.js renders collected results to the user. | `HTML`, `CSS`, `JavaScript` |
+| **icons/** | Icon assets for the extension (documented elsewhere in the repository). | N/A |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[background.js]
+    C1[collect.js]
+    C2[popup (popup.js, popup.html, popup.css)]
+    C3[icons/]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
+```
+
+### 🏗️ Architecture
+
+A small client-side browser extension: background.js inspects network activity, collect.js aggregates fingerprinting-observable data, and popup.{html,css,js} present structured results to the user. Icons and root-level files accompany these modules.
+
+### 💡 Use Cases
+
+- ✦ Inspecting network-visible information related to privacy
+- ✦ Collecting fingerprinting-observable data without executing page JavaScript
+- ✦ Presenting structured scanning results in a popup UI
+- ✦ A Firefox privacy-focused browser extension
+
+
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
+![CSS: ](https://img.shields.io/badge/CSS--blue) ![HTML: ](https://img.shields.io/badge/HTML--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-This repository root holds project-level files (such as .gitignore and README.md) and at least one important subdirectory that contains the browser extension implementation. At the root, README.md provides human-facing documentation and .gitignore contains repository ignore rules; these root files serve as the first place to orient new contributors and to manage repository hygiene.
+### [goz](./goz/README.md)
+Contains the browser extension modules and UI for the GÖZ extension: background scanning, data collection, and the popup interface with styling.
 
-The goz/ subdirectory contains the client-side implementation of the GÖZ browser extension: background scanning logic, fingerprint-observable data collection, and the popup UI with its HTML/CSS and JavaScript behavior. Together, the root-level documentation and the goz/ extension modules form the deliverable: the repository root organizes project metadata and points developers to the extension code where the runtime behavior resides.
 
-
-### File Organization
-
-Project-level artifacts (documentation and VCS config) are kept at the repository root. Client-side extension code and UI are grouped under the goz/ subdirectory to separate runtime extension modules from top-level project files and documentation.
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 goz](./goz/README.md)
-
-**Purpose:** Contains the browser extension modules and UI for the GÖZ extension: background scanning, data collection, and the popup interface with styling.
+This directory houses the core client-side implementation of the GÖZ browser extension.
 
 ![Files: 5](https://img.shields.io/badge/Files-5-blue)
 
 ---
-## Architecture Notes
 
-- Runtime extension code is isolated under goz/ to keep client-side modules and UI assets grouped together.
-- Root-level files are limited to repository metadata and documentation to provide a clear developer entry point.
+## 📊 Documentation Statistics
 
----
-
-## Navigation
-
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [goz](./goz/README.md)
+- **Files Documented**: 5
+- **Directories**: 2
+- **Coverage**: 100%
+- **Eligible Source Files**: 5
+- **Last Updated**: 2026-12-21
 
 ---
 
-*Generated by Woden Docbot*
+## 🧭 How to Navigate
+
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
+
+---
+
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for goz*
