@@ -27,6 +27,39 @@ function render(data) {
     "sans cookie. Changez vos préférences / extensions pour la modifier.</span>";
   main.appendChild(fpDiv);
 
+  // Bloc « Est-ce que les sites le savent ? » — réponses directes, sans jargon
+  if (data.qa && data.qa.length) {
+    const qaDet = document.createElement("details");
+    qaDet.open = true;
+    qaDet.className = "qa-section";
+    const qaSum = document.createElement("summary");
+    qaSum.textContent = "❓ Est-ce que les sites le savent ? (réponses rapides)";
+    qaDet.appendChild(qaSum);
+
+    const verdictLabels = { known: "OUI", partial: "PARTIEL", no: "NON" };
+    for (const q of data.qa) {
+      const row = document.createElement("div");
+      row.className = "qa-row qa-" + q.key;
+      const badge = document.createElement("span");
+      badge.className = "qa-badge qa-badge-" + q.key;
+      badge.textContent = verdictLabels[q.key] || "?";
+      badge.title = q.text;
+      const body = document.createElement("div");
+      body.className = "qa-body";
+      const question = document.createElement("strong");
+      question.textContent = q.question;
+      const answer = document.createElement("div");
+      answer.className = "qa-answer";
+      answer.textContent = q.answer;
+      body.appendChild(question);
+      body.appendChild(answer);
+      row.appendChild(badge);
+      row.appendChild(body);
+      qaDet.appendChild(row);
+    }
+    main.appendChild(qaDet);
+  }
+
   for (const section of data.results) {
     const det = document.createElement("details");
     det.open = true;

@@ -112,3 +112,17 @@ footer p { line-height: 1.5; }
 .net-row strong { color: #9aa4b5; flex: 0 0 40%; }
 .net-tracker span:first-child { color: #ff7b72; }
 .net-ok { color: #7ee787; }
+
+/* ---------- Bloc Q/A « Est-ce que les sites le savent ? » ---------- */
+.qa-section { margin: 10px 0; border: 1px solid #333846; border-radius: 6px; padding: 6px 10px; }
+.qa-section > summary { font-weight: bold; cursor: pointer; color: var(--accent, #58a6ff); }
+.qa-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px dotted #333846; }
+.qa-row:last-child { border-bottom: none; }
+.qa-body { flex: 1; }
+.qa-body strong { display: block; margin-bottom: 2px; }
+.qa-answer { font-size: 12px; color: #9aa4b5; line-height: 1.45; }
+.qa-badge { flex: 0 0 auto; font-size: 10px; font-weight: bold; letter-spacing: .5px;
+            padding: 2px 7px; border-radius: 10px; margin-top: 2px; text-transform: uppercase; }
+.qa-badge-known   { background: rgba(255, 77, 77, .18);  color: var(--risk3); border: 1px solid var(--risk3); }
+.qa-badge-partial { background: rgba(255, 149, 0, .15);  color: var(--risk2); border: 1px solid var(--risk2); }
+.qa-badge-no      { background: rgba(108, 192, 74, .15); color: var(--risk0); border: 1px solid var(--risk0); }

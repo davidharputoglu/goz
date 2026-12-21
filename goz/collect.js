@@ -242,6 +242,51 @@ const Collectors = {
   }
 };
 
+/* ---------- Réponses aux questions : « est-ce que les sites le savent ? » ---------- */
+// Chaque donnée est classée en une seule catégorie (aucune ambiguïté pour l'utilisateur) :
+//   KNOWN      → oui, les sites peuvent la lire directement
+//   PARTIAL    → oui, mais seulement une version floutée / approximative
+//   NO         → non, pas accessible au site (seulement à votre FAI, ou rien du tout)
+const VERDICTS = {
+  KNOWN:   { key: "known",   text: "Oui — le site peut le lire" },
+  PARTIAL: { key: "partial", text: "Partiellement — version floutée uniquement" },
+  NO:      { key: "no",      text: "Non — invisible pour le site" }
+};
+
+function buildQaResults(results) {
+  // Indexe toutes les données collectées par libellé
+  const flat = {};
+  for (const sec of results) for (const it of sec.items) flat[it.label] = it.value;
+
+  const qa = [];
+  const add = (question, verdict, answer) => qa.push({ question, ...verdict, answer });
+
+  add("Quelle taille d'écran ont-ils ?", VERDICTS.KNOWN,
+      `Écran ${flat["Résolution écran"] || "?"} — visible via screen.width/height. En Firefox (Resist Fingerprinting), c'est arrondi aux multiples de 200 px : ils connaissent la gamme, pas le pixel exact.`);
+  add("Quel système d'exploitation ?", VERDICTS.KNOWN,
+      `Via User-Agent / Platform : ${flat["Platform"] || "?"}. Ils ne lisent pas le nom brut de l'OS, mais le déduisent presque toujours de cette chaîne.`);
+  add("Quel navigateur et quelle version ?", VERDICTS.KNOWN,
+      `User-Agent + API spécifiques (WebKit/Blink/Firefox) : ${String(flat["User-Agent"] || "?").slice(0, 90)}…`);
+  add("Ma langue et ma région ?", VERDICTS.KNOWN,
+      `Langues : ${flat["Liste des langues"] || "?"} — Fuseau : ${flat["Fuseau horaire"] || "?"}. L'heure locale + le fuseau situent grossièrement votre zone géographique.`);
+  add("La puissance de mon ordinateur ?", VERDICTS.PARTIAL,
+      `Cœurs CPU : ${flat["Hardware concurrency (CPU)"] || "?"} (arrondi par Firefox). RAM : ${flat["Mémoire (Go)"] || "?"} Go (arrondie). La carte graphique réelle est masquée derrière un renderer générique si privacy.resistFingerprinting est actif.`);
+  add("Mon adresse IP ?", VERDICTS.NO,
+      "Le JavaScript de la page ne peut PAS lire votre IP. En revanche le SERVEUR la voit toujours (obligatoire pour vous répondre) → voir le panneau réseau « 🌐 Ce que le serveur voit ». Avec un VPN, il ne voit que l'IP du VPN.");
+  add("Mes fichiers, historique, mots de passe ?", VERDICTS.NO,
+      "Inaccessibles sans votre autorisation explicite (case File Picker). L'historique de navigation n'est plus lisible par les sites depuis les années 2010 (astuce CSS visited détectée et corrigée partout).");
+  add("Ma webcam / mon micro ?", VERDICTS.NO,
+      "Jamais activés sans permission. Les sites peuvent juste savoir si le matériel existe quand vous autorisez un accès — jamais en secret.");
+  add("Ma batterie ?", VERDICTS.NO,
+      "L'API Battery a été supprimée de Firefox (2022) précisément car elle servait au fingerprinting. Invisible désormais.");
+  add("Les polices installées sur mon PC ?", VERDICTS.PARTIAL,
+      `Détection indirecte (mesure de rendu texte). Firefox limite la liste aux polices standards : ${String(flat["Polices probables"] || flat["Polices"] || "voir section Polices")}`);
+  add("Une empreinte unique me suivant partout ?", VERDICTS.KNOWN,
+      "Oui : canvas, WebGL, audio, fonts, timezone combinés forment une empreinte quasi unique — même SANS cookie. C'est le but du scan ci-dessous : chaque ligne ●●● est une brique de cette empreinte.");
+
+  return qa;
+}
+
 async function runFullScan() {
   const sections = [
     { title: "🧭 Général (navigator)", fn: Collectors.general },
@@ -263,8 +308,10 @@ async function runFullScan() {
     results.push({ title: s.title, items });
   }
 
+  const qa = buildQaResults(results);
+
   // Empreinte globale = hash de toutes les valeurs
   const allValues = results.flatMap(r => r.items.map(i => i.label + "=" + i.value)).join("|");
   const fingerprintHash = await sha256Hex(allValues);
-  return { results, fingerprintHash };
+  return { results, fingerprintHash, qa };
 }
