@@ -75,12 +75,14 @@ extensions, et le hash change.
 | 9 | ⚖️ Estimation locale d'unicité | Entropie estimée en bits (somme pondérée par la rareté locale des valeurs : les valeurs rares comptent plus que les valeurs courantes), affichée sous le hash global, avec un niveau : faible, moyen, élevé, très élevé |
 | 10 | 🛡️ Cohérence, WebRTC et Client Hints | Détection d'incohérences (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), candidats WebRTC et fuite d'IP locale, Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`), état des permissions (géolocalisation, caméra, microphone) |
 | 11 | 🔗 Sites de test externes | Bloc repliable avec liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark, pour ce que GÖZ ne peut pas voir seul (TLS/JA3, fuite DNS, unicité réelle) |
+| 12 | ⚙️ Page d'options | Réglages accessibles depuis la popup (bouton « ⚙️ Réglages ») ou depuis le menu de l'extension : langue de l'interface (Auto, English, Français, Türkçe) et case « ville approximative par IP » (décochée par défaut). Réglages enregistrés automatiquement, en anglais, français et turc |
 
 **Langues de l'interface** : anglais (langue par défaut), français et turc. En mode
 « Automatique », l'extension suit la langue d'interface du navigateur : fr → fr,
-tr → tr, sinon en. Le menu de langue en haut à droite de la popup force English,
-Français ou Türkçe, même si le navigateur est dans une autre langue. Le choix est
-enregistré dans `storage.local` (clé `gozLang`). Les traductions sont dans
+tr → tr, sinon en. Le menu de langue en haut à droite de la popup (ou la page
+d'options, bouton « ⚙️ Réglages ») force English, Français ou Türkçe, même si le
+navigateur est dans une autre langue. Le choix est enregistré dans `storage.local`
+(clé `gozLang`). Les traductions sont dans
 `goz/_locales/en`, `goz/_locales/fr` et `goz/_locales/tr` ; elles sont chargées par
 `goz/i18n.js`.
 
@@ -211,6 +213,8 @@ De haut en bas :
    - **📋 Copier (JSON)** : copie l'analyse complète dans le presse-papiers.
    - **⬇ Export CSV** : télécharge `fingerprint.csv` (séparateur `;`, colonnes
      Catégorie, Donnée, Valeur, Risque).
+   - **⚙️ Réglages** : ouvre la page d'options (langue de l'interface et case
+     « ville approximative par IP »).
    - **↻ Actualiser le réseau** : recharge le résumé réseau de la page active.
    - **🗑 Effacer l'historique observé** : vide les requêtes et domaines tiers observés
      depuis le démarrage.
@@ -272,8 +276,11 @@ survol affiche le libellé : faible, moyen, élevé.
 │   │                    #   calcul SHA-256, entropie estimée, 13 réponses QA, runFullScan()
 │   ├── popup.html       # structure de la popup (boutons, panneau réseau, résultats)
 │   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau,
-│   │                    #   menu de langue
+│   │                    #   menu de langue, bouton Réglages
 │   ├── popup.css        # style sombre de la popup
+│   ├── options.html     # page de réglages (langue, case ville par IP)
+│   ├── options.js       # logique des réglages (storage.local + message setGeoEnabled)
+│   ├── options.css      # style de la page de réglages
 │   ├── README.md        # copie de cette documentation + changelog v0.1
 │   └── icons/
 │       ├── icon-48.png  # icône 48×48
@@ -321,7 +328,7 @@ Depuis la racine du dépôt :
 
 ```bash
 cd goz
-zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js i18n.js popup.html popup.js popup.css icons _locales
+zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js i18n.js popup.html popup.js popup.css options.html options.js options.css icons _locales
 ```
 
 Le fichier `goz-0.1.0.xpi` est créé à la racine du dépôt (ignoré par git via `*.xpi`).
@@ -450,7 +457,7 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 - [x] Portage Chrome / Chromium (Manifest V3)
 - [ ] Publication sur addons.mozilla.org (AMO) et Chrome Web Store
 - [x] Traductions (anglais, français, turc)
-- [ ] Page d'options
+- [x] Page d'options (langue + case ville par IP), accessible depuis la popup et le menu de l'extension
 - [ ] Safari (conversion Xcode + compte Apple Developer)
 
 ## 🌐 Portage vers Chrome
@@ -543,6 +550,7 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 ## 📝 Changelog
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- Page d'options (`options.html`, `options.js`, `options.css`) en anglais, français et turc : langue de l'interface et case « ville approximative par IP » ; bouton « ⚙️ Réglages » dans la popup (`runtime.openOptionsPage()`) et `options_ui` dans les deux manifestes.
 - Bloc « 🔗 Ce que GÖZ ne voit pas : sites de test externes » dans la popup : liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark.
 - Ville approximative par IP en option : case à cocher dans le panneau réseau (décochée par défaut, choix mémorisé dans `storage.local`, clé `gozGeoEnabled`) ; le service `ipwho.is` n'est contacté que si la case est cochée ; message « À propos » mis à jour.
 - Estimation locale d'unicité améliorée : les valeurs rares comptent plus que les valeurs courantes (table locale de rareté).

@@ -57,6 +57,7 @@ function applyStaticI18n() {
   document.getElementById("btn-refresh").textContent = t("popup_refresh");
   document.getElementById("btn-copy").textContent = t("popup_copy");
   document.getElementById("btn-csv").textContent = t("popup_csv");
+  document.getElementById("btn-options").textContent = t("options_heading");
   document.getElementById("network-summary").textContent = t("popup_networkTitle");
   document.getElementById("network-content").textContent = t("net_loading");
   document.getElementById("btn-net-refresh").textContent = t("popup_netRefresh");
@@ -188,6 +189,11 @@ async function analyze() {
 }
 
 document.getElementById("btn-refresh").addEventListener("click", analyze);
+
+/* Ouvre la page de réglages (langue, case ville par IP) */
+document.getElementById("btn-options").addEventListener("click", () => {
+  api.runtime.openOptionsPage();
+});
 
 document.getElementById("btn-copy").addEventListener("click", async () => {
   if (!lastScan) return;

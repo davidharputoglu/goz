@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/goz"
 OUT="$ROOT/dist"
 VERSION="0.1.0"
-FILES=(background.js collect.js i18n.js popup.html popup.js popup.css icons _locales)
+FILES=(background.js collect.js i18n.js popup.html popup.js popup.css options.html options.js options.css icons _locales)
 
 mkdir -p "$OUT"
 rm -rf "$OUT/chrome" "$OUT/firefox" "$OUT/goz-$VERSION-firefox.xpi" "$OUT/goz-$VERSION-chrome.zip"

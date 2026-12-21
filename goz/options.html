@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GÖZ</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <h1 id="opt-heading">⚙️</h1>
+    <p class="subtitle" id="opt-intro"></p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 id="opt-lang-title"></h2>
+      <select id="opt-lang" aria-label="Language">
+        <option value="auto" id="opt-lang-auto">Auto</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="tr">Türkçe</option>
+      </select>
+      <p class="hint" id="opt-lang-hint"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="opt-geo-title"></h2>
+      <label class="check-line">
+        <input type="checkbox" id="geo-enabled">
+        <span id="geo-enabled-text"></span>
+      </label>
+      <p class="hint" id="geo-hint"></p>
+    </section>
+
+    <div id="status" class="status" role="status"></div>
+  </main>
+
+  <footer>
+    <p id="about-credits" class="credits"></p>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

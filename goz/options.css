@@ -1,0 +1,71 @@
+/* options.css — style de la page de réglages GÖZ */
+
+:root {
+  --bg: #1e1f24;
+  --panel: #2a2b32;
+  --text: #e8e8ea;
+  --muted: #9a9ba3;
+  --accent: #ff9500;
+  --ok: #6cc04a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header { margin-bottom: 18px; }
+h1 { margin: 0; font-size: 20px; }
+.subtitle { margin: 6px 0 0; color: var(--muted); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid #3a3b44;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.card h2 { margin: 0 0 8px; font-size: 15px; }
+
+select {
+  background: #1e1f24;
+  color: var(--text);
+  border: 1px solid #44454e;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+select:hover { border-color: var(--accent); }
+
+.hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+.check-line {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.check-line input { margin: 2px 0 0; accent-color: var(--accent); flex: 0 0 auto; }
+
+.status {
+  min-height: 20px;
+  margin: 4px 2px;
+  font-size: 12px;
+  color: var(--ok);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.status.visible { opacity: 1; }
+
+footer { margin-top: 18px; color: var(--muted); }
+.credits { font-size: 12px; }

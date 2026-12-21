@@ -664,5 +664,23 @@
   },
   "rtc_mdns": {
     "message": "only mDNS names (hidden)"
+  },
+  "options_pageTitle": {
+    "message": "GÖZ — Settings"
+  },
+  "options_heading": {
+    "message": "⚙️ Settings"
+  },
+  "options_intro": {
+    "message": "These settings are saved automatically. They apply to the popup and the network panel."
+  },
+  "options_lang_hint": {
+    "message": "Automatic follows the browser interface language (French → French, Turkish → Turkish, otherwise English)."
+  },
+  "options_geo_title": {
+    "message": "Approximate city by IP"
+  },
+  "options_saved": {
+    "message": "Saved ✔"
   }
 }

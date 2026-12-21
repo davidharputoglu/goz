@@ -664,5 +664,23 @@
   },
   "rtc_mdns": {
     "message": "yalnızca mDNS adları (gizli)"
+  },
+  "options_pageTitle": {
+    "message": "GÖZ — Ayarlar"
+  },
+  "options_heading": {
+    "message": "⚙️ Ayarlar"
+  },
+  "options_intro": {
+    "message": "Bu ayarlar otomatik olarak kaydedilir. Açılır pencere ve ağ paneli için geçerlidir."
+  },
+  "options_lang_hint": {
+    "message": "Otomatik, tarayıcı arayüz dilini izler (Fransızca → Fransızca, Türkçe → Türkçe, aksi halde İngilizce)."
+  },
+  "options_geo_title": {
+    "message": "IP ile yaklaşık şehir"
+  },
+  "options_saved": {
+    "message": "Kaydedildi ✔"
   }
 }
