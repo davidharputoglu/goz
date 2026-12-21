@@ -2,15 +2,48 @@
 
 "use strict";
 
-const RISK_LABELS = ["", "faible", "moyen", "élevé", "critique"];
+/* Traduit une clé i18n de la popup. */
+function t(key, subs) {
+  try {
+    const msg = browser.i18n.getMessage(key, subs);
+    return msg || key;
+  } catch (e) {
+    return key;
+  }
+}
+
+const RISK_KEYS = ["risk_none", "risk_low", "risk_medium", "risk_high", "risk_critical"];
 let lastScan = null;
+
+function riskLabel(risk) {
+  return t(RISK_KEYS[risk] || "risk_none");
+}
 
 function riskBadge(risk) {
   const s = document.createElement("span");
   s.className = "risk risk-" + risk;
-  s.textContent = "●".repeat(Math.max(1, risk)) || "○";
-  s.title = "Capacité d'identification : " + (RISK_LABELS[risk] || "nulle");
+  s.textContent = "●".repeat(Math.max(1, risk));
+  s.title = t("risk_title", [riskLabel(risk)]);
   return s;
+}
+
+/* ---------- Textes fixes de la popup (selon la langue du navigateur) ---------- */
+function applyStaticI18n() {
+  document.documentElement.lang = (browser.i18n.getUILanguage() || "en").split("-")[0];
+  document.getElementById("subtitle").textContent = t("popup_subtitle");
+  document.getElementById("btn-refresh").textContent = t("popup_refresh");
+  document.getElementById("btn-copy").textContent = t("popup_copy");
+  document.getElementById("btn-csv").textContent = t("popup_csv");
+  document.getElementById("network-summary").textContent = t("popup_networkTitle");
+  document.getElementById("network-content").textContent = t("net_loading");
+  document.getElementById("btn-net-refresh").textContent = t("popup_netRefresh");
+  document.getElementById("btn-net-reset").textContent = t("popup_netReset");
+  document.getElementById("about-summary").textContent = t("popup_aboutSummary");
+  document.getElementById("about-1").textContent = t("popup_about1");
+  document.getElementById("about-2").textContent = t("popup_about2");
+  document.getElementById("about-3").textContent = t("popup_about3");
+  document.getElementById("about-credits").textContent = t("popup_credits");
+  document.getElementById("status").textContent = t("popup_analyzing");
 }
 
 function render(data) {
@@ -20,11 +53,14 @@ function render(data) {
   // Empreinte globale
   const fpDiv = document.createElement("div");
   fpDiv.className = "fingerprint-box";
-  fpDiv.innerHTML =
-    "<strong>Empreinte globale (SHA-256)</strong><br>" +
-    "<code>" + data.fingerprintHash + "</code><br>" +
-    "<span class='hint'>Deux sites qui obtiennent ce même hash peuvent vous identifier " +
-    "sans cookie. Changez vos préférences / extensions pour la modifier.</span>";
+  const fpTitle = document.createElement("strong");
+  fpTitle.textContent = t("fp_title");
+  const fpCode = document.createElement("code");
+  fpCode.textContent = data.fingerprintHash;
+  const fpHint = document.createElement("span");
+  fpHint.className = "hint";
+  fpHint.textContent = t("fp_hint");
+  fpDiv.append(fpTitle, document.createElement("br"), fpCode, document.createElement("br"), fpHint);
   main.appendChild(fpDiv);
 
   // Bloc « Est-ce que les sites le savent ? » — réponses directes, sans jargon
@@ -33,17 +69,16 @@ function render(data) {
     qaDet.open = true;
     qaDet.className = "qa-section";
     const qaSum = document.createElement("summary");
-    qaSum.textContent = "❓ Est-ce que les sites le savent ? (réponses rapides)";
+    qaSum.textContent = t("qa_title");
     qaDet.appendChild(qaSum);
 
-    const verdictLabels = { known: "OUI", partial: "PARTIEL", no: "NON" };
     for (const q of data.qa) {
       const row = document.createElement("div");
       row.className = "qa-row qa-" + q.key;
       const badge = document.createElement("span");
       badge.className = "qa-badge qa-badge-" + q.key;
-      badge.textContent = verdictLabels[q.key] || "?";
-      badge.title = q.text;
+      badge.textContent = t(q.text);
+      badge.title = t(q.text);
       const body = document.createElement("div");
       body.className = "qa-body";
       const question = document.createElement("strong");
@@ -98,14 +133,14 @@ function setStatus(text, ok) {
 }
 
 async function analyze() {
-  setStatus("Analyse en cours…", false);
+  setStatus(t("popup_analyzing"), false);
   try {
     lastScan = await runFullScan();
     render(lastScan);
     const critCount = lastScan.results.flatMap(r => r.items).filter(i => i.risk >= 3).length;
-    setStatus(`Analyse terminée — ${critCount} donnée(s) très discriminante(s) détectée(s).`, true);
+    setStatus(t("popup_done", [String(critCount)]), true);
   } catch (e) {
-    setStatus("Erreur : " + e.message, false);
+    setStatus(t("popup_error", [e.message]), false);
   }
 }
 
@@ -114,15 +149,15 @@ document.getElementById("btn-refresh").addEventListener("click", analyze);
 document.getElementById("btn-copy").addEventListener("click", async () => {
   if (!lastScan) return;
   await navigator.clipboard.writeText(JSON.stringify(lastScan, null, 2));
-  setStatus("JSON copié dans le presse-papiers ✔", true);
+  setStatus(t("popup_copied"), true);
 });
 
 document.getElementById("btn-csv").addEventListener("click", () => {
   if (!lastScan) return;
-  const rows = [["Catégorie", "Donnée", "Valeur", "Risque"]];
+  const rows = [[t("csv_category"), t("csv_data"), t("csv_value"), t("csv_risk")]];
   for (const s of lastScan.results)
     for (const i of s.items)
-      rows.push([s.title, i.label, String(i.value), RISK_LABELS[i.risk]]);
+      rows.push([s.title, i.label, String(i.value), riskLabel(i.risk)]);
   const csv = rows.map(r => r.map(c => '"' + c.replace(/"/g, '""') + '"').join(";")).join("\n");
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
@@ -135,15 +170,15 @@ document.getElementById("btn-csv").addEventListener("click", () => {
 /* ---------- Panneau réseau : ce que le serveur voit ---------- */
 async function loadNetwork() {
   const el = document.getElementById("network-content");
-  el.textContent = "Interrogation du background…";
+  el.textContent = t("net_querying");
   let resp;
   try {
     resp = await browser.runtime.sendMessage({ type: "getNetworkSummary" });
   } catch (e) {
-    el.textContent = "Background indisponible : " + e.message;
+    el.textContent = t("net_bgUnavailable", [e.message]);
     return;
   }
-  if (!resp || !resp.ok) { el.textContent = "Pas de données réseau."; return; }
+  if (!resp || !resp.ok) { el.textContent = t("net_noData"); return; }
 
   el.innerHTML = "";
   const add = (label, value, hint) => {
@@ -156,11 +191,10 @@ async function loadNetwork() {
     el.appendChild(row);
   };
 
-  add("IP publique", resp.publicIp ? resp.publicIp.ip : "?",
-      "TOUT site contacté voit cette adresse — impossible à cacher sans VPN/proxy/Tor.");
-  add("Page analysée", resp.pageHost || "(non déterminée)");
-  add("Requêtes observées (session)", String(resp.totalRequests));
-  add("Requêtes avec cookies", String(resp.cookieCount));
+  add(t("net_ip"), resp.publicIp ? resp.publicIp.ip : "?", t("net_ipHint"));
+  add(t("net_page"), resp.pageHost || t("net_pageUnknown"));
+  add(t("net_requests"), String(resp.totalRequests));
+  add(t("net_cookies"), String(resp.cookieCount));
 
   if (resp.sentHeaders) {
     const keys = Object.keys(resp.sentHeaders);
@@ -168,27 +202,31 @@ async function loadNetwork() {
                          "DNT", "Sec-Fetch-Mode", "Sec-Fetch-Site", "X-Goz-Probe"];
     for (const k of keys) {
       if (interesting.includes(k) || /cookie/i.test(k)) {
-        add("En-tête → " + k, String(resp.sentHeaders[k]));
+        add(t("net_headerRow", [k]), String(resp.sentHeaders[k]));
       }
     }
   } else {
-    add("En-têtes envoyés", "(miroir httpbin.org inaccessible — vérifiez votre connexion)");
+    add(t("net_headerRow", ["—"]), t("net_headersMissing"));
   }
 
   const trTitle = document.createElement("div");
   trTitle.className = "net-row";
-  trTitle.innerHTML = "<strong>Domaines tierces appelées depuis cette page</strong>";
+  const trStrong = document.createElement("strong");
+  trStrong.textContent = t("net_thirdParty");
+  trTitle.appendChild(trStrong);
   el.appendChild(trTitle);
   if (!resp.trackers.length) {
     const none = document.createElement("div");
     none.className = "net-row net-ok";
-    none.textContent = "✓ Aucune requête tierce observée pour ce domaine.";
+    none.textContent = t("net_noneThird");
     el.appendChild(none);
   } else {
     for (const [host, count] of resp.trackers) {
       const row = document.createElement("div");
       row.className = "net-row net-tracker";
-      row.innerHTML = "<span>" + host + "</span><span>×" + count + "</span>";
+      const h = document.createElement("span"); h.textContent = host;
+      const c = document.createElement("span"); c.textContent = "×" + count;
+      row.append(h, c);
       el.appendChild(row);
     }
   }
@@ -200,5 +238,6 @@ document.getElementById("btn-net-reset").addEventListener("click", async () => {
   loadNetwork();
 });
 
+applyStaticI18n();
 analyze();
 loadNetwork();

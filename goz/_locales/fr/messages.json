@@ -1,0 +1,479 @@
+{
+  "extName": {
+    "message": "GÖZ"
+  },
+  "extDescription": {
+    "message": "Affiche tout ce qu'un site web peut voir de votre navigateur (empreinte numérique / fingerprinting). 100 % local, aucune donnée envoyée."
+  },
+  "actionTitle": {
+    "message": "GÖZ — ce que les sites voient de vous"
+  },
+  "popup_subtitle": {
+    "message": "Ce que les sites web peuvent voir de vous — via JavaScript uniquement."
+  },
+  "popup_analyzing": {
+    "message": "Analyse en cours…"
+  },
+  "popup_done": {
+    "message": "Analyse terminée — $1 donnée(s) très discriminante(s) détectée(s)."
+  },
+  "popup_error": {
+    "message": "Erreur : $1"
+  },
+  "popup_refresh": {
+    "message": "↻ Réanalyser"
+  },
+  "popup_copy": {
+    "message": "📋 Copier (JSON)"
+  },
+  "popup_csv": {
+    "message": "⬇ Export CSV"
+  },
+  "popup_copied": {
+    "message": "JSON copié dans le presse-papiers ✔"
+  },
+  "popup_networkTitle": {
+    "message": "🌐 Ce que le serveur voit (réseau — sans JavaScript)"
+  },
+  "popup_netRefresh": {
+    "message": "↻ Actualiser le réseau"
+  },
+  "popup_netReset": {
+    "message": "🗑 Effacer l'historique observé"
+  },
+  "popup_aboutSummary": {
+    "message": "ℹ️ À propos & limites"
+  },
+  "popup_about1": {
+    "message": "Cette extension collecte localement les mêmes informations que n'importe quel script présent sur un site web (navigator, canvas, WebGL, fonts, etc.) et calcule une empreinte unique (hash SHA-256). Si deux sites voient la même empreinte, ils peuvent vous suivre entre leurs pages — même sans cookies."
+  },
+  "popup_about2": {
+    "message": "Limites : le panneau « Ce que le serveur voit » couvre les données réseau (adresse IP publique, en-têtes HTTP réellement envoyés, domaines tiers appelés depuis la page). Il ne couvre pas encore l'empreinte TLS/JA3 ni la latence réseau. Pour approfondir : Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+  },
+  "popup_about3": {
+    "message": "Aucune donnée n'est stockée. Le panneau réseau contacte seulement api.ipify.org et httpbin.org/header."
+  },
+  "popup_credits": {
+    "message": "Créé par David HARPUTOGLU <kasparof57@gmail.com> — avec l'aide d'une IA."
+  },
+  "net_loading": {
+    "message": "Chargement…"
+  },
+  "net_querying": {
+    "message": "Interrogation du background…"
+  },
+  "net_bgUnavailable": {
+    "message": "Background indisponible : $1"
+  },
+  "net_noData": {
+    "message": "Pas de données réseau."
+  },
+  "net_ip": {
+    "message": "IP publique"
+  },
+  "net_ipHint": {
+    "message": "Tout site contacté voit cette adresse — impossible à cacher sans VPN/proxy/Tor."
+  },
+  "net_page": {
+    "message": "Page analysée"
+  },
+  "net_pageUnknown": {
+    "message": "(non déterminée)"
+  },
+  "net_requests": {
+    "message": "Requêtes observées (session)"
+  },
+  "net_cookies": {
+    "message": "Requêtes avec cookies"
+  },
+  "net_headersMissing": {
+    "message": "(miroir httpbin.org inaccessible — vérifiez votre connexion)"
+  },
+  "net_thirdParty": {
+    "message": "Domaines tiers appelés depuis cette page"
+  },
+  "net_noneThird": {
+    "message": "✓ Aucune requête tierce observée pour ce domaine."
+  },
+  "net_headerRow": {
+    "message": "En-tête → $1"
+  },
+  "fp_title": {
+    "message": "Empreinte globale (SHA-256)"
+  },
+  "fp_hint": {
+    "message": "Deux sites qui obtiennent ce même hash peuvent vous identifier sans cookie. Changez vos préférences / extensions pour la modifier."
+  },
+  "qa_title": {
+    "message": "❓ Est-ce que les sites le savent ? (réponses rapides)"
+  },
+  "csv_category": {
+    "message": "Catégorie"
+  },
+  "csv_data": {
+    "message": "Donnée"
+  },
+  "csv_value": {
+    "message": "Valeur"
+  },
+  "csv_risk": {
+    "message": "Risque"
+  },
+  "risk_none": {
+    "message": "nulle"
+  },
+  "risk_low": {
+    "message": "faible"
+  },
+  "risk_medium": {
+    "message": "moyen"
+  },
+  "risk_high": {
+    "message": "élevé"
+  },
+  "risk_critical": {
+    "message": "critique"
+  },
+  "risk_title": {
+    "message": "Capacité d'identification : $1"
+  },
+  "val_yes": {
+    "message": "oui"
+  },
+  "val_no": {
+    "message": "non"
+  },
+  "val_notDefined": {
+    "message": "non défini"
+  },
+  "val_notSupported": {
+    "message": "non supporté"
+  },
+  "val_empty": {
+    "message": "(vide)"
+  },
+  "val_none": {
+    "message": "(aucune)"
+  },
+  "val_color": {
+    "message": "couleur"
+  },
+  "val_monochrome": {
+    "message": "monochrome"
+  },
+  "val_enabled": {
+    "message": "activé"
+  },
+  "val_error": {
+    "message": "erreur : $1"
+  },
+  "val_notAvailable": {
+    "message": "non disponible"
+  },
+  "val_noWith": {
+    "message": "non ($1)"
+  },
+  "val_available": {
+    "message": "disponible"
+  },
+  "val_unavailable": {
+    "message": "indisponible"
+  },
+  "val_absent": {
+    "message": "absente"
+  },
+  "sec_general": {
+    "message": "🧭 Général (navigator)"
+  },
+  "sec_screen": {
+    "message": "🖥️ Écran & affichage"
+  },
+  "sec_prefs": {
+    "message": "⚙️ Préférences & fuseau horaire"
+  },
+  "sec_canvas": {
+    "message": "🎨 Canvas (empreinte graphique)"
+  },
+  "sec_webgl": {
+    "message": "🧊 WebGL (carte graphique)"
+  },
+  "sec_audio": {
+    "message": "🔊 Audio (empreinte sonore)"
+  },
+  "sec_fonts": {
+    "message": "🔤 Polices installées"
+  },
+  "sec_dom": {
+    "message": "🧬 DOM & stockage"
+  },
+  "sec_apis": {
+    "message": "📡 APIs appareils & capteurs"
+  },
+  "sec_nav": {
+    "message": "🕒 Navigation & timing"
+  },
+  "gen_userAgent": {
+    "message": "User-Agent"
+  },
+  "gen_platform": {
+    "message": "Plateforme"
+  },
+  "gen_language": {
+    "message": "Langue (navigator.language)"
+  },
+  "gen_languages": {
+    "message": "Liste des langues"
+  },
+  "gen_dnt": {
+    "message": "Do Not Track"
+  },
+  "gen_cookies": {
+    "message": "Cookie activés"
+  },
+  "gen_online": {
+    "message": "En ligne"
+  },
+  "gen_cpu": {
+    "message": "Cœurs CPU (hardwareConcurrency)"
+  },
+  "gen_memory": {
+    "message": "Mémoire (Go)"
+  },
+  "gen_touch": {
+    "message": "Points de contact max"
+  },
+  "gen_vendor": {
+    "message": "Éditeurs (navigator.vendor)"
+  },
+  "gen_mozkeys": {
+    "message": "Propriété mozKeys présente"
+  },
+  "scr_resolution": {
+    "message": "Résolution écran"
+  },
+  "scr_available": {
+    "message": "Écran disponible"
+  },
+  "scr_inner": {
+    "message": "Fenêtre intérieure"
+  },
+  "scr_pixelRatio": {
+    "message": "Ratio de pixels"
+  },
+  "scr_colorDepth": {
+    "message": "Profondeur couleur"
+  },
+  "scr_mediaColor": {
+    "message": "Couleur du média"
+  },
+  "scr_mediaContrast": {
+    "message": "Contraste du média"
+  },
+  "scr_forcedColors": {
+    "message": "forced-colors"
+  },
+  "scr_update": {
+    "message": "Fréquence de rafraîchissement"
+  },
+  "pref_timezone": {
+    "message": "Fuseau horaire"
+  },
+  "pref_language": {
+    "message": "Préférence de langue (Accept-Language simulé)"
+  },
+  "pref_colorScheme": {
+    "message": "prefers-color-scheme"
+  },
+  "pref_reducedMotion": {
+    "message": "prefers-reduced-motion"
+  },
+  "canvas_hash": {
+    "message": "Canvas 2D — hash SHA-256"
+  },
+  "canvas_len": {
+    "message": "Canvas 2D — longueur des données"
+  },
+  "canvas_textHash": {
+    "message": "Canvas texte — hash SHA-256"
+  },
+  "canvas_label": {
+    "message": "Canvas 2D"
+  },
+  "webgl_label": {
+    "message": "WebGL"
+  },
+  "webgl_vendor": {
+    "message": "Fournisseur GPU"
+  },
+  "webgl_renderer": {
+    "message": "Modèle GPU (renderer)"
+  },
+  "webgl_masked": {
+    "message": "GPU (masqué)"
+  },
+  "webgl_version": {
+    "message": "Version WebGL"
+  },
+  "webgl_glsl": {
+    "message": "Version GLSL"
+  },
+  "webgl_extensions": {
+    "message": "Extensions WebGL ($1)"
+  },
+  "audio_label": {
+    "message": "Audio"
+  },
+  "audio_hash": {
+    "message": "Audio (DynamicsCompressor) — hash"
+  },
+  "audio_rate": {
+    "message": "Sample rate audio"
+  },
+  "fonts_label": {
+    "message": "Polices détectées ($1)"
+  },
+  "dom_em": {
+    "message": "Largeur de référence 'em' (font sans-serif 13px)"
+  },
+  "dom_localStorage": {
+    "message": "localStorage accessible"
+  },
+  "dom_indexeddb": {
+    "message": "IndexedDB"
+  },
+  "dom_plugins": {
+    "message": "Plugins"
+  },
+  "dom_mimes": {
+    "message": "Types MIME"
+  },
+  "api_battery": {
+    "message": "API Battery"
+  },
+  "api_bluetooth": {
+    "message": "API Bluetooth"
+  },
+  "api_usb": {
+    "message": "API USB"
+  },
+  "api_serial": {
+    "message": "API Serial"
+  },
+  "api_hid": {
+    "message": "API HID"
+  },
+  "api_webrtc": {
+    "message": "WebRTC"
+  },
+  "api_webrtcOn": {
+    "message": "disponible (peut révéler votre IP locale)"
+  },
+  "api_gamepad": {
+    "message": "API Gamepad"
+  },
+  "api_media": {
+    "message": "MediaDevices (cams/micros)"
+  },
+  "api_speech": {
+    "message": "SpeechSynthesis (voix)"
+  },
+  "nav_history": {
+    "message": "Longueur de l'historique"
+  },
+  "nav_perf": {
+    "message": "performance.now() (horloge haute résolution)"
+  },
+  "nav_bench": {
+    "message": "Benchmark CPU simple (ms pour 5M ops)"
+  },
+  "nav_benchVal": {
+    "message": "$1 ms (résultat : $2)"
+  },
+  "qa_screen_q": {
+    "message": "Quelle taille d'écran ont-ils ?"
+  },
+  "qa_screen_a": {
+    "message": "Écran $1 — visible via screen.width/height. En Firefox (Resist Fingerprinting), c'est arrondi aux multiples de 200 px : ils connaissent la gamme, pas le pixel exact."
+  },
+  "qa_os_q": {
+    "message": "Quel système d'exploitation ?"
+  },
+  "qa_os_a": {
+    "message": "Via User-Agent / Platform : $1. Ils ne lisent pas le nom brut de l'OS, mais le déduisent presque toujours de cette chaîne."
+  },
+  "qa_browser_q": {
+    "message": "Quel navigateur et quelle version ?"
+  },
+  "qa_browser_a": {
+    "message": "User-Agent + API spécifiques (WebKit/Blink/Firefox) : $1…"
+  },
+  "qa_lang_q": {
+    "message": "Ma langue et ma région ?"
+  },
+  "qa_lang_a": {
+    "message": "Langues : $1 — Fuseau : $2. L'heure locale + le fuseau situent grossièrement votre zone géographique."
+  },
+  "qa_cpu_q": {
+    "message": "La puissance de mon ordinateur ?"
+  },
+  "qa_cpu_a": {
+    "message": "Cœurs CPU : $1 (arrondi par Firefox). RAM : $2 (arrondie). La carte graphique réelle est masquée derrière un renderer générique si privacy.resistFingerprinting est actif."
+  },
+  "qa_ip_q": {
+    "message": "Mon adresse IP ?"
+  },
+  "qa_ip_a": {
+    "message": "Le JavaScript de la page ne peut PAS lire votre IP. En revanche le SERVEUR la voit toujours (obligatoire pour vous répondre) → voir le panneau réseau « 🌐 Ce que le serveur voit ». Avec un VPN, il ne voit que l'IP du VPN."
+  },
+  "qa_files_q": {
+    "message": "Mes fichiers, historique, mots de passe ?"
+  },
+  "qa_files_a": {
+    "message": "Inaccessibles sans votre autorisation explicite (case File Picker). L'historique de navigation n'est plus lisible par les sites depuis les années 2010 (astuce CSS visited détectée et corrigée partout)."
+  },
+  "qa_media_q": {
+    "message": "Ma webcam / mon micro ?"
+  },
+  "qa_media_a": {
+    "message": "Jamais activés sans permission. Les sites peuvent juste savoir si le matériel existe quand vous autorisez un accès — jamais en secret."
+  },
+  "qa_battery_q": {
+    "message": "Ma batterie ?"
+  },
+  "qa_battery_a": {
+    "message": "L'API Battery a été supprimée de Firefox (2022) précisément car elle servait au fingerprinting. Invisible désormais."
+  },
+  "qa_fonts_q": {
+    "message": "Les polices installées sur mon PC ?"
+  },
+  "qa_fonts_a": {
+    "message": "Détection indirecte (mesure de rendu texte) → $1 police(s) détectée(s) ci-dessous. Firefox sans Resist Fingerprinting laisse les sites deviner votre liste réelle ; avec RFP activé, seules les polices standards sont visibles."
+  },
+  "qa_gps_q": {
+    "message": "Ma position GPS exacte ?"
+  },
+  "qa_gps_a": {
+    "message": "Jamais sans votre accord explicite (Geolocation API demande une permission). Sans accord, ils déduisent seulement une zone approximative via fuseau horaire + langue + IP (le serveur localise votre IP à la ville près)."
+  },
+  "qa_mac_q": {
+    "message": "Mon adresse MAC / mes appareils Bluetooth ?"
+  },
+  "qa_mac_a": {
+    "message": "Impossible depuis un site web : l'adresse MAC ne quitte jamais votre réseau local, et Bluetooth exige une interaction utilisateur. Les API USB/Serial/HID listées ci-dessous indiquent seulement si elles existent, pas ce qui y est branché."
+  },
+  "qa_unique_q": {
+    "message": "Une empreinte unique me suivant partout ?"
+  },
+  "qa_unique_a": {
+    "message": "Oui : canvas, WebGL, audio, fonts, timezone combinés forment une empreinte quasi unique — même SANS cookie. C'est le but du scan ci-dessous : chaque ligne ●●● est une brique de cette empreinte. Votre hash global : $1…"
+  },
+  "verdict_known": {
+    "message": "OUI"
+  },
+  "verdict_partial": {
+    "message": "PARTIEL"
+  },
+  "verdict_no": {
+    "message": "NON"
+  }
+}

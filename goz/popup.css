@@ -104,6 +104,7 @@ td.riskcell { width: 60px; text-align: right; }
 footer { padding: 8px 16px 16px; color: var(--muted); }
 footer details { background: transparent; }
 footer p { line-height: 1.5; }
+footer .credits { margin-top: 6px; font-size: 11px; }
 
 /* ---------- Panneau réseau ---------- */
 .section-net { margin: 10px 0; border: 1px solid #3a3f4b; border-radius: 6px; padding: 6px 10px; background: #232733; }

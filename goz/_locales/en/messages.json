@@ -1,0 +1,479 @@
+{
+  "extName": {
+    "message": "GÖZ"
+  },
+  "extDescription": {
+    "message": "Shows everything a website can see from your browser (digital fingerprint / fingerprinting). 100% local, no data sent."
+  },
+  "actionTitle": {
+    "message": "GÖZ — what websites see about you"
+  },
+  "popup_subtitle": {
+    "message": "What websites can see about you — via JavaScript only."
+  },
+  "popup_analyzing": {
+    "message": "Analyzing…"
+  },
+  "popup_done": {
+    "message": "Analysis complete — $1 very discriminating data point(s) detected."
+  },
+  "popup_error": {
+    "message": "Error: $1"
+  },
+  "popup_refresh": {
+    "message": "↻ Re-analyze"
+  },
+  "popup_copy": {
+    "message": "📋 Copy (JSON)"
+  },
+  "popup_csv": {
+    "message": "⬇ Export CSV"
+  },
+  "popup_copied": {
+    "message": "JSON copied to clipboard ✔"
+  },
+  "popup_networkTitle": {
+    "message": "🌐 What the server sees (network — without JavaScript)"
+  },
+  "popup_netRefresh": {
+    "message": "↻ Refresh network"
+  },
+  "popup_netReset": {
+    "message": "🗑 Clear observed history"
+  },
+  "popup_aboutSummary": {
+    "message": "ℹ️ About & limitations"
+  },
+  "popup_about1": {
+    "message": "This extension collects locally the same information as any script on a website (navigator, canvas, WebGL, fonts, etc.) and computes a unique fingerprint (SHA-256 hash). If two sites see the same fingerprint, they can follow you between their pages — even without cookies."
+  },
+  "popup_about2": {
+    "message": "Limitations: the “What the server sees” panel covers network data (public IP address, HTTP headers really sent, third-party domains called from the page). It does not cover TLS/JA3 fingerprinting or network latency yet. To go further: Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+  },
+  "popup_about3": {
+    "message": "No data is stored. The network panel only contacts api.ipify.org and httpbin.org/header."
+  },
+  "popup_credits": {
+    "message": "Created by David HARPUTOGLU <kasparof57@gmail.com> — with AI assistance."
+  },
+  "net_loading": {
+    "message": "Loading…"
+  },
+  "net_querying": {
+    "message": "Querying background…"
+  },
+  "net_bgUnavailable": {
+    "message": "Background unavailable: $1"
+  },
+  "net_noData": {
+    "message": "No network data."
+  },
+  "net_ip": {
+    "message": "Public IP"
+  },
+  "net_ipHint": {
+    "message": "Every website you contact sees this address — impossible to hide without VPN/proxy/Tor."
+  },
+  "net_page": {
+    "message": "Page analyzed"
+  },
+  "net_pageUnknown": {
+    "message": "(not determined)"
+  },
+  "net_requests": {
+    "message": "Requests observed (session)"
+  },
+  "net_cookies": {
+    "message": "Requests with cookies"
+  },
+  "net_headersMissing": {
+    "message": "(httpbin.org mirror unreachable — check your connection)"
+  },
+  "net_thirdParty": {
+    "message": "Third-party domains called from this page"
+  },
+  "net_noneThird": {
+    "message": "✓ No third-party request observed for this domain."
+  },
+  "net_headerRow": {
+    "message": "Header → $1"
+  },
+  "fp_title": {
+    "message": "Global fingerprint (SHA-256)"
+  },
+  "fp_hint": {
+    "message": "Two sites that get this same hash can identify you without cookies. Change your preferences / extensions to change it."
+  },
+  "qa_title": {
+    "message": "❓ Do websites know it? (quick answers)"
+  },
+  "csv_category": {
+    "message": "Category"
+  },
+  "csv_data": {
+    "message": "Data"
+  },
+  "csv_value": {
+    "message": "Value"
+  },
+  "csv_risk": {
+    "message": "Risk"
+  },
+  "risk_none": {
+    "message": "none"
+  },
+  "risk_low": {
+    "message": "low"
+  },
+  "risk_medium": {
+    "message": "medium"
+  },
+  "risk_high": {
+    "message": "high"
+  },
+  "risk_critical": {
+    "message": "critical"
+  },
+  "risk_title": {
+    "message": "Identification capacity: $1"
+  },
+  "val_yes": {
+    "message": "yes"
+  },
+  "val_no": {
+    "message": "no"
+  },
+  "val_notDefined": {
+    "message": "not defined"
+  },
+  "val_notSupported": {
+    "message": "not supported"
+  },
+  "val_empty": {
+    "message": "(empty)"
+  },
+  "val_none": {
+    "message": "(none)"
+  },
+  "val_color": {
+    "message": "color"
+  },
+  "val_monochrome": {
+    "message": "monochrome"
+  },
+  "val_enabled": {
+    "message": "enabled"
+  },
+  "val_error": {
+    "message": "error: $1"
+  },
+  "val_notAvailable": {
+    "message": "not available"
+  },
+  "val_noWith": {
+    "message": "no ($1)"
+  },
+  "val_available": {
+    "message": "available"
+  },
+  "val_unavailable": {
+    "message": "unavailable"
+  },
+  "val_absent": {
+    "message": "absent"
+  },
+  "sec_general": {
+    "message": "🧭 General (navigator)"
+  },
+  "sec_screen": {
+    "message": "🖥️ Screen & display"
+  },
+  "sec_prefs": {
+    "message": "⚙️ Preferences & time zone"
+  },
+  "sec_canvas": {
+    "message": "🎨 Canvas (graphics fingerprint)"
+  },
+  "sec_webgl": {
+    "message": "🧊 WebGL (graphics card)"
+  },
+  "sec_audio": {
+    "message": "🔊 Audio (sound fingerprint)"
+  },
+  "sec_fonts": {
+    "message": "🔤 Installed fonts"
+  },
+  "sec_dom": {
+    "message": "🧬 DOM & storage"
+  },
+  "sec_apis": {
+    "message": "📡 Device & sensor APIs"
+  },
+  "sec_nav": {
+    "message": "🕒 Navigation & timing"
+  },
+  "gen_userAgent": {
+    "message": "User-Agent"
+  },
+  "gen_platform": {
+    "message": "Platform"
+  },
+  "gen_language": {
+    "message": "Language (navigator.language)"
+  },
+  "gen_languages": {
+    "message": "Language list"
+  },
+  "gen_dnt": {
+    "message": "Do Not Track"
+  },
+  "gen_cookies": {
+    "message": "Cookies enabled"
+  },
+  "gen_online": {
+    "message": "Online"
+  },
+  "gen_cpu": {
+    "message": "Hardware concurrency (CPU)"
+  },
+  "gen_memory": {
+    "message": "Memory (GB)"
+  },
+  "gen_touch": {
+    "message": "Max touch points"
+  },
+  "gen_vendor": {
+    "message": "Vendors (navigator.vendor)"
+  },
+  "gen_mozkeys": {
+    "message": "mozKeys property present"
+  },
+  "scr_resolution": {
+    "message": "Screen resolution"
+  },
+  "scr_available": {
+    "message": "Available screen"
+  },
+  "scr_inner": {
+    "message": "Inner window"
+  },
+  "scr_pixelRatio": {
+    "message": "Pixel ratio"
+  },
+  "scr_colorDepth": {
+    "message": "Color depth"
+  },
+  "scr_mediaColor": {
+    "message": "Media color"
+  },
+  "scr_mediaContrast": {
+    "message": "Media contrast"
+  },
+  "scr_forcedColors": {
+    "message": "forced-colors"
+  },
+  "scr_update": {
+    "message": "Update frequency"
+  },
+  "pref_timezone": {
+    "message": "Time zone"
+  },
+  "pref_language": {
+    "message": "Language preference (simulated Accept-Language)"
+  },
+  "pref_colorScheme": {
+    "message": "prefers-color-scheme"
+  },
+  "pref_reducedMotion": {
+    "message": "prefers-reduced-motion"
+  },
+  "canvas_hash": {
+    "message": "Canvas 2D — SHA-256 hash"
+  },
+  "canvas_len": {
+    "message": "Canvas 2D — data length"
+  },
+  "canvas_textHash": {
+    "message": "Canvas text — SHA-256 hash"
+  },
+  "canvas_label": {
+    "message": "Canvas 2D"
+  },
+  "webgl_label": {
+    "message": "WebGL"
+  },
+  "webgl_vendor": {
+    "message": "GPU vendor"
+  },
+  "webgl_renderer": {
+    "message": "GPU renderer"
+  },
+  "webgl_masked": {
+    "message": "GPU (masked)"
+  },
+  "webgl_version": {
+    "message": "WebGL version"
+  },
+  "webgl_glsl": {
+    "message": "GLSL version"
+  },
+  "webgl_extensions": {
+    "message": "WebGL extensions ($1)"
+  },
+  "audio_label": {
+    "message": "Audio"
+  },
+  "audio_hash": {
+    "message": "Audio (DynamicsCompressor) — hash"
+  },
+  "audio_rate": {
+    "message": "Audio sample rate"
+  },
+  "fonts_label": {
+    "message": "Detected fonts ($1)"
+  },
+  "dom_em": {
+    "message": "Reference 'em' width (sans-serif 13px)"
+  },
+  "dom_localStorage": {
+    "message": "localStorage accessible"
+  },
+  "dom_indexeddb": {
+    "message": "IndexedDB"
+  },
+  "dom_plugins": {
+    "message": "Plugins"
+  },
+  "dom_mimes": {
+    "message": "MIME types"
+  },
+  "api_battery": {
+    "message": "Battery API"
+  },
+  "api_bluetooth": {
+    "message": "Bluetooth API"
+  },
+  "api_usb": {
+    "message": "USB API"
+  },
+  "api_serial": {
+    "message": "Serial API"
+  },
+  "api_hid": {
+    "message": "HID API"
+  },
+  "api_webrtc": {
+    "message": "WebRTC"
+  },
+  "api_webrtcOn": {
+    "message": "available (may reveal your local IP)"
+  },
+  "api_gamepad": {
+    "message": "Gamepad API"
+  },
+  "api_media": {
+    "message": "MediaDevices (cams/mics)"
+  },
+  "api_speech": {
+    "message": "SpeechSynthesis (voices)"
+  },
+  "nav_history": {
+    "message": "History length"
+  },
+  "nav_perf": {
+    "message": "performance.now() (high-resolution clock)"
+  },
+  "nav_bench": {
+    "message": "Simple CPU benchmark (ms for 5M ops)"
+  },
+  "nav_benchVal": {
+    "message": "$1 ms (result: $2)"
+  },
+  "qa_screen_q": {
+    "message": "How big is my screen?"
+  },
+  "qa_screen_a": {
+    "message": "Screen $1 — visible via screen.width/height. In Firefox (Resist Fingerprinting), it is rounded to multiples of 200 px: they know the range, not the exact pixel."
+  },
+  "qa_os_q": {
+    "message": "Which operating system?"
+  },
+  "qa_os_a": {
+    "message": "Via User-Agent / Platform: $1. They do not read the raw OS name, but they almost always deduce it from this string."
+  },
+  "qa_browser_q": {
+    "message": "Which browser and version?"
+  },
+  "qa_browser_a": {
+    "message": "User-Agent + specific APIs (WebKit/Blink/Firefox): $1…"
+  },
+  "qa_lang_q": {
+    "message": "My language and region?"
+  },
+  "qa_lang_a": {
+    "message": "Languages: $1 — Time zone: $2. Local time + time zone roughly locate your geographic area."
+  },
+  "qa_cpu_q": {
+    "message": "How powerful is my computer?"
+  },
+  "qa_cpu_a": {
+    "message": "CPU cores: $1 (rounded by Firefox). RAM: $2 (rounded). The real graphics card is hidden behind a generic renderer if privacy.resistFingerprinting is active."
+  },
+  "qa_ip_q": {
+    "message": "My IP address?"
+  },
+  "qa_ip_a": {
+    "message": "Page JavaScript CANNOT read your IP. However, the SERVER always sees it (it needs it to answer you) → see the network panel “🌐 What the server sees”. With a VPN, the server only sees the VPN IP."
+  },
+  "qa_files_q": {
+    "message": "My files, history, passwords?"
+  },
+  "qa_files_a": {
+    "message": "Inaccessible without your explicit permission (File Picker box). Browsing history can no longer be read by websites since the 2010s (the CSS :visited trick was detected and fixed everywhere)."
+  },
+  "qa_media_q": {
+    "message": "My webcam / microphone?"
+  },
+  "qa_media_a": {
+    "message": "Never turned on without permission. Websites can only know whether the hardware exists when you allow access — never secretly."
+  },
+  "qa_battery_q": {
+    "message": "My battery?"
+  },
+  "qa_battery_a": {
+    "message": "The Battery API was removed from Firefox (2022) precisely because it was used for fingerprinting. Invisible now."
+  },
+  "qa_fonts_q": {
+    "message": "Fonts installed on my PC?"
+  },
+  "qa_fonts_a": {
+    "message": "Indirect detection (text rendering measurement) → $1 font(s) detected below. Firefox without Resist Fingerprinting lets websites guess your real list; with RFP enabled, only standard fonts are visible."
+  },
+  "qa_gps_q": {
+    "message": "My exact GPS location?"
+  },
+  "qa_gps_a": {
+    "message": "Never without your explicit consent (the Geolocation API asks for permission). Without consent, they only deduce a rough area from time zone + language + IP (the server locates your IP to within a city)."
+  },
+  "qa_mac_q": {
+    "message": "My MAC address / Bluetooth devices?"
+  },
+  "qa_mac_a": {
+    "message": "Impossible from a website: the MAC address never leaves your local network, and Bluetooth requires user interaction. The USB/Serial/HID APIs listed below only show whether they exist, not what is plugged into them."
+  },
+  "qa_unique_q": {
+    "message": "A unique fingerprint that follows me everywhere?"
+  },
+  "qa_unique_a": {
+    "message": "Yes: canvas, WebGL, audio, fonts and time zone combined form a nearly unique fingerprint — even WITHOUT cookies. That is the goal of the scan below: every ●●● line is a piece of this fingerprint. Your global hash: $1…"
+  },
+  "verdict_known": {
+    "message": "YES"
+  },
+  "verdict_partial": {
+    "message": "PARTIAL"
+  },
+  "verdict_no": {
+    "message": "NO"
+  }
+}

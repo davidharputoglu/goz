@@ -3,6 +3,7 @@
 > **GÖZ** signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
 
 **Version 0.1** · Firefox d'abord, Chrome ensuite · 100 % local · Licence MIT
+**Langues** : anglais (par défaut), français, turc — choisis automatiquement selon la langue du navigateur
 
 GÖZ est une extension Firefox qui affiche **tout ce qu'un site web peut lire de votre
 navigateur** via JavaScript (le « fingerprinting » ou empreinte numérique), puis calcule
@@ -32,6 +33,7 @@ une **empreinte globale SHA-256**.
 - [❓ FAQ](#-faq)
 - [🔗 Ressources externes](#-ressources-externes)
 - [🤝 Contribuer](#-contribuer)
+- [👤 Auteur et crédits](#-auteur-et-crédits)
 - [📄 Licence](#-licence)
 
 ## 🔍 Pourquoi GÖZ ?
@@ -64,6 +66,11 @@ extensions, et le hash change.
 | 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
 | 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
 | 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
+
+**Langues de l'interface** : anglais (langue par défaut), français et turc. Firefox choisit
+la langue de l'extension d'après sa propre langue d'interface (`browser.i18n`). Si la
+langue de Firefox n'est ni le français ni le turc, l'anglais s'affiche. Les traductions
+sont dans `goz/_locales/en`, `goz/_locales/fr` et `goz/_locales/tr`.
 
 ## ✅ Le verdict OUI, PARTIEL ou NON
 
@@ -177,7 +184,12 @@ survol affiche le libellé : faible, moyen, élevé.
 ├── LICENSE              # licence MIT
 ├── .gitignore           # ignore les fichiers *.xpi
 ├── goz/                 # dossier de l'extension (c'est lui qu'on charge dans Firefox)
-│   ├── manifest.json    # manifeste WebExtension MV2 (nom, version, permissions, popup)
+│   ├── manifest.json    # manifeste WebExtension MV2 (nom, version, permissions, popup,
+│   │                    #   default_locale "en", auteur)
+│   ├── _locales/        # traductions de l'interface (browser.i18n)
+│   │   ├── en/messages.json   # anglais (langue par défaut)
+│   │   ├── fr/messages.json   # français
+│   │   └── tr/messages.json   # turc
 │   ├── background.js    # script d'arrière-plan non persistant : observation webRequest,
 │   │                    #   IP publique, en-têtes envoyés, résumé réseau pour la popup
 │   ├── collect.js       # collecteurs JavaScript (10 sections), calcul SHA-256,
@@ -211,7 +223,7 @@ Depuis la racine du dépôt :
 
 ```bash
 cd goz
-zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js popup.html popup.js popup.css icons
+zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js popup.html popup.js popup.css icons _locales
 ```
 
 Le fichier `goz-0.1.0.xpi` est créé à la racine du dépôt (ignoré par git via `*.xpi`).
@@ -266,10 +278,18 @@ temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez su
   `browser.runtime.sendMessage` : `getNetworkSummary`, `getAllTrackers`,
   `toggleMonitoring`, `resetNetwork`.
 
+### Textes et traductions
+
+Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cle")` dans
+`popup.js` et `collect.js`. Ajoutez la clé dans les trois fichiers
+`goz/_locales/en/messages.json`, `goz/_locales/fr/messages.json` et
+`goz/_locales/tr/messages.json`. Les substitutions utilisent `$1`, `$2`, etc.
+
 ### Ajouter un collecteur
 
 1. Dans `goz/collect.js`, ajoutez une méthode `async maSection()` dans `Collectors`.
-   Elle retourne un tableau d'objets `{ label, value, risk }`.
+   Elle retourne un tableau d'objets `{ label, value, risk }`. Les libellés passent par
+   `t("cle.i18n")` (une clé par langue dans `_locales`).
    `risk` vaut `0` (banal, partagé par beaucoup d'utilisateurs), `1` (faible),
    `2` (moyen) ou `3` (très discriminant).
 2. Dans `runFullScan()`, ajoutez une entrée dans le tableau `sections`, par exemple
@@ -290,6 +310,7 @@ temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez su
 - [x] Panneau réseau : IP publique, en-têtes envoyés, cookies, domaines tiers
 - [x] Exports JSON (presse-papiers) et CSV
 - [x] Page « À propos et limites »
+- [x] Interface en 3 langues (en, fr, tr) avec détection automatique par la langue du navigateur
 
 ### v0.2 — Bouclier anti-fingerprint
 - [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
@@ -306,7 +327,7 @@ temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez su
 ### v1.0 — Distribution
 - [ ] Portage Chrome / Chromium (Manifest V3)
 - [ ] Publication sur addons.mozilla.org (AMO) et Chrome Web Store
-- [ ] Traductions (anglais, turc)
+- [x] Traductions (anglais, français, turc)
 - [ ] Page d'options
 
 ## 🌐 Portage vers Chrome
@@ -371,7 +392,17 @@ le serveur qui la voit. GÖZ l'affiche dans le panneau réseau, pas dans le scan
 Non, le hash est stable si vos données ne changent pas. Il change quand vous modifiez
 vos réglages, extensions, polices, écran ou préférences de langue.
 
+**Comment la langue de l'extension est-elle choisie ?**
+Firefox choisit selon sa langue d'interface : français → français, turc → turc, sinon
+anglais. L'extension suit aussi un changement de langue de Firefox.
+
 ## 📝 Changelog
+
+### Non publié (après v0.1) — internationalisation et crédits
+- Interface en 3 langues : anglais (langue par défaut), français, turc.
+- Détection automatique : Firefox choisit la langue selon sa langue d'interface (`_locales/en`, `_locales/fr`, `_locales/tr`).
+- Manifeste localisé (`default_locale: "en"`, nom, description et titre de l'action traduits).
+- Crédits auteur dans le manifeste, la popup et le README : David HARPUTOGLU <kasparof57@gmail.com>, avec l'aide d'une IA.
 
 ### v0.1 — première version (Firefox uniquement)
 - Panneau d'empreinte numérique en 10 sections : général (navigator), écran, préférences et fuseau horaire, Canvas, WebGL, Audio, polices, DOM et stockage, APIs appareils, navigation et timing.
@@ -405,6 +436,12 @@ Chrome.
 
 Ne joignez jamais de données personnelles réelles (IP, empreinte, JSON exporté) dans une
 issue.
+
+## 👤 Auteur et crédits
+
+- **Auteur** : David HARPUTOGLU — <kasparof57@gmail.com>
+- **Aide** : projet réalisé avec l'aide d'une IA (code, documentation, traductions)
+- **Traductions** : anglais, français, turc
 
 ## 📄 Licence
 

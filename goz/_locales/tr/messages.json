@@ -1,0 +1,479 @@
+{
+  "extName": {
+    "message": "GÖZ"
+  },
+  "extDescription": {
+    "message": "Bir web sitesinin tarayıcınızdan neler görebildiğini gösterir (dijital parmak izi / fingerprinting). %100 yerel, hiçbir veri gönderilmez."
+  },
+  "actionTitle": {
+    "message": "GÖZ — siteler sizin hakkınızda ne görür"
+  },
+  "popup_subtitle": {
+    "message": "Web sitelerinin sizin hakkınızda görebildikleri — yalnızca JavaScript ile."
+  },
+  "popup_analyzing": {
+    "message": "Analiz ediliyor…"
+  },
+  "popup_done": {
+    "message": "Analiz tamamlandı — $1 çok ayırt edici veri noktası bulundu."
+  },
+  "popup_error": {
+    "message": "Hata: $1"
+  },
+  "popup_refresh": {
+    "message": "↻ Yeniden analiz et"
+  },
+  "popup_copy": {
+    "message": "📋 Kopyala (JSON)"
+  },
+  "popup_csv": {
+    "message": "⬇ CSV dışa aktar"
+  },
+  "popup_copied": {
+    "message": "JSON panoya kopyalandı ✔"
+  },
+  "popup_networkTitle": {
+    "message": "🌐 Sunucunun gördükleri (ağ — JavaScript olmadan)"
+  },
+  "popup_netRefresh": {
+    "message": "↻ Ağı yenile"
+  },
+  "popup_netReset": {
+    "message": "🗑 Gözlenen geçmişi temizle"
+  },
+  "popup_aboutSummary": {
+    "message": "ℹ️ Hakkında ve sınırlar"
+  },
+  "popup_about1": {
+    "message": "Bu uzantı, bir web sitesindeki herhangi bir betiğin topladığı bilgileri (navigator, canvas, WebGL, yazı tipleri vb.) yerel olarak toplar ve benzersiz bir parmak izi (SHA-256 özeti) hesaplar. İki site aynı parmak izini görürse, çerez olmadan bile sayfaları arasında sizi takip edebilir."
+  },
+  "popup_about2": {
+    "message": "Sınırlar: “Sunucunun gördükleri” paneli ağ verilerini (genel IP adresi, gerçekten gönderilen HTTP başlıkları, sayfadan çağrılan üçüncü taraf alan adları) kapsar. Henüz TLS/JA3 parmak izini veya ağ gecikmesini kapsamaz. Daha fazlası için: Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+  },
+  "popup_about3": {
+    "message": "Hiçbir veri saklanmaz. Ağ paneli yalnızca api.ipify.org ve httpbin.org/header adreslerine bağlanır."
+  },
+  "popup_credits": {
+    "message": "David HARPUTOGLU <kasparof57@gmail.com> tarafından yapay zekâ desteğiyle oluşturuldu."
+  },
+  "net_loading": {
+    "message": "Yükleniyor…"
+  },
+  "net_querying": {
+    "message": "Arka plana soruluyor…"
+  },
+  "net_bgUnavailable": {
+    "message": "Arka plan kullanılamıyor: $1"
+  },
+  "net_noData": {
+    "message": "Ağ verisi yok."
+  },
+  "net_ip": {
+    "message": "Genel IP"
+  },
+  "net_ipHint": {
+    "message": "Bağlandığınız her web sitesi bu adresi görür — VPN/proxy/Tor olmadan gizlemek imkânsızdır."
+  },
+  "net_page": {
+    "message": "Analiz edilen sayfa"
+  },
+  "net_pageUnknown": {
+    "message": "(belirlenemedi)"
+  },
+  "net_requests": {
+    "message": "Gözlenen istekler (oturum)"
+  },
+  "net_cookies": {
+    "message": "Çerezli istekler"
+  },
+  "net_headersMissing": {
+    "message": "(httpbin.org yansısına ulaşılamıyor — bağlantınızı kontrol edin)"
+  },
+  "net_thirdParty": {
+    "message": "Bu sayfadan çağrılan üçüncü taraf alan adları"
+  },
+  "net_noneThird": {
+    "message": "✓ Bu alan adı için üçüncü taraf isteği gözlenmedi."
+  },
+  "net_headerRow": {
+    "message": "Başlık → $1"
+  },
+  "fp_title": {
+    "message": "Genel parmak izi (SHA-256)"
+  },
+  "fp_hint": {
+    "message": "Bu aynı özeti alan iki site sizi çerez olmadan tanıyabilir. Değiştirmek için tercihlerinizi / uzantılarınızı değiştirin."
+  },
+  "qa_title": {
+    "message": "❓ Siteler bunları biliyor mu? (hızlı yanıtlar)"
+  },
+  "csv_category": {
+    "message": "Kategori"
+  },
+  "csv_data": {
+    "message": "Veri"
+  },
+  "csv_value": {
+    "message": "Değer"
+  },
+  "csv_risk": {
+    "message": "Risk"
+  },
+  "risk_none": {
+    "message": "yok"
+  },
+  "risk_low": {
+    "message": "düşük"
+  },
+  "risk_medium": {
+    "message": "orta"
+  },
+  "risk_high": {
+    "message": "yüksek"
+  },
+  "risk_critical": {
+    "message": "kritik"
+  },
+  "risk_title": {
+    "message": "Kimlik belirleme gücü: $1"
+  },
+  "val_yes": {
+    "message": "var"
+  },
+  "val_no": {
+    "message": "hayır"
+  },
+  "val_notDefined": {
+    "message": "tanımlanmamış"
+  },
+  "val_notSupported": {
+    "message": "desteklenmiyor"
+  },
+  "val_empty": {
+    "message": "(boş)"
+  },
+  "val_none": {
+    "message": "(yok)"
+  },
+  "val_color": {
+    "message": "renk"
+  },
+  "val_monochrome": {
+    "message": "tek renk"
+  },
+  "val_enabled": {
+    "message": "açık"
+  },
+  "val_error": {
+    "message": "hata: $1"
+  },
+  "val_notAvailable": {
+    "message": "kullanılamıyor"
+  },
+  "val_noWith": {
+    "message": "hayır ($1)"
+  },
+  "val_available": {
+    "message": "mevcut"
+  },
+  "val_unavailable": {
+    "message": "kullanılamıyor"
+  },
+  "val_absent": {
+    "message": "yok"
+  },
+  "sec_general": {
+    "message": "🧭 Genel (navigator)"
+  },
+  "sec_screen": {
+    "message": "🖥️ Ekran ve görüntü"
+  },
+  "sec_prefs": {
+    "message": "⚙️ Tercihler ve saat dilimi"
+  },
+  "sec_canvas": {
+    "message": "🎨 Canvas (grafik parmak izi)"
+  },
+  "sec_webgl": {
+    "message": "🧊 WebGL (ekran kartı)"
+  },
+  "sec_audio": {
+    "message": "🔊 Ses (ses parmak izi)"
+  },
+  "sec_fonts": {
+    "message": "🔤 Yüklü yazı tipleri"
+  },
+  "sec_dom": {
+    "message": "🧬 DOM ve depolama"
+  },
+  "sec_apis": {
+    "message": "📡 Cihaz ve sensör API'leri"
+  },
+  "sec_nav": {
+    "message": "🕒 Gezinme ve zamanlama"
+  },
+  "gen_userAgent": {
+    "message": "User-Agent"
+  },
+  "gen_platform": {
+    "message": "Platform"
+  },
+  "gen_language": {
+    "message": "Dil (navigator.language)"
+  },
+  "gen_languages": {
+    "message": "Dil listesi"
+  },
+  "gen_dnt": {
+    "message": "Do Not Track"
+  },
+  "gen_cookies": {
+    "message": "Çerezler etkin"
+  },
+  "gen_online": {
+    "message": "Çevrimiçi"
+  },
+  "gen_cpu": {
+    "message": "CPU çekirdekleri (hardwareConcurrency)"
+  },
+  "gen_memory": {
+    "message": "Bellek (GB)"
+  },
+  "gen_touch": {
+    "message": "Maks dokunma noktası"
+  },
+  "gen_vendor": {
+    "message": "Sağlayıcılar (navigator.vendor)"
+  },
+  "gen_mozkeys": {
+    "message": "mozKeys özelliği var"
+  },
+  "scr_resolution": {
+    "message": "Ekran çözünürlüğü"
+  },
+  "scr_available": {
+    "message": "Kullanılabilir ekran"
+  },
+  "scr_inner": {
+    "message": "İç pencere"
+  },
+  "scr_pixelRatio": {
+    "message": "Piksel oranı"
+  },
+  "scr_colorDepth": {
+    "message": "Renk derinliği"
+  },
+  "scr_mediaColor": {
+    "message": "Medya rengi"
+  },
+  "scr_mediaContrast": {
+    "message": "Medya kontrastı"
+  },
+  "scr_forcedColors": {
+    "message": "forced-colors"
+  },
+  "scr_update": {
+    "message": "Güncelleme sıklığı"
+  },
+  "pref_timezone": {
+    "message": "Saat dilimi"
+  },
+  "pref_language": {
+    "message": "Dil tercihi (benzetilmiş Accept-Language)"
+  },
+  "pref_colorScheme": {
+    "message": "prefers-color-scheme"
+  },
+  "pref_reducedMotion": {
+    "message": "prefers-reduced-motion"
+  },
+  "canvas_hash": {
+    "message": "Canvas 2D — SHA-256 özeti"
+  },
+  "canvas_len": {
+    "message": "Canvas 2D — veri uzunluğu"
+  },
+  "canvas_textHash": {
+    "message": "Canvas metni — SHA-256 özeti"
+  },
+  "canvas_label": {
+    "message": "Canvas 2D"
+  },
+  "webgl_label": {
+    "message": "WebGL"
+  },
+  "webgl_vendor": {
+    "message": "GPU üreticisi"
+  },
+  "webgl_renderer": {
+    "message": "GPU işleyicisi"
+  },
+  "webgl_masked": {
+    "message": "GPU (gizli)"
+  },
+  "webgl_version": {
+    "message": "WebGL sürümü"
+  },
+  "webgl_glsl": {
+    "message": "GLSL sürümü"
+  },
+  "webgl_extensions": {
+    "message": "WebGL uzantıları ($1)"
+  },
+  "audio_label": {
+    "message": "Ses"
+  },
+  "audio_hash": {
+    "message": "Ses (DynamicsCompressor) — özet"
+  },
+  "audio_rate": {
+    "message": "Ses örnekleme hızı"
+  },
+  "fonts_label": {
+    "message": "Algılanan yazı tipleri ($1)"
+  },
+  "dom_em": {
+    "message": "Referans 'em' genişliği (sans-serif 13px)"
+  },
+  "dom_localStorage": {
+    "message": "localStorage erişilebilir"
+  },
+  "dom_indexeddb": {
+    "message": "IndexedDB"
+  },
+  "dom_plugins": {
+    "message": "Plugins"
+  },
+  "dom_mimes": {
+    "message": "MIME türleri"
+  },
+  "api_battery": {
+    "message": "Pil API'si"
+  },
+  "api_bluetooth": {
+    "message": "Bluetooth API'si"
+  },
+  "api_usb": {
+    "message": "USB API'si"
+  },
+  "api_serial": {
+    "message": "Seri API"
+  },
+  "api_hid": {
+    "message": "HID API'si"
+  },
+  "api_webrtc": {
+    "message": "WebRTC"
+  },
+  "api_webrtcOn": {
+    "message": "mevcut (yerel IP'nizi açığa çıkarabilir)"
+  },
+  "api_gamepad": {
+    "message": "Gamepad API'si"
+  },
+  "api_media": {
+    "message": "MediaDevices (kamera/mikrofon)"
+  },
+  "api_speech": {
+    "message": "SpeechSynthesis (sesler)"
+  },
+  "nav_history": {
+    "message": "Geçmiş uzunluğu"
+  },
+  "nav_perf": {
+    "message": "performance.now() (yüksek çözünürlüklü saat)"
+  },
+  "nav_bench": {
+    "message": "Basit CPU kıyaslaması (5M işlem için ms)"
+  },
+  "nav_benchVal": {
+    "message": "$1 ms (sonuç: $2)"
+  },
+  "qa_screen_q": {
+    "message": "Ekranımın boyutu ne?"
+  },
+  "qa_screen_a": {
+    "message": "Ekran $1 — screen.width/height ile görünür. Firefox'ta (Resist Fingerprinting) 200 px katlarına yuvarlanır: tam pikseli değil, aralığı bilirler."
+  },
+  "qa_os_q": {
+    "message": "İşletim sistemim hangisi?"
+  },
+  "qa_os_a": {
+    "message": "User-Agent / Platform üzerinden: $1. Ham işletim sistemi adını okumazlar, ama neredeyse her zaman bu dizeden çıkarırlar."
+  },
+  "qa_browser_q": {
+    "message": "Tarayıcım ve sürümü ne?"
+  },
+  "qa_browser_a": {
+    "message": "User-Agent + belirli API'ler (WebKit/Blink/Firefox): $1…"
+  },
+  "qa_lang_q": {
+    "message": "Dilim ve bölgem ne?"
+  },
+  "qa_lang_a": {
+    "message": "Diller: $1 — Saat dilimi: $2. Yerel saat + saat dilimi coğrafi bölgenizi kabaca belirler."
+  },
+  "qa_cpu_q": {
+    "message": "Bilgisayarımın gücü ne?"
+  },
+  "qa_cpu_a": {
+    "message": "CPU çekirdekleri: $1 (Firefox tarafından yuvarlanır). RAM: $2 (yuvarlanır). privacy.resistFingerprinting açıksa gerçek ekran kartı genel bir işleyiciyle gizlenir."
+  },
+  "qa_ip_q": {
+    "message": "IP adresim ne?"
+  },
+  "qa_ip_a": {
+    "message": "Sayfanın JavaScript'i IP'nizi OKUYAMAZ. Ancak SUNUCU onu her zaman görür (size yanıt vermek için gerekir) → “🌐 Sunucunun gördükleri” ağ paneline bakın. VPN varsa sunucu yalnızca VPN'in IP'sini görür."
+  },
+  "qa_files_q": {
+    "message": "Dosyalarım, geçmişim, şifrelerim?"
+  },
+  "qa_files_a": {
+    "message": "Açık izniniz olmadan erişilemez (Dosya Seçici kutusu). Tarama geçmişi 2010'lardan beri siteler tarafından okunamaz (CSS :visited hilesi her yerde tespit edilip düzeltildi)."
+  },
+  "qa_media_q": {
+    "message": "Kameram / mikrofonum?"
+  },
+  "qa_media_a": {
+    "message": "İzin olmadan asla açılmaz. Siteler yalnızca siz erişime izin verdiğinizde donanımın var olup olmadığını bilebilir — asla gizlice."
+  },
+  "qa_battery_q": {
+    "message": "Pilim?"
+  },
+  "qa_battery_a": {
+    "message": "Pil API'si tam olarak parmak izi için kullanıldığından Firefox'tan kaldırıldı (2022). Artık görünmez."
+  },
+  "qa_fonts_q": {
+    "message": "Bilgisayarımda yüklü yazı tipleri?"
+  },
+  "qa_fonts_a": {
+    "message": "Dolaylı algılama (metin çizim ölçümü) → aşağıda $1 yazı tipi algılandı. Resist Fingerprinting olmadan Firefox sitelerin gerçek listenizi tahmin etmesine izin verir; RFP açıkken yalnızca standart yazı tipleri görünür."
+  },
+  "qa_gps_q": {
+    "message": "Tam GPS konumum?"
+  },
+  "qa_gps_a": {
+    "message": "Açık onayınız olmadan asla (Geolocation API izin ister). Onay yoksa yalnızca saat dilimi + dil + IP ile yaklaşık bir bölge çıkarılır (sunucu IP'nizi şehir yakınlığında konumlandırır)."
+  },
+  "qa_mac_q": {
+    "message": "MAC adresim / Bluetooth cihazlarım?"
+  },
+  "qa_mac_a": {
+    "message": "Bir web sitesinden imkânsız: MAC adresi yerel ağınızdan asla çıkmaz ve Bluetooth kullanıcı etkileşimi ister. Aşağıdaki USB/Serial/HID API'leri yalnızca var olup olmadıklarını gösterir, ne takılı olduğunu değil."
+  },
+  "qa_unique_q": {
+    "message": "Her yerde beni takip eden benzersiz bir parmak izi?"
+  },
+  "qa_unique_a": {
+    "message": "Evet: canvas, WebGL, ses, yazı tipleri ve saat dilimi birlikte neredeyse benzersiz bir parmak izi oluşturur — çerez OLMADAN bile. Aşağıdaki taramanın amacı bu: her ●●● satırı bu parmak izinin bir parçasıdır. Genel özetiniz: $1…"
+  },
+  "verdict_known": {
+    "message": "EVET"
+  },
+  "verdict_partial": {
+    "message": "KISMEN"
+  },
+  "verdict_no": {
+    "message": "HAYIR"
+  }
+}
