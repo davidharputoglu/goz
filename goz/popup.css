@@ -103,3 +103,12 @@ td.riskcell { width: 60px; text-align: right; }
 footer { padding: 8px 16px 16px; color: var(--muted); }
 footer details { background: transparent; }
 footer p { line-height: 1.5; }
+
+/* ---------- Panneau réseau ---------- */
+.section-net { margin: 10px 0; border: 1px solid #3a3f4b; border-radius: 6px; padding: 6px 10px; background: #232733; }
+.section-net summary { cursor: pointer; font-weight: bold; color: #e8b04b; }
+.net-content { margin: 8px 0; font-size: 12px; }
+.net-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted #333846; word-break: break-all; }
+.net-row strong { color: #9aa4b5; flex: 0 0 40%; }
+.net-tracker span:first-child { color: #ff7b72; }
+.net-ok { color: #7ee787; }

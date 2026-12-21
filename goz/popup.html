@@ -20,6 +20,15 @@
     <span id="entropy-badge" class="badge"></span>
   </div>
 
+  <details id="network-panel" class="section-net" open>
+    <summary>🌐 Ce que le serveur voit (réseau — sans JavaScript)</summary>
+    <div id="network-content" class="net-content">Chargement…</div>
+    <div class="toolbar">
+      <button id="btn-net-refresh">↻ Actualiser le réseau</button>
+      <button id="btn-net-reset">🗑 Effacer l'historique observé</button>
+    </div>
+  </details>
+
   <main id="results"></main>
 
   <footer>
@@ -29,10 +38,10 @@
       présent sur un site web (navigator, canvas, WebGL, fonts, etc.) et calcule une empreinte
       unique (hash SHA-256). Si deux sites voient la même empreinte, ils peuvent vous suivre
       entre leurs pages — même sans cookies.</p>
-      <p><strong>Limites :</strong> cette analyse ne couvre pas les données visibles côté serveur
-      (adresse IP, en-têtes HTTP, User-Agent envoyé au serveur, TLS/JA3, latence réseau) ni les
-      trackers réseau. Pour cela, utilisez des outils comme Cover Your Tracks (EFF),
-      Browserleaks ou Wireshark.</p>
+      <p><strong>Limites :</strong> le panneau « Ce que le serveur voit » couvre les données
+      réseau (adresse IP publique, en-têtes HTTP réellement envoyés, domaines tierces appelées
+      depuis la page). Il ne couvre pas encore l'empreinte TLS/JA3 ni la latence réseau.
+      Pour approfondir : Cover Your Tracks (EFF), Browserleaks, Wireshark.</p>
       <p>Aucune donnée n'est stockée ni envoyée ailleurs que dans cette fenêtre.</p>
     </details>
   </footer>

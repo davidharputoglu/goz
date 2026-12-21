@@ -99,4 +99,73 @@ document.getElementById("btn-csv").addEventListener("click", () => {
   URL.revokeObjectURL(a.href);
 });
 
+/* ---------- Panneau réseau : ce que le serveur voit ---------- */
+async function loadNetwork() {
+  const el = document.getElementById("network-content");
+  el.textContent = "Interrogation du background…";
+  let resp;
+  try {
+    resp = await browser.runtime.sendMessage({ type: "getNetworkSummary" });
+  } catch (e) {
+    el.textContent = "Background indisponible : " + e.message;
+    return;
+  }
+  if (!resp || !resp.ok) { el.textContent = "Pas de données réseau."; return; }
+
+  el.innerHTML = "";
+  const add = (label, value, hint) => {
+    const row = document.createElement("div");
+    row.className = "net-row";
+    const b = document.createElement("strong"); b.textContent = label;
+    const v = document.createElement("span"); v.textContent = value;
+    if (hint) v.title = hint;
+    row.append(b, v);
+    el.appendChild(row);
+  };
+
+  add("IP publique", resp.publicIp ? resp.publicIp.ip : "?",
+      "TOUT site contacté voit cette adresse — impossible à cacher sans VPN/proxy/Tor.");
+  add("Page analysée", resp.pageHost || "(non déterminée)");
+  add("Requêtes observées (session)", String(resp.totalRequests));
+  add("Requêtes avec cookies", String(resp.cookieCount));
+
+  if (resp.sentHeaders) {
+    const keys = Object.keys(resp.sentHeaders);
+    const interesting = ["User-Agent", "Accept", "Accept-Language", "Accept-Encoding",
+                         "DNT", "Sec-Fetch-Mode", "Sec-Fetch-Site", "X-Goz-Probe"];
+    for (const k of keys) {
+      if (interesting.includes(k) || /cookie/i.test(k)) {
+        add("En-tête → " + k, String(resp.sentHeaders[k]));
+      }
+    }
+  } else {
+    add("En-têtes envoyés", "(miroir httpbin.org inaccessible — vérifiez votre connexion)");
+  }
+
+  const trTitle = document.createElement("div");
+  trTitle.className = "net-row";
+  trTitle.innerHTML = "<strong>Domaines tierces appelées depuis cette page</strong>";
+  el.appendChild(trTitle);
+  if (!resp.trackers.length) {
+    const none = document.createElement("div");
+    none.className = "net-row net-ok";
+    none.textContent = "✓ Aucune requête tierce observée pour ce domaine.";
+    el.appendChild(none);
+  } else {
+    for (const [host, count] of resp.trackers) {
+      const row = document.createElement("div");
+      row.className = "net-row net-tracker";
+      row.innerHTML = "<span>" + host + "</span><span>×" + count + "</span>";
+      el.appendChild(row);
+    }
+  }
+}
+
+document.getElementById("btn-net-refresh").addEventListener("click", loadNetwork);
+document.getElementById("btn-net-reset").addEventListener("click", async () => {
+  await browser.runtime.sendMessage({ type: "resetNetwork" });
+  loadNetwork();
+});
+
 analyze();
+loadNetwork();
