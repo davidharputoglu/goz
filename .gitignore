@@ -1,3 +1,4 @@
 *.xpi
+!releases/**/*.xpi
 dist/
 node_modules/
