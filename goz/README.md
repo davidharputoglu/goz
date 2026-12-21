@@ -1,6 +1,15 @@
-# 👁 GÖZ — extension Firefox
+# 👁 GÖZ — extension Firefox — v0.1
 
 > « GÖZ » signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
+
+## Changelog
+
+### v0.1 (première version) — Firefox uniquement
+- Panneau complet d'empreinte numérique : général, écran, canvas, WebGL, audio, polices, APIs, fuseau horaire…
+- Bloc QA « ❓ Est-ce que les sites le savent ? » (badges OUI / PARTIEL / NON)
+- Panneau réseau « Ce que le serveur voit » : IP publique, en-têtes HTTP envoyés, traqueurs tiers
+- Empreinte globale SHA-256 + niveaux de risque par donnée
+- Exports JSON et CSV
 
 Une extension Firefox **100 % locale** qui affiche **tout ce qu'un site web peut voir
 de votre navigateur** via JavaScript (le "fingerprinting" / empreinte numérique).
