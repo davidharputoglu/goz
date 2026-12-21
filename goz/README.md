@@ -32,7 +32,7 @@ Export possible en JSON (presse-papiers) et CSV.
 1. Ouvrez Firefox et tapez `about:debugging#/runtime/this-firefox`
 2. Cliquez sur **« Charger un module temporaire… »**
 3. Sélectionnez le fichier `manifest.json` de ce dossier
-4. Cliquez sur l'icône 🔍 dans la barre d'outils → l'analyse se lance
+4. Cliquez sur l'icône 👁 GÖZ dans la barre d'outils → l'analyse se lance
 
 > Pour un chargement permanent, vous pouvez zipper le dossier et le signer via
 > [addons.mozilla.org](https://addons.mozilla.org/developers/) (AMO), puis
