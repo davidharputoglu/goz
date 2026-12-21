@@ -253,10 +253,17 @@ const VERDICTS = {
   NO:      { key: "no",      text: "Non — invisible pour le site" }
 };
 
-function buildQaResults(results) {
+function buildQaResults(results, fingerprintHash) {
   // Indexe toutes les données collectées par libellé
   const flat = {};
   for (const sec of results) for (const it of sec.items) flat[it.label] = it.value;
+
+  // Nombre de polices détectées (libellé "Polices détectées (N)")
+  let detectedCount = "?";
+  for (const label of Object.keys(flat)) {
+    const m = label.match(/^Polices détectées \((\d+)\)/);
+    if (m) { detectedCount = m[1]; break; }
+  }
 
   const qa = [];
   const add = (question, verdict, answer) => qa.push({ question, ...verdict, answer });
@@ -280,9 +287,13 @@ function buildQaResults(results) {
   add("Ma batterie ?", VERDICTS.NO,
       "L'API Battery a été supprimée de Firefox (2022) précisément car elle servait au fingerprinting. Invisible désormais.");
   add("Les polices installées sur mon PC ?", VERDICTS.PARTIAL,
-      `Détection indirecte (mesure de rendu texte). Firefox limite la liste aux polices standards : ${String(flat["Polices probables"] || flat["Polices"] || "voir section Polices")}`);
+      `Détection indirecte (mesure de rendu texte) → ${detectedCount} police(s) détectée(s) ci-dessous. Firefox sans Resist Fingerprinting laisse les sites deviner votre liste réelle ; avec RFP activé, seules les polices standards sont visibles.`);
+  add("Ma position GPS exacte ?", VERDICTS.NO,
+      "Jamais sans votre accord explicite (Geolocation API demande une permission). Sans accord, ils déduisent seulement une zone approximative via fuseau horaire + langue + IP (le serveur localise votre IP à la ville près).");
+  add("Mon adresse MAC / mes appareils Bluetooth ?", VERDICTS.NO,
+      "Impossible depuis un site web : l'adresse MAC ne quitte jamais votre réseau local, et Bluetooth exige une interaction utilisateur. Les API USB/Serial/HID listées ci-dessous indiquent seulement si elles existent, pas ce qui y est branché.");
   add("Une empreinte unique me suivant partout ?", VERDICTS.KNOWN,
-      "Oui : canvas, WebGL, audio, fonts, timezone combinés forment une empreinte quasi unique — même SANS cookie. C'est le but du scan ci-dessous : chaque ligne ●●● est une brique de cette empreinte.");
+      "Oui : canvas, WebGL, audio, fonts, timezone combinés forment une empreinte quasi unique — même SANS cookie. C'est le but du scan ci-dessous : chaque ligne ●●● est une brique de cette empreinte. Votre hash global : " + String(fingerprintHash || "?").slice(0, 16) + "…");
 
   return qa;
 }
@@ -308,10 +319,10 @@ async function runFullScan() {
     results.push({ title: s.title, items });
   }
 
-  const qa = buildQaResults(results);
-
   // Empreinte globale = hash de toutes les valeurs
   const allValues = results.flatMap(r => r.items.map(i => i.label + "=" + i.value)).join("|");
   const fingerprintHash = await sha256Hex(allValues);
+
+  const qa = buildQaResults(results, fingerprintHash);
   return { results, fingerprintHash, qa };
 }

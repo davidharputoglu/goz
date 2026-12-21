@@ -25,6 +25,26 @@ Chaque donnée est notée avec un niveau de risque ●●● (capacité à vous 
 unique­ment), et une **empreinte globale SHA-256** est calculée : si deux sites
 obtiennent le même hash, ils peuvent vous suivre sans cookies.
 
+## ❓ Le panneau « Est-ce que les sites le savent ? »
+
+En haut des résultats, GÖZ répond directement, en français simple, à chaque question
+courante — avec un verdict clair **OUI / PARTIEL / NON** :
+
+| Question | Verdict |
+|---|---|
+| Taille de mon écran ? | **OUI** (résolution exacte ou arrondie selon vos réglages) |
+| Mon système d'exploitation ? | **OUI** (déduit du User-Agent / Platform) |
+| Mon navigateur et sa version ? | **OUI** |
+| Ma langue et mon fuseau horaire ? | **OUI** |
+| La puissance de mon CPU / ma RAM ? | **PARTIEL** (valeurs arrondies) |
+| Mes polices installées ? | **PARTIEL** (détection indirecte par mesure de rendu) |
+| Mon adresse IP ? | **NON pour le JavaScript**, mais **le serveur la voit toujours** → panneau réseau |
+| Ma position GPS exacte ? | **NON** (jamais sans votre permission) |
+| Mes fichiers, historique, mots de passe ? | **NON** |
+| Ma webcam / mon micro ? | **NON** (jamais sans permission) |
+| Ma batterie, mon adresse MAC ? | **NON** (API supprimée / jamais exposée) |
+| Une empreinte unique me suivant partout ? | **OUI** — c'est le cœur du fingerprinting |
+
 Export possible en JSON (presse-papiers) et CSV.
 
 ## Installation (mode développeur)
