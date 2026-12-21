@@ -1,10 +1,10 @@
 {
   "manifest_version": 2,
-  "name": "Fingerprint Viewer",
+  "name": "GÖZ",
   "version": "1.0.0",
   "browser_specific_settings": {
     "gecko": {
-      "id": "fingerprint-viewer@example.com",
+      "id": "goz@qwen.dev",
       "strict_min_version": "78.0"
     }
   },
@@ -18,7 +18,7 @@
     "storage"
   ],
   "browser_action": {
-    "default_title": "Fingerprint Viewer",
+    "default_title": "GÖZ — ce que les sites voient de vous",
     "default_popup": "popup.html",
     "default_icon": {
       "48": "icons/icon-48.png"

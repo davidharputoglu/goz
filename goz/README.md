@@ -1,7 +1,12 @@
-# 🔍 Fingerprint Viewer — extension Firefox
+# 👁 GÖZ — extension Firefox
+
+> « GÖZ » signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
 
 Une extension Firefox **100 % locale** qui affiche **tout ce qu'un site web peut voir
 de votre navigateur** via JavaScript (le "fingerprinting" / empreinte numérique).
+
+**Feuille de route :** Firefox d'abord (version actuelle), puis portage Chrome/Chromium
+(Manifest V3) et les autres navigateurs basés sur WebExtension.
 
 ## Ce qu'elle montre
 
