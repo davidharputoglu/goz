@@ -15,8 +15,10 @@ calcule une **empreinte globale SHA-256**.
 - **Langue** : un menu dans la popup permet de choisir Automatique (langue du
   navigateur), English, Français ou Türkçe. Le choix est mémorisé.
 - **100 % local** : l'analyse tourne dans la popup. Aucune donnée n'est envoyée à un serveur GÖZ.
-  Le panneau réseau interroge seulement deux services publics (`api.ipify.org` et
-  `httpbin.org/header`) pour afficher votre IP publique et les en-têtes réellement envoyés.
+  Le panneau réseau interroge seulement des services publics : `ipwho.is` (IP publique et ville
+  approximative), `api.ipify.org` (IP seule, en secours) et `httpbin.org/header` (en-têtes
+  réellement envoyés). Les sites de test externes listés dans la popup ne sont contactés que
+  si vous cliquez dessus.
 - **Licence** : MIT (voir [LICENSE](LICENSE)).
 
 ## Table des matières
@@ -66,12 +68,13 @@ extensions, et le hash change.
 | 2 | 🧬 Empreinte JavaScript | 12 sections de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing, WebRTC et Client Hints, Cohérence (anti-falsification) |
 | 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
 | 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
-| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
+| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, ville approximative (via `ipwho.is`), en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
 | 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
 | 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
 | 8 | 🌍 Langues | Interface en anglais, français et turc ; langue automatique selon le navigateur ou choix manuel dans la popup (mémorisé) |
-| 9 | ⚖️ Estimation locale d'unicité | Entropie estimée en bits (somme grossière), affichée sous le hash global, avec un niveau : faible, moyen, élevé, très élevé |
+| 9 | ⚖️ Estimation locale d'unicité | Entropie estimée en bits (somme pondérée par la rareté locale des valeurs : les valeurs rares comptent plus que les valeurs courantes), affichée sous le hash global, avec un niveau : faible, moyen, élevé, très élevé |
 | 10 | 🛡️ Cohérence, WebRTC et Client Hints | Détection d'incohérences (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), candidats WebRTC et fuite d'IP locale, Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`), état des permissions (géolocalisation, caméra, microphone) |
+| 11 | 🔗 Sites de test externes | Bloc repliable avec liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark, pour ce que GÖZ ne peut pas voir seul (TLS/JA3, fuite DNS, unicité réelle) |
 
 **Langues de l'interface** : anglais (langue par défaut), français et turc. En mode
 « Automatique », l'extension suit la langue d'interface du navigateur : fr → fr,
@@ -107,7 +110,11 @@ directement à 13 questions. Chaque question reçoit une seule réponse :
 GÖZ montre ce que **JavaScript côté client** peut lire, et une partie de ce que le
 serveur reçoit. Il ne montre pas tout :
 
-- **Pas d'empreinte TLS / JA3** : la poignée de main TLS n'est pas analysée.
+- **Pas d'empreinte TLS / JA3 ni de test de fuite DNS** : la poignée de main TLS et les
+  requêtes DNS ne sont pas accessibles depuis une extension. Ces tests demandent un serveur :
+  la popup donne des liens cliquables vers des sites externes (BrowserLeaks, DNS Leak Test).
+- **Ville approximative par IP** : GÖZ demande la ville au service externe `ipwho.is` (votre IP
+  est envoyée à ce service). C'est une indication de ville, pas une position GPS.
 - **Pas de latence réseau ni de mesure fine du serveur**.
 - **Pas de déductions côté serveur** : GÖZ ne montre pas les croisements que fait un
   serveur entre votre IP, votre User-Agent et vos requêtes pour deviner votre ville
@@ -115,8 +122,10 @@ serveur reçoit. Il ne montre pas tout :
 - **Pas de profil publicitaire** : GÖZ n'interroge aucune base de données publicitaire.
 - **WebRTC sans serveur STUN** : GÖZ montre les candidats locaux (adresse locale ou nom
   mDNS). Il n'utilise pas de serveur STUN externe, donc il ne teste pas la fuite via STUN.
-- **Entropie estimée** : c'est une formule grossière locale, pas un score statistique
-  comparé à des visiteurs comme Cover Your Tracks ou AmIUnique.
+- **Entropie estimée** : c'est une formule locale pondérée par la rareté connue de certaines
+  valeurs (Windows, 1920×1080 ou 4 cœurs comptent moins ; les valeurs rares comptent plus).
+  Ce n'est pas un score statistique comparé à des visiteurs réels : pour cela, utilisez les
+  liens vers Cover Your Tracks ou AmIUnique dans la popup.
 - **Cohérence heuristique** : GÖZ repère les incohérences simples (webdriver, headless,
   UA/plateforme, tactile, langues, CPU/RAM). Il ne prouve pas qu'un Canvas est falsifié.
 - **Panneau réseau partiel** : il couvre l'IP publique, les en-têtes HTTP envoyés, le
@@ -126,7 +135,8 @@ serveur reçoit. Il ne montre pas tout :
   votre empreinte.
 
 Pour compléter, utilisez Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin ou
-Canvas Blocker (voir [Ressources externes](#-ressources-externes)).
+Canvas Blocker (voir [Ressources externes](#-ressources-externes)). La popup propose
+aussi des liens cliquables vers ces sites de test externes.
 
 ## 🛠 Installation
 
@@ -203,25 +213,31 @@ De haut en bas :
    - **🗑 Effacer l'historique observé** : vide les requêtes et domaines tiers observés
      depuis le démarrage.
 3. **🌐 Ce que le serveur voit (réseau — sans JavaScript)** :
-   - IP publique (via `api.ipify.org`) ;
+   - IP publique (via `ipwho.is`, secours `api.ipify.org`) ;
+   - ville approximative (donnée par le service externe `ipwho.is` à partir de l'IP ;
+     ce n'est pas une position GPS) ;
    - hôte de la page analysée ;
    - nombre de requêtes observées et nombre de requêtes avec cookie ;
    - en-têtes envoyés (via `httpbin.org/header`) : `User-Agent`, `Accept`,
      `Accept-Language`, `Accept-Encoding`, `DNT`, `Sec-Fetch-Mode`, `Sec-Fetch-Site`,
      `X-Goz-Probe`, `Cookie` ;
    - domaines tiers appelés depuis la page active, avec leur nombre d'appels.
-4. **Empreinte globale (SHA-256)** : votre hash global. Deux sites qui obtiennent le même
+4. **🔗 Ce que GÖZ ne voit pas : sites de test externes** (bloc repliable) : liens
+   cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique,
+   CreepJS, DNS Leak Test et Wireshark. Ces sites ne font pas partie de GÖZ ; ils s'ouvrent
+   dans un nouvel onglet et reçoivent votre adresse IP comme n'importe quel site.
+5. **Empreinte globale (SHA-256)** : votre hash global. Deux sites qui obtiennent le même
    hash peuvent vous identifier sans cookie. Juste en dessous, l'**estimation locale
    d'unicité (entropie)** affiche un nombre de bits et un niveau (faible, moyen, élevé,
    très élevé).
-5. **❓ Est-ce que les sites le savent ?** : les 13 questions et leurs verdicts.
-6. **Les 12 sections de collecte**, chacune dépliable :
+6. **❓ Est-ce que les sites le savent ?** : les 13 questions et leurs verdicts.
+7. **Les 12 sections de collecte**, chacune dépliable :
    🧭 Général (navigator) · 🖥️ Écran et affichage · ⚙️ Préférences et fuseau horaire ·
    🎨 Canvas · 🧊 WebGL · 🔊 Audio · 🔤 Polices installées · 🧬 DOM et stockage ·
    📡 APIs appareils et capteurs · 🕒 Navigation et timing (avec un benchmark CPU simple) ·
    📡 WebRTC et Client Hints · 🛡️ Cohérence (anti-falsification).
    Chaque ligne affiche : libellé, valeur, niveau de risque.
-7. **ℹ️ À propos et limites** (en pied de page) : rappel du fonctionnement et des limites.
+8. **ℹ️ À propos et limites** (en pied de page) : rappel du fonctionnement et des limites.
 
 Lecture du risque : chaque ligne affiche 1 à 3 points ● colorés (vert → rouge). Le
 survol affiche le libellé : faible, moyen, élevé.
@@ -409,8 +425,10 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 - [x] Cohérence anti-falsification (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM)
 - [x] WebRTC (candidats locaux, fuite d'IP locale) et Client Hints (`userAgentData`, `Sec-CH-UA`)
 - [x] État des permissions (géolocalisation, caméra, microphone)
-- [x] Estimation locale d'unicité (entropie en bits)
+- [x] Estimation locale d'unicité (entropie en bits, pondérée par la rareté des valeurs)
 - [x] Nouvelle icône : œil orange sur fond sombre (48, 96, 128 px)
+- [x] Ville approximative par IP (service externe `ipwho.is`, avec message clair dans la popup)
+- [x] Liens cliquables vers les sites de test externes (BrowserLeaks, TLS/JA3, Cover Your Tracks, AmIUnique, CreepJS, DNS Leak Test, Wireshark)
 
 ### v0.2 — Bouclier anti-fingerprint
 - [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
@@ -419,8 +437,8 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 - [ ] Aperçu des en-têtes avant envoi
 
 ### v0.3 — Réseau approfondi
-- [ ] Empreinte TLS / JA3
-- [ ] Géolocalisation approximative de l'IP (geo-IP)
+- [ ] Empreinte TLS / JA3 (demande un serveur — lien externe fourni dans la popup)
+- [x] Géolocalisation approximative de l'IP (ville via le service externe `ipwho.is`)
 - [ ] Latence et détail par requête (méthode, type, taille)
 - [ ] Historique réseau par onglet
 
@@ -468,10 +486,12 @@ Points d'attention :
 
 **GÖZ envoie-t-il mes données quelque part ?**
 Non. L'analyse et les résultats restent dans la popup. Rien n'est stocké sur un serveur.
-Deux services externes sont contactés uniquement pour le panneau réseau :
-`api.ipify.org` (votre IP publique) et `httpbin.org/header` (les en-têtes envoyés).
-Ces services reçoivent la requête, comme n'importe quel site que vous visitez. Le bouton
-« Effacer l'historique observé » vide l'état en mémoire du script d'arrière-plan.
+Trois services externes sont contactés uniquement pour le panneau réseau :
+`ipwho.is` (votre IP publique et la ville approximative), `api.ipify.org` (votre IP seule,
+en secours) et `httpbin.org/header` (les en-têtes envoyés). Ces services reçoivent la requête,
+comme n'importe quel site que vous visitez. Le bouton « Effacer l'historique observé » vide
+l'état en mémoire du script d'arrière-plan. Les sites de test listés dans la popup
+(BrowserLeaks, Cover Your Tracks…) ne sont contactés que si vous cliquez dessus.
 
 **Quelle est la différence avec Cover Your Tracks (EFF) ?**
 Cover Your Tracks teste votre protection contre le pistage sur son propre site et vous
@@ -506,9 +526,9 @@ vous voyagez ou si la langue du navigateur change.
 
 **GÖZ fait-il comme CreepJS ou BrowserLeaks ?**
 En partie : cohérence anti-falsification, WebRTC local, Client Hints, permissions,
-Canvas, WebGL, Audio, polices, IP publique et en-têtes envoyés. Le TLS/JA3, la fuite DNS
-et le score « unique parmi X visiteurs » demandent un serveur : cela reste le rôle de
-ces sites.
+Canvas, WebGL, Audio, polices, IP publique, ville approximative et en-têtes envoyés. Le
+TLS/JA3, la fuite DNS et le score « unique parmi X visiteurs » demandent un serveur : cela
+reste le rôle de ces sites. La popup de GÖZ contient des liens cliquables vers eux.
 
 **L'extension marche-t-elle sur tous les navigateurs ?**
 Elle est prête pour Firefox 78+ et pour les navigateurs Chromium : Chrome, Edge, Brave,
@@ -518,6 +538,9 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 ## 📝 Changelog
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- Bloc « 🔗 Ce que GÖZ ne voit pas : sites de test externes » dans la popup : liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark.
+- Ville approximative par IP via le service externe `ipwho.is` (IP + ville), affichée dans le panneau réseau avec un message clair ; message « À propos » mis à jour.
+- Estimation locale d'unicité améliorée : les valeurs rares comptent plus que les valeurs courantes (table locale de rareté).
 - Cohérence anti-falsification : `navigator.webdriver`, indice headless, UA / plateforme, tactile / mobile, langues, CPU / RAM.
 - WebRTC : candidats locaux (sans STUN) et détection de fuite d'IP locale ; Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`) ; état des permissions géolocalisation, caméra, microphone.
 - Estimation locale d'unicité (entropie en bits, niveau faible → très élevé), affichée sous le hash SHA-256.
@@ -542,6 +565,11 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 - [Cover Your Tracks — EFF](https://coveryourtracks.eff.org/) : test d'empreinte et de pistage.
 - [EFF — Comment fonctionne le fingerprinting](https://coveryourtracks.eff.org/learn/) : explications.
 - [BrowserLeaks](https://browserleaks.com/) : tests détaillés (Canvas, WebGL, polices, WebRTC…).
+- [BrowserLeaks — TLS/JA3](https://browserleaks.com/tls) : signature de la poignée de main TLS.
+- [AmIUnique](https://amiunique.org/) : votre empreinte comparée à celle d'autres visiteurs.
+- [CreepJS](https://abrahamjuliot.github.io/creepjs/) : tests avancés d'empreinte et d'anti-falsification.
+- [DNS Leak Test](https://www.dnsleaktest.com/) : quels serveurs DNS résolvent vos requêtes.
+- [Wireshark](https://www.wireshark.org/) : logiciel pour enregistrer et inspecter votre propre trafic.
 - [MDN — WebExtensions](https://developer.mozilla.org/fr/docs/Mozilla/Add-ons/WebExtensions) : documentation des API Firefox.
 - [MDN — Manifest V3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json) : référence du manifeste.
 - [MDN — Resist Fingerprinting](https://support.mozilla.org/kb/resist-fingerprinting) : réglage `privacy.resistFingerprinting`.

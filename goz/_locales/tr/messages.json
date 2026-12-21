@@ -48,13 +48,40 @@
     "message": "Bu uzantı, bir web sitesindeki herhangi bir betiğin topladığı bilgileri (navigator, canvas, WebGL, yazı tipleri vb.) yerel olarak toplar ve benzersiz bir parmak izi (SHA-256 özeti) hesaplar. İki site aynı parmak izini görürse, çerez olmadan bile sayfaları arasında sizi takip edebilir."
   },
   "popup_about2": {
-    "message": "Sınırlar: “Sunucunun gördükleri” paneli ağ verilerini (genel IP adresi, gerçekten gönderilen HTTP başlıkları, sayfadan çağrılan üçüncü taraf alan adları) kapsar. Henüz TLS/JA3 parmak izini veya ağ gecikmesini kapsamaz. Daha fazlası için: Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+    "message": "Sınırlar: “Sunucunun gördükleri” paneli ağ verilerini (genel IP adresi, yaklaşık şehir, gerçekten gönderilen HTTP başlıkları, sayfadan çağrılan üçüncü taraf alan adları) kapsar. TLS/JA3 parmak izini, DNS sızıntısını veya gerçek benzersizliği kapsamaz: bunlar bir sunucu gerektirir. Tıklanabilir test siteleri açılır pencerede listelenir."
   },
   "popup_about3": {
-    "message": "Hiçbir veri saklanmaz. Ağ paneli yalnızca api.ipify.org ve httpbin.org/header adreslerine bağlanır."
+    "message": "Hiçbir analiz verisi bir sunucuda saklanmaz. Ağ paneli yalnızca ipwho.is (genel IP + yaklaşık şehir), api.ipify.org (yalnızca IP, gerekirse) ve httpbin.org/header adreslerine bağlanır. Açılır penceredeki test sitelerine yalnızca siz tıkladığınızda bağlanılır."
   },
   "popup_credits": {
     "message": "David HARPUTOGLU <kasparof57@gmail.com> tarafından yapay zekâ desteğiyle oluşturuldu."
+  },
+  "links_title": {
+    "message": "🔗 GÖZ'ün göremedikleri: harici test siteleri"
+  },
+  "links_intro": {
+    "message": "TLS/JA3, DNS sızıntıları ve gerçek benzersizlik bir sunucu gerektirir; bu yüzden GÖZ bunları gösteremez. Bu siteler GÖZ'ün parçası değildir: yeni sekmede açılır ve her web sitesi gibi IP adresinizi alır."
+  },
+  "link_browserleaks_desc": {
+    "message": "TLS, WebRTC, Canvas, yazı tipleri ve IP adresi testleri"
+  },
+  "link_tls_desc": {
+    "message": "TLS el sıkışma imzanız (JA3)"
+  },
+  "link_ct_desc": {
+    "message": "Parmak izinizin gerçek ziyaretçilerle karşılaştırılması"
+  },
+  "link_amiunique_desc": {
+    "message": "Parmak izinizin diğer ziyaretçilerle karşılaştırılması"
+  },
+  "link_creepjs_desc": {
+    "message": "Gelişmiş parmak izi ve sahteciliğe karşı testler"
+  },
+  "link_dns_desc": {
+    "message": "İsteklerinizi hangi DNS sunucularının çözdüğü"
+  },
+  "link_wireshark_desc": {
+    "message": "Kendi trafiğinizi kaydetmek ve incelemek için yazılım (ileri düzey)"
   },
   "net_loading": {
     "message": "Yükleniyor…"
@@ -73,6 +100,15 @@
   },
   "net_ipHint": {
     "message": "Bağlandığınız her web sitesi bu adresi görür — VPN/proxy/Tor olmadan gizlemek imkânsızdır."
+  },
+  "net_city": {
+    "message": "Yaklaşık şehir (IP'den)"
+  },
+  "net_cityHint": {
+    "message": "Harici ipwho.is servisinin IP adresinizden verdiği yaklaşık değer. GPS konumunuz değildir."
+  },
+  "net_cityUnknown": {
+    "message": "(kullanılamıyor)"
   },
   "net_page": {
     "message": "Analiz edilen sayfa"
@@ -495,7 +531,7 @@
     "message": "$1 bit — $2"
   },
   "entropy_hint": {
-    "message": "Kaba tahmin: toplanan verilerin ayırt etme gücünün toplamı. Ziyaretçi veritabanıyla karşılaştırma değildir."
+    "message": "Yerel tahmin: toplanan verilerin ayırt etme gücünün toplamı; nadir değerler daha çok, yaygın değerler daha az ağırlık taşır. Ziyaretçi veritabanıyla karşılaştırma değildir — gerçek benzersizliğinizi Cover Your Tracks veya AmIUnique üzerinde test edin."
   },
   "entropy_low": {
     "message": "düşük"

@@ -423,9 +423,9 @@ const Collectors = {
 //   PARTIAL    → oui, mais seulement une version floutée / approximative
 //   NO         → non, pas accessible au site (seulement à votre FAI, ou rien du tout)
 const VERDICTS = {
-  KNOWN:   { key: "known",   text: "verdict.known" },
-  PARTIAL: { key: "partial", text: "verdict.partial" },
-  NO:      { key: "no",      text: "verdict.no" }
+  KNOWN:   { key: "known",   text: "verdict_known" },
+  PARTIAL: { key: "partial", text: "verdict_partial" },
+  NO:      { key: "no",      text: "verdict_no" }
 };
 
 function buildQaResults(results, fingerprintHash) {
@@ -459,6 +459,55 @@ function buildQaResults(results, fingerprintHash) {
   return qa;
 }
 
+/* Table locale de rareté : multiplicateur appliqué au poids de base d'une donnée.
+   Valeur courante (partagée par beaucoup de visiteurs) → < 1 ; valeur rare → > 1.
+   Ce n'est pas une mesure statistique réelle : c'est une correction locale pour
+   que les valeurs rares comptent plus que les valeurs courantes. */
+function rarityFactor(item) {
+  const id = item.id || "";
+  const v = String(item.value == null ? "" : item.value).toLowerCase();
+
+  if (id === "os.platform") {
+    if (/^win/.test(v)) return 0.7;                 // Windows : majorité des visiteurs
+    if (/^mac/.test(v)) return 1.0;
+    if (/linux|x11|android|iphone|ipad|ipod/.test(v)) return 1.3;
+    return 1.2;
+  }
+  if (id === "screen.res") {
+    const common = ["1920×1080", "1366×768", "1536×864", "1440×900", "1280×720", "1600×900",
+                    "2560×1440", "390×844", "412×915", "360×800", "3840×2160"];
+    return common.includes(v) ? 0.7 : 1.4;
+  }
+  if (id === "langs") {
+    const n = v ? v.split(",").length : 0;
+    return n >= 3 ? 1.3 : n === 1 ? 0.8 : 1.0;
+  }
+  if (id === "cpu.cores") {
+    const n = Number(v);
+    if (n === 4 || n === 8) return 0.7;
+    if (n === 2 || n === 16) return 1.1;
+    return n ? 1.4 : 1.0;
+  }
+  if (id === "mem.ram") {
+    const n = Number(v);
+    if (n === 8) return 0.8;
+    if (n === 4 || n === 16) return 1.0;
+    return n ? 1.3 : 1.0;
+  }
+  if (id === "timezone") {
+    return /^(europe\/paris|europe\/london|europe\/berlin|europe\/madrid|europe\/rome|europe\/istanbul|america\/new_york|america\/chicago|america\/los_angeles|asia\/tokyo)\b/.test(v)
+      ? 0.8 : 1.2;
+  }
+  if (id === "fonts.count") {
+    const n = item.count != null ? Number(item.count) : 0;
+    if (n === 0) return 0.7;                        // peu de polices visibles : peu discriminant
+    if (n >= 20) return 1.4;
+    return 1.1;
+  }
+  if (item.risk === 3) return 1.25;                 // Canvas, WebGL, Audio : quasi uniques
+  return 1.0;
+}
+
 async function runFullScan() {
   const sections = [
     { title: t("sec_general"), fn: Collectors.general },
@@ -486,14 +535,17 @@ async function runFullScan() {
   const allValues = results.flatMap(r => r.items.map(i => i.label + "=" + i.value)).join("|");
   const fingerprintHash = await sha256Hex(allValues);
 
-  // Estimation locale d'unicité : somme grossière de la capacité de discrimination
+  // Estimation locale d'unicité : poids de base (risk) × rareté locale de la valeur.
+  // Une valeur courante (Windows, 1920×1080, 4 cœurs…) compte moins ; une valeur rare compte plus.
   let bits = 0;
   for (const r of results) for (const it of r.items) {
     if (typeof it.risk !== "number") continue;
-    bits += it.risk === 3 ? 1.5 : it.risk === 2 ? 0.75 : it.risk === 1 ? 0.25 : 0;
+    const base = it.risk === 3 ? 1.5 : it.risk === 2 ? 0.75 : it.risk === 1 ? 0.25 : 0;
+    if (!base) continue;
+    bits += base * rarityFactor(it);
   }
   bits = Math.round(bits * 10) / 10;
-  const levelKey = bits < 10 ? "entropy_low" : bits < 20 ? "entropy_medium" : bits < 30 ? "entropy_high" : "entropy_veryHigh";
+  const levelKey = bits < 11 ? "entropy_low" : bits < 22 ? "entropy_medium" : bits < 33 ? "entropy_high" : "entropy_veryHigh";
 
   const qa = buildQaResults(results, fingerprintHash);
   return { results, fingerprintHash, qa, entropy: { bits, levelKey } };

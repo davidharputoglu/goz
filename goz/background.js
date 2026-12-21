@@ -1,7 +1,9 @@
 /* GÖZ — background.js
    Inspecte les requêtes réseau du navigateur (via webRequest) pour révéler
-   ce que les sites apprennent de vous SANS JavaScript : IP publique,
-   en-têtes HTTP envoyés, cookies, trackers tiers. 100% local.
+   ce que les sites apprennent de vous SANS JavaScript : IP publique, ville
+   approximative, en-têtes HTTP envoyés, cookies, trackers tiers. L'analyse
+   reste locale ; le panneau réseau contacte quelques services publics
+   (voir fetchPublicInfo et fetchSentHeaders).
 
    Compatible Firefox (page d'arrière-plan MV2 non persistante) et
    Chrome / Edge / Brave / Opera (service worker MV3). L'état est gardé en
@@ -61,15 +63,40 @@ function saveState(now) {
   saveTimer = setTimeout(() => { saveTimer = null; saveState(true); }, 400);
 }
 
-/* ---------- IP publique + en-têtes vus par le serveur ---------- */
+/* ---------- IP publique + ville approximative + en-têtes vus par le serveur ---------- */
+
+/* Services externes contactés (voir popup « À propos & limites ») :
+   - ipwho.is : IP publique + ville approximative (géolocalisation IP) ;
+   - api.ipify.org : IP publique seule, si ipwho.is échoue ;
+   - httpbin.org/header : en-têtes réellement envoyés (fetchSentHeaders). */
 async function fetchPublicInfo() {
+  let ip = null;
+  let geo = null;
   try {
-    const r = await fetch("https://api.ipify.org?format=json");
+    const r = await fetch("https://ipwho.is/");
     const j = await r.json();
-    state.publicIp = { ip: j.ip, geo: null };
-  } catch (e) {
-    state.publicIp = { ip: "indisponible", geo: null };
+    if (j && j.success !== false && j.ip) {
+      ip = String(j.ip);
+      const parts = [j.city, j.region, j.country].filter(p => typeof p === "string" && p.trim());
+      if (parts.length) {
+        geo = {
+          city: j.city || null,
+          region: j.region || null,
+          country: j.country || null,
+          label: parts.join(", "),
+          source: "ipwho.is"
+        };
+      }
+    }
+  } catch (e) { /* essai suivant */ }
+  if (!ip) {
+    try {
+      const r = await fetch("https://api.ipify.org?format=json");
+      const j = await r.json();
+      if (j && j.ip) ip = String(j.ip);
+    } catch (e) { /* indisponible */ }
   }
+  state.publicIp = { ip: ip || "indisponible", geo };
   saveState(true);
 }
 

@@ -17,6 +17,39 @@ function riskBadge(risk) {
   return s;
 }
 
+/* ---------- Sites de test externes (ce que GÖZ ne peut pas voir seul) ----------
+   Ces sites ne font pas partie de GÖZ : ils s'ouvrent dans un nouvel onglet et
+   reçoivent l'adresse IP de l'utilisateur, comme n'importe quel site visité. */
+const GOZ_TEST_SITES = [
+  { name: "BrowserLeaks", url: "https://browserleaks.com/", descKey: "link_browserleaks_desc" },
+  { name: "BrowserLeaks — TLS/JA3", url: "https://browserleaks.com/tls", descKey: "link_tls_desc" },
+  { name: "Cover Your Tracks (EFF)", url: "https://coveryourtracks.eff.org/", descKey: "link_ct_desc" },
+  { name: "AmIUnique", url: "https://amiunique.org/", descKey: "link_amiunique_desc" },
+  { name: "CreepJS", url: "https://abrahamjuliot.github.io/creepjs/", descKey: "link_creepjs_desc" },
+  { name: "DNS Leak Test", url: "https://www.dnsleaktest.com/", descKey: "link_dns_desc" },
+  { name: "Wireshark", url: "https://www.wireshark.org/", descKey: "link_wireshark_desc" }
+];
+
+function renderTestSites() {
+  const box = document.getElementById("links-content");
+  if (!box) return;
+  box.innerHTML = "";
+  for (const site of GOZ_TEST_SITES) {
+    const row = document.createElement("div");
+    row.className = "site-row";
+    const a = document.createElement("a");
+    a.href = site.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = site.name + " ↗";
+    const d = document.createElement("span");
+    d.className = "site-desc";
+    d.textContent = t(site.descKey);
+    row.append(a, d);
+    box.appendChild(row);
+  }
+}
+
 /* ---------- Textes fixes de la popup (selon la langue choisie) ---------- */
 function applyStaticI18n() {
   document.documentElement.lang = GOZ_I18N.lang;
@@ -35,6 +68,9 @@ function applyStaticI18n() {
   document.getElementById("about-credits").textContent = t("popup_credits");
   document.getElementById("lang-auto").textContent = t("lang_auto");
   document.getElementById("lang-select").setAttribute("aria-label", t("lang_label"));
+  document.getElementById("links-summary").textContent = t("links_title");
+  document.getElementById("links-intro").textContent = t("links_intro");
+  renderTestSites();
 }
 
 function render(data) {
@@ -198,6 +234,8 @@ async function loadNetwork() {
   };
 
   add(t("net_ip"), resp.publicIp ? resp.publicIp.ip : "?", t("net_ipHint"));
+  const geo = resp.publicIp && resp.publicIp.geo;
+  add(t("net_city"), geo && geo.label ? geo.label : t("net_cityUnknown"), t("net_cityHint"));
   add(t("net_page"), resp.pageHost || t("net_pageUnknown"));
   add(t("net_requests"), String(resp.totalRequests));
   add(t("net_cookies"), String(resp.cookieCount));

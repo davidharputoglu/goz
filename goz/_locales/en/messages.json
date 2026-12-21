@@ -48,13 +48,40 @@
     "message": "This extension collects locally the same information as any script on a website (navigator, canvas, WebGL, fonts, etc.) and computes a unique fingerprint (SHA-256 hash). If two sites see the same fingerprint, they can follow you between their pages — even without cookies."
   },
   "popup_about2": {
-    "message": "Limitations: the “What the server sees” panel covers network data (public IP address, HTTP headers really sent, third-party domains called from the page). It does not cover TLS/JA3 fingerprinting or network latency yet. To go further: Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+    "message": "Limitations: the “What the server sees” panel covers network data (public IP address, approximate city, HTTP headers really sent, third-party domains called from the page). It does not cover TLS/JA3 fingerprinting, DNS leaks or real uniqueness: these need a server. Clickable test sites are listed in the popup."
   },
   "popup_about3": {
-    "message": "No data is stored. The network panel only contacts api.ipify.org and httpbin.org/header."
+    "message": "No analysis data is stored on a server. The network panel only contacts ipwho.is (public IP + approximate city), api.ipify.org (IP only, if needed) and httpbin.org/header. The external test sites listed in the popup are contacted only when you click them."
   },
   "popup_credits": {
     "message": "Created by David HARPUTOGLU <kasparof57@gmail.com> — with AI assistance."
+  },
+  "links_title": {
+    "message": "🔗 What GÖZ cannot see: external test sites"
+  },
+  "links_intro": {
+    "message": "TLS/JA3, DNS leaks and real uniqueness need a server, so GÖZ cannot show them. These sites are not part of GÖZ: they open in a new tab and receive your IP address like any website."
+  },
+  "link_browserleaks_desc": {
+    "message": "TLS, WebRTC, Canvas, fonts, IP address tests"
+  },
+  "link_tls_desc": {
+    "message": "Your TLS handshake signature (JA3)"
+  },
+  "link_ct_desc": {
+    "message": "Your fingerprint compared to real visitors"
+  },
+  "link_amiunique_desc": {
+    "message": "Your fingerprint compared to other visitors"
+  },
+  "link_creepjs_desc": {
+    "message": "Advanced fingerprint and anti-spoofing tests"
+  },
+  "link_dns_desc": {
+    "message": "Which DNS servers resolve your requests"
+  },
+  "link_wireshark_desc": {
+    "message": "Software to record and inspect your own traffic (advanced)"
   },
   "net_loading": {
     "message": "Loading…"
@@ -73,6 +100,15 @@
   },
   "net_ipHint": {
     "message": "Every website you contact sees this address — impossible to hide without VPN/proxy/Tor."
+  },
+  "net_city": {
+    "message": "Approximate city (from IP)"
+  },
+  "net_cityHint": {
+    "message": "Approximate value given by the external service ipwho.is from your IP address. It is not your GPS position."
+  },
+  "net_cityUnknown": {
+    "message": "(unavailable)"
   },
   "net_page": {
     "message": "Page analyzed"
@@ -495,7 +531,7 @@
     "message": "$1 bits — $2"
   },
   "entropy_hint": {
-    "message": "Rough estimate: sum of the discrimination power of the collected data. It is not a comparison with a database of visitors."
+    "message": "Local estimate: sum of the discrimination power of the collected data, with more weight for rare values (common values count less). It is not a comparison with a database of visitors — test your real uniqueness on Cover Your Tracks or AmIUnique."
   },
   "entropy_low": {
     "message": "low"

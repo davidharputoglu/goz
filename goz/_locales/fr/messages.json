@@ -48,13 +48,40 @@
     "message": "Cette extension collecte localement les mêmes informations que n'importe quel script présent sur un site web (navigator, canvas, WebGL, fonts, etc.) et calcule une empreinte unique (hash SHA-256). Si deux sites voient la même empreinte, ils peuvent vous suivre entre leurs pages — même sans cookies."
   },
   "popup_about2": {
-    "message": "Limites : le panneau « Ce que le serveur voit » couvre les données réseau (adresse IP publique, en-têtes HTTP réellement envoyés, domaines tiers appelés depuis la page). Il ne couvre pas encore l'empreinte TLS/JA3 ni la latence réseau. Pour approfondir : Cover Your Tracks (EFF), BrowserLeaks, Wireshark."
+    "message": "Limites : le panneau « Ce que le serveur voit » couvre les données réseau (adresse IP publique, ville approximative, en-têtes HTTP réellement envoyés, domaines tiers appelés depuis la page). Il ne couvre pas l'empreinte TLS/JA3, la fuite DNS ni l'unicité réelle : cela demande un serveur. Des sites de test cliquables sont listés dans la popup."
   },
   "popup_about3": {
-    "message": "Aucune donnée n'est stockée. Le panneau réseau contacte seulement api.ipify.org et httpbin.org/header."
+    "message": "Aucune donnée d'analyse n'est stockée sur un serveur. Le panneau réseau contacte seulement ipwho.is (IP publique + ville approximative), api.ipify.org (IP seule, si besoin) et httpbin.org/header. Les sites de test listés dans la popup ne sont contactés que si vous cliquez dessus."
   },
   "popup_credits": {
     "message": "Créé par David HARPUTOGLU <kasparof57@gmail.com> — avec l'aide d'une IA."
+  },
+  "links_title": {
+    "message": "🔗 Ce que GÖZ ne voit pas : sites de test externes"
+  },
+  "links_intro": {
+    "message": "Le TLS/JA3, les fuites DNS et l'unicité réelle demandent un serveur : GÖZ ne peut pas les montrer. Ces sites ne font pas partie de GÖZ : ils s'ouvrent dans un nouvel onglet et reçoivent votre adresse IP comme n'importe quel site."
+  },
+  "link_browserleaks_desc": {
+    "message": "Tests TLS, WebRTC, Canvas, polices, adresse IP"
+  },
+  "link_tls_desc": {
+    "message": "Votre signature de poignée de main TLS (JA3)"
+  },
+  "link_ct_desc": {
+    "message": "Votre empreinte comparée à de vrais visiteurs"
+  },
+  "link_amiunique_desc": {
+    "message": "Votre empreinte comparée à d'autres visiteurs"
+  },
+  "link_creepjs_desc": {
+    "message": "Tests avancés d'empreinte et d'anti-falsification"
+  },
+  "link_dns_desc": {
+    "message": "Quels serveurs DNS résolvent vos requêtes"
+  },
+  "link_wireshark_desc": {
+    "message": "Logiciel pour enregistrer et inspecter votre propre trafic (avancé)"
   },
   "net_loading": {
     "message": "Chargement…"
@@ -73,6 +100,15 @@
   },
   "net_ipHint": {
     "message": "Tout site contacté voit cette adresse — impossible à cacher sans VPN/proxy/Tor."
+  },
+  "net_city": {
+    "message": "Ville approximative (d'après l'IP)"
+  },
+  "net_cityHint": {
+    "message": "Valeur approximative donnée par le service externe ipwho.is à partir de votre adresse IP. Ce n'est pas votre position GPS."
+  },
+  "net_cityUnknown": {
+    "message": "(indisponible)"
   },
   "net_page": {
     "message": "Page analysée"
@@ -495,7 +531,7 @@
     "message": "$1 bits — $2"
   },
   "entropy_hint": {
-    "message": "Estimation grossière : somme du pouvoir de discrimination des données collectées. Ce n'est pas une comparaison avec une base de visiteurs."
+    "message": "Estimation locale : somme du pouvoir de discrimination des données collectées, avec plus de poids pour les valeurs rares (les valeurs courantes comptent moins). Ce n'est pas une comparaison avec une base de visiteurs — testez votre unicité réelle sur Cover Your Tracks ou AmIUnique."
   },
   "entropy_low": {
     "message": "faible"

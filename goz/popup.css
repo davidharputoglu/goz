@@ -149,3 +149,13 @@ footer .credits { margin-top: 6px; font-size: 11px; }
 .qa-badge-known   { background: rgba(255, 77, 77, .18);  color: var(--risk3); border: 1px solid var(--risk3); }
 .qa-badge-partial { background: rgba(255, 149, 0, .15);  color: var(--risk2); border: 1px solid var(--risk2); }
 .qa-badge-no      { background: rgba(108, 192, 74, .15); color: var(--risk0); border: 1px solid var(--risk0); }
+
+/* ---------- Sites de test externes ---------- */
+.section-links { margin: 10px 0; border: 1px solid #3a3f4b; border-radius: 6px; padding: 6px 10px; background: #232733; }
+.section-links summary { cursor: pointer; font-weight: bold; color: #e8b04b; }
+.links-intro { margin: 8px 0 6px; line-height: 1.45; }
+.links-content { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.site-row { display: flex; flex-direction: column; gap: 1px; }
+.site-row a { color: var(--accent); font-weight: 600; font-size: 12px; text-decoration: none; }
+.site-row a:hover { text-decoration: underline; }
+.site-desc { color: var(--muted); font-size: 11px; }
