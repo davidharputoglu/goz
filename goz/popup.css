@@ -25,7 +25,19 @@ body {
   color: var(--text);
 }
 
-header { padding: 12px 16px 4px; }
+header { padding: 12px 16px 4px; position: relative; padding-right: 130px; }
+
+.lang-picker { position: absolute; top: 12px; right: 16px; }
+.lang-picker select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #44454e;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.lang-picker select:hover { border-color: var(--accent); }
 h1 { margin: 0; font-size: 17px; }
 h1 .ver { font-size: 11px; font-weight: normal; color: #8a8f98; vertical-align: super; }
 .subtitle { margin: 4px 0 0; color: var(--muted); }

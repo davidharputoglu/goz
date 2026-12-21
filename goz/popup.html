@@ -9,6 +9,14 @@
   <header>
     <h1>👁 GÖZ <span class="ver">v0.1</span></h1>
     <p class="subtitle" id="subtitle"></p>
+    <div class="lang-picker">
+      <select id="lang-select" aria-label="Language">
+        <option value="auto" id="lang-auto">Auto</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="tr">Türkçe</option>
+      </select>
+    </div>
   </header>
 
   <div id="status" class="status"></div>
@@ -41,6 +49,7 @@
     </details>
   </footer>
 
+  <script src="i18n.js"></script>
   <script src="collect.js"></script>
   <script src="popup.js"></script>
 </body>

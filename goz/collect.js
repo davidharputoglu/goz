@@ -5,16 +5,7 @@
 
 "use strict";
 
-/* Traduit une clé i18n. Si la clé manque, la clé est renvoyée telle quelle. */
-function t(key, subs) {
-  try {
-    const msg = browser.i18n.getMessage(key, subs);
-    return msg || key;
-  } catch (e) {
-    return key;
-  }
-}
-
+/* t(key, subs) est fourni par i18n.js (chargé avant ce fichier dans popup.html). */
 async function sha256Hex(str) {
   const data = new TextEncoder().encode(str);
   const buf = await crypto.subtle.digest("SHA-256", data);

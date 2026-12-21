@@ -475,5 +475,11 @@
   },
   "verdict_no": {
     "message": "NON"
+  },
+  "lang_auto": {
+    "message": "Automatique (navigateur)"
+  },
+  "lang_label": {
+    "message": "Langue"
   }
 }

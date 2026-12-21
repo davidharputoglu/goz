@@ -1,16 +1,19 @@
-# 👁 GÖZ — extension Firefox vie privée
+# 👁 GÖZ — extension vie privée (Firefox, Chrome, Edge, Brave, Opera)
 
 > **GÖZ** signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
 
-**Version 0.1** · Firefox d'abord, Chrome ensuite · 100 % local · Licence MIT
-**Langues** : anglais (par défaut), français, turc — choisis automatiquement selon la langue du navigateur
+**Version 0.1** · Firefox + Chrome, Edge, Brave, Opera, Vivaldi · 100 % local · Licence MIT
+**Langues** : anglais (par défaut), français, turc — automatiques selon le navigateur, ou choix manuel dans la popup
 
-GÖZ est une extension Firefox qui affiche **tout ce qu'un site web peut lire de votre
-navigateur** via JavaScript (le « fingerprinting » ou empreinte numérique), puis calcule
-une **empreinte globale SHA-256**.
+GÖZ est une extension de navigateur qui affiche **tout ce qu'un site web peut lire de
+votre navigateur** via JavaScript (le « fingerprinting » ou empreinte numérique), puis
+calcule une **empreinte globale SHA-256**.
 
-- **Firefox d'abord** : la v0.1 cible Firefox 78+ (Manifest V2, API WebExtensions).
-- **Chrome ensuite** : le portage Manifest V3 est prévu pour la v1.0 (voir la feuille de route).
+- **Firefox** : Firefox 78+ (Manifest V2, API WebExtensions).
+- **Chrome, Edge, Brave, Opera, Vivaldi** : même code avec le manifeste Manifest V3
+  (`goz/manifest.chrome.json`). Safari demande une conversion avec Xcode sur macOS.
+- **Langue** : un menu dans la popup permet de choisir Automatique (langue du
+  navigateur), English, Français ou Türkçe. Le choix est mémorisé.
 - **100 % local** : l'analyse tourne dans la popup. Aucune donnée n'est envoyée à un serveur GÖZ.
   Le panneau réseau interroge seulement deux services publics (`api.ipify.org` et
   `httpbin.org/header`) pour afficher votre IP publique et les en-têtes réellement envoyés.
@@ -59,18 +62,22 @@ extensions, et le hash change.
 
 | # | Bloc | Ce qu'il fait |
 |---|---|---|
-| 1 | ❓ Panneau QA « Est-ce que les sites le savent ? » | 13 questions courantes, réponses en français simple avec verdict **OUI / PARTIEL / NON** |
+| 1 | ❓ Panneau QA « Est-ce que les sites le savent ? » | 13 questions courantes, réponses en langage simple avec verdict **OUI / PARTIEL / NON**, dans la langue choisie |
 | 2 | 🧬 Empreinte JavaScript | 10 blocs de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing |
 | 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
 | 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
 | 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
 | 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
 | 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
+| 8 | 🌍 Langues | Interface en anglais, français et turc ; langue automatique selon le navigateur ou choix manuel dans la popup (mémorisé) |
 
-**Langues de l'interface** : anglais (langue par défaut), français et turc. Firefox choisit
-la langue de l'extension d'après sa propre langue d'interface (`browser.i18n`). Si la
-langue de Firefox n'est ni le français ni le turc, l'anglais s'affiche. Les traductions
-sont dans `goz/_locales/en`, `goz/_locales/fr` et `goz/_locales/tr`.
+**Langues de l'interface** : anglais (langue par défaut), français et turc. En mode
+« Automatique », l'extension suit la langue d'interface du navigateur : fr → fr,
+tr → tr, sinon en. Le menu de langue en haut à droite de la popup force English,
+Français ou Türkçe, même si le navigateur est dans une autre langue. Le choix est
+enregistré dans `storage.local` (clé `gozLang`). Les traductions sont dans
+`goz/_locales/en`, `goz/_locales/fr` et `goz/_locales/tr` ; elles sont chargées par
+`goz/i18n.js`.
 
 ## ✅ Le verdict OUI, PARTIEL ou NON
 
@@ -115,9 +122,12 @@ Canvas Blocker (voir [Ressources externes](#-ressources-externes)).
 
 ## 🛠 Installation
 
-**Prérequis** : Firefox 78 ou plus récent (bureau). L'extension est en Manifest V2.
+Construisez d'abord les paquets (voir [Emballer et distribuer](#-emballer-et-distribuer)) :
+`./scripts/build.sh` crée `dist/firefox/`, `dist/chrome/`, le `.xpi` et le `.zip`.
 
-### Méthode 1 — Module temporaire (développement)
+### Firefox (Manifest V2, Firefox 78+)
+
+#### Méthode 1 — Module temporaire (développement)
 
 1. Ouvrez Firefox et tapez `about:debugging#/runtime/this-firefox` dans la barre d'adresse.
 2. Cliquez sur **« Charger un module temporaire… »**.
@@ -127,7 +137,7 @@ Canvas Blocker (voir [Ressources externes](#-ressources-externes)).
 > Un module temporaire est retiré au redémarrage de Firefox. Pour un usage quotidien,
 > utilisez la méthode 2.
 
-### Méthode 2 — Fichier `.xpi` signé (AMO)
+#### Méthode 2 — Fichier `.xpi` signé (AMO)
 
 1. Créez le fichier `.xpi` (voir [Emballer et distribuer](#-emballer-et-distribuer)).
 2. Créez un compte développeur sur [addons.mozilla.org](https://addons.mozilla.org/developers/).
@@ -138,10 +148,39 @@ Canvas Blocker (voir [Ressources externes](#-ressources-externes)).
 6. Dans Firefox : `about:addons` → roue dentée → **« Installer un module depuis un fichier… »**
    → choisissez le `.xpi` signé.
 
+### Chrome, Edge, Brave, Opera, Vivaldi (Manifest V3)
+
+#### Méthode 1 — Dossier non empaqueté (développement)
+
+1. Lancez `./scripts/build.sh` (crée `dist/chrome/`).
+2. Ouvrez `chrome://extensions` (ou `edge://extensions`, `brave://extensions`,
+   `opera://extensions`).
+3. Activez le **mode développeur**.
+4. Cliquez sur **« Charger l'extension non empaquetée »** et choisissez `dist/chrome/`.
+5. Épinglez l'icône 👁 GÖZ et cliquez dessus.
+
+#### Méthode 2 — Chrome Web Store
+
+1. Lancez `./scripts/build.sh` (crée `dist/goz-0.1.0-chrome.zip`).
+2. Ouvrez le [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
+   (compte développeur payant).
+3. Créez un article, téléversez le `.zip`, remplissez la fiche et publiez.
+
+### Safari (macOS)
+
+Safari n'accepte pas directement une extension WebExtension. Il faut convertir le dossier
+`dist/chrome/` avec `xcrun safari-web-extension-converter dist/chrome` dans Xcode, puis
+signer et distribuer via un compte Apple Developer. Cette étape n'est pas automatisée
+dans ce dépôt et peut demander des ajustements.
+
 ## ▶️ Utilisation
 
 Cliquez sur l'icône 👁 GÖZ. La popup s'ouvre (620 px de large, thème sombre) et
 lance deux actions : le scan JavaScript et le chargement du panneau réseau.
+
+En haut à droite, un menu **langue** propose : Automatique (navigateur), English,
+Français, Türkçe. Changer la langue relance le scan dans la langue choisie et
+mémorise votre choix pour la prochaine ouverture.
 
 De haut en bas :
 
@@ -182,11 +221,16 @@ survol affiche le libellé : faible, moyen, élevé.
 .
 ├── README.md            # ce fichier (documentation du dépôt)
 ├── LICENSE              # licence MIT
-├── .gitignore           # ignore les fichiers *.xpi
-├── goz/                 # dossier de l'extension (c'est lui qu'on charge dans Firefox)
-│   ├── manifest.json    # manifeste WebExtension MV2 (nom, version, permissions, popup,
+├── .gitignore           # ignore *.xpi, dist/ et node_modules/
+├── scripts/
+│   └── build.sh         # construit dist/firefox/, dist/chrome/, le .xpi et le .zip
+├── goz/                 # source unique de l'extension
+│   ├── manifest.json    # manifeste Firefox MV2 (nom, version, permissions, popup,
 │   │                    #   default_locale "en", auteur)
-│   ├── _locales/        # traductions de l'interface (browser.i18n)
+│   ├── manifest.chrome.json  # manifeste Chromium MV3 (action, service_worker,
+│   │                    #   host_permissions)
+│   ├── i18n.js          # traductions : mode auto / en / fr / tr, fonction t(), alias api
+│   ├── _locales/        # traductions de l'interface (en, fr, tr)
 │   │   ├── en/messages.json   # anglais (langue par défaut)
 │   │   ├── fr/messages.json   # français
 │   │   └── tr/messages.json   # turc
@@ -195,7 +239,8 @@ survol affiche le libellé : faible, moyen, élevé.
 │   ├── collect.js       # collecteurs JavaScript (10 sections), calcul SHA-256,
 │   │                    #   construction des 13 réponses QA, runFullScan()
 │   ├── popup.html       # structure de la popup (boutons, panneau réseau, résultats)
-│   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau
+│   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau,
+│   │                    #   menu de langue
 │   ├── popup.css        # style sombre de la popup
 │   ├── README.md        # copie de cette documentation + changelog v0.1
 │   └── icons/
@@ -209,21 +254,41 @@ Permissions demandées dans `manifest.json` :
 | Permission | Raison |
 |---|---|
 | `activeTab` | Accéder à l'onglet actif quand vous ouvrez la popup |
-| `storage` | Réservée pour les versions futures |
+| `storage` | Mémoriser la langue choisie (`storage.local`) et l'état réseau de session (`storage.session`) |
 | `tabs` | Lire l'URL de l'onglet actif pour le panneau réseau |
 | `webRequest` | Observer les en-têtes des requêtes (`onSendHeaders`) |
-| `<all_urls>` | Observer les requêtes de tous les sites |
+| `<all_urls>` | Observer les requêtes de tous les sites (dans `host_permissions` pour le manifeste Chrome) |
 
 ## 📦 Emballer et distribuer
 
-Un `.xpi` est une simple archive ZIP. Le fichier `manifest.json` doit être **à la
-racine de l'archive**, pas dans un sous-dossier.
+Un `.xpi` (Firefox) ou un `.zip` (Chrome) est une simple archive ZIP. Le fichier
+`manifest.json` doit être **à la racine de l'archive**, pas dans un sous-dossier.
+
+### Script de construction (recommandé)
+
+```bash
+./scripts/build.sh
+```
+
+Il produit dans `dist/` (ignoré par git) :
+
+| Fichier | Usage |
+|---|---|
+| `dist/goz-0.1.0-firefox.xpi` | À signer sur AMO, puis installer dans Firefox |
+| `dist/firefox/` | Dossier à charger dans `about:debugging` |
+| `dist/goz-0.1.0-chrome.zip` | À téléverser sur le Chrome Web Store |
+| `dist/chrome/` | Dossier à charger dans `chrome://extensions` (mode développeur) |
+
+Le script copie `goz/manifest.json` pour Firefox et `goz/manifest.chrome.json` (renommé
+`manifest.json`) pour Chromium. Le code JavaScript est le même pour tous les navigateurs.
+
+### Construction manuelle (Firefox)
 
 Depuis la racine du dépôt :
 
 ```bash
 cd goz
-zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js popup.html popup.js popup.css icons _locales
+zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js i18n.js popup.html popup.js popup.css icons _locales
 ```
 
 Le fichier `goz-0.1.0.xpi` est créé à la racine du dépôt (ignoré par git via `*.xpi`).
@@ -238,7 +303,7 @@ Cela produit `web-ext-artifacts/goz-0.1.0.zip`.
 
 ⚠️ **Piège courant** : depuis la racine, ne faites pas
 `zip -r goz-0.1.0.xpi goz/`. L'archive contiendrait un dossier `goz/` au-dessus de
-`manifest.json`, et Firefox refuserait le module. Vérifiez avec :
+`manifest.json`, et le navigateur refuserait le module. Vérifiez avec :
 
 ```bash
 unzip -l goz-0.1.0.xpi
@@ -248,12 +313,15 @@ La première ligne utile doit être `manifest.json`, pas `goz/manifest.json`.
 
 Pour distribuer : téléversez le `.xpi` (ou le `.zip`) sur
 [addons.mozilla.org](https://addons.mozilla.org/developers/) pour signature, ou
-hébergez le `.xpi` signé sur votre site. `goz/README.md` est inclus dans le dépôt mais
-n'est pas nécessaire au fonctionnement de l'extension.
+hébergez le `.xpi` signé sur votre site. Pour Chrome, Edge, Brave et Opera, le même
+`.zip` (`dist/goz-0.1.0-chrome.zip`) se téléverse sur le Chrome Web Store (ou Edge
+Add-ons, Opera Add-ons). `goz/README.md` est inclus dans le dépôt mais n'est pas
+nécessaire au fonctionnement de l'extension.
 
 ## 👩‍💻 Développement
 
-Aucune dépendance, aucun build : JavaScript natif (Firefox 78+).
+Aucune dépendance : JavaScript natif. Le script `scripts/build.sh` ne fait que copier
+les fichiers et créer les archives (il utilise `zip`).
 
 ```bash
 # Vérifier le manifeste et le code
@@ -263,9 +331,13 @@ npx web-ext lint --source-dir goz
 npx web-ext run --source-dir goz
 ```
 
-Chargement manuel : `about:debugging#/runtime/this-firefox` → « Charger un module
+Chargement manuel Firefox : `about:debugging#/runtime/this-firefox` → « Charger un module
 temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez sur
 **« Recharger »** dans `about:debugging`.
+
+Chargement Chrome : `./scripts/build.sh`, puis `chrome://extensions` → mode développeur →
+« Charger l'extension non empaquetée » → `dist/chrome/`. Après une modification, relancez
+`./scripts/build.sh` et cliquez sur **« Actualiser »** dans `chrome://extensions`.
 
 ### Conventions de code
 
@@ -274,22 +346,27 @@ temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez su
 - Dans `collect.js`, chaque collecteur est une méthode `async` de l'objet `Collectors`.
 - `popup.js` construit le DOM avec `document.createElement` et `textContent` (pas de
   HTML injecté depuis les valeurs collectées).
-- `background.js` garde l'état en mémoire (maximum 400 requêtes) et répond par messages
-  `browser.runtime.sendMessage` : `getNetworkSummary`, `getAllTrackers`,
+- Le code utilise un alias `api` (`browser` s'il existe, sinon `chrome`) pour marcher
+  sur Firefox et sur Chromium.
+- `background.js` garde l'état en mémoire (maximum 400 requêtes), le copie dans
+  `storage.session` quand l'API existe (service worker MV3, page événementielle MV2) et
+  répond par messages `api.runtime.sendMessage` : `getNetworkSummary`, `getAllTrackers`,
   `toggleMonitoring`, `resetNetwork`.
 
 ### Textes et traductions
 
 Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cle")` dans
-`popup.js` et `collect.js`. Ajoutez la clé dans les trois fichiers
-`goz/_locales/en/messages.json`, `goz/_locales/fr/messages.json` et
-`goz/_locales/tr/messages.json`. Les substitutions utilisent `$1`, `$2`, etc.
+`popup.js` et `collect.js` (fonction fournie par `i18n.js`). Ajoutez la clé dans les trois
+fichiers `goz/_locales/en/messages.json`, `goz/_locales/fr/messages.json` et
+`goz/_locales/tr/messages.json`. Les substitutions utilisent `$1`, `$2`, etc. Les noms
+de clés ne contiennent que des lettres, des chiffres et `_` (pas de point). Le menu de
+langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 
 ### Ajouter un collecteur
 
 1. Dans `goz/collect.js`, ajoutez une méthode `async maSection()` dans `Collectors`.
    Elle retourne un tableau d'objets `{ label, value, risk }`. Les libellés passent par
-   `t("cle.i18n")` (une clé par langue dans `_locales`).
+   `t("cle_i18n")` (une clé par langue dans `_locales`).
    `risk` vaut `0` (banal, partagé par beaucoup d'utilisateurs), `1` (faible),
    `2` (moyen) ou `3` (très discriminant).
 2. Dans `runFullScan()`, ajoutez une entrée dans le tableau `sections`, par exemple
@@ -302,7 +379,7 @@ Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cl
 
 ## 🗺 Feuille de route et TODO
 
-### v0.1 (actuelle) — Firefox uniquement
+### v0.1 (actuelle) — Firefox et Chromium
 - [x] Scan JavaScript en 10 sections (navigator, écran, préférences, Canvas, WebGL,
       Audio, polices, DOM, APIs appareils, timing)
 - [x] Empreinte globale SHA-256
@@ -311,6 +388,8 @@ Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cl
 - [x] Exports JSON (presse-papiers) et CSV
 - [x] Page « À propos et limites »
 - [x] Interface en 3 langues (en, fr, tr) avec détection automatique par la langue du navigateur
+- [x] Choix manuel de la langue dans la popup (Auto, English, Français, Türkçe), mémorisé
+- [x] Compatibilité Chromium : manifeste MV3, service worker, alias `api`, build multi-navigateurs
 
 ### v0.2 — Bouclier anti-fingerprint
 - [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
@@ -325,16 +404,19 @@ Tout texte visible par l'utilisateur passe par une clé i18n. Utilisez `t("ma_cl
 - [ ] Historique réseau par onglet
 
 ### v1.0 — Distribution
-- [ ] Portage Chrome / Chromium (Manifest V3)
+- [x] Portage Chrome / Chromium (Manifest V3)
 - [ ] Publication sur addons.mozilla.org (AMO) et Chrome Web Store
 - [x] Traductions (anglais, français, turc)
 - [ ] Page d'options
+- [ ] Safari (conversion Xcode + compte Apple Developer)
 
 ## 🌐 Portage vers Chrome
 
-Correspondances concrètes Manifest V2 (Firefox actuel) vers Manifest V3 (Chrome) :
+Le portage est en place : le même code tourne avec `goz/manifest.json` (Firefox MV2) et
+`goz/manifest.chrome.json` (Chromium MV3). `./scripts/build.sh` prépare les deux paquets.
+Tableau des correspondances appliquées :
 
-| Sujet | Firefox MV2 (v0.1) | Chrome MV3 (cible) |
+| Sujet | Firefox MV2 | Chrome MV3 (fait) |
 |---|---|---|
 | Clé de version | `"manifest_version": 2` | `"manifest_version": 3` |
 | Popup | `browser_action` | `action` |
@@ -349,14 +431,17 @@ Correspondances concrètes Manifest V2 (Firefox actuel) vers Manifest V3 (Chrome
 
 Points d'attention :
 
-- Un service worker s'arrête quand il est inactif. Le tableau `state` de
-  `background.js` doit être sauvegardé dans `chrome.storage.session`.
-- `browser.webRequest` en observation et `browser.tabs` existent aussi sous `chrome.*`,
-  mais les permissions d'hôte doivent être déclarées dans `host_permissions`.
+- Un service worker s'arrête quand il est inactif. `background.js` sauvegarde donc son
+  état dans `storage.session` (quand l'API existe) et le recharge au réveil.
+- En MV3, `webRequest.onSendHeaders` reste disponible en observation avec
+  `host_permissions: ["<all_urls>"]`. Le blocage éventuel passera par
+  `declarativeNetRequest`.
+- La popup utilise le même HTML et les mêmes scripts ; `i18n.js` fournit l'alias `api`
+  et le chargement des traductions pour Firefox et Chromium.
 - `crypto.subtle`, `navigator.clipboard` et les API de collecte (canvas, WebGL, audio)
   fonctionnent de la même façon dans la popup.
-- Garder le dossier `goz/` comme source unique et n'ajouter qu'un second manifeste pour
-  Chrome, plutôt que de dupliquer le code.
+- Safari : convertir `dist/chrome/` avec `xcrun safari-web-extension-converter` (macOS,
+  Xcode, compte Apple Developer). Ce n'est pas automatisé ici.
 
 ## ❓ FAQ
 
@@ -393,18 +478,27 @@ Non, le hash est stable si vos données ne changent pas. Il change quand vous mo
 vos réglages, extensions, polices, écran ou préférences de langue.
 
 **Comment la langue de l'extension est-elle choisie ?**
-Firefox choisit selon sa langue d'interface : français → français, turc → turc, sinon
-anglais. L'extension suit aussi un changement de langue de Firefox.
+Par défaut (« Automatique »), elle suit la langue d'interface du navigateur : français →
+français, turc → turc, sinon anglais. Vous pouvez forcer English, Français ou Türkçe
+avec le menu en haut à droite de la popup. Le choix est mémorisé : il ne change pas si
+vous voyagez ou si la langue du navigateur change.
+
+**L'extension marche-t-elle sur tous les navigateurs ?**
+Elle est prête pour Firefox 78+ et pour les navigateurs Chromium : Chrome, Edge, Brave,
+Opera, Vivaldi. Un seul code source, deux manifestes, un script `scripts/build.sh`.
+Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 
 ## 📝 Changelog
 
-### Non publié (après v0.1) — internationalisation et crédits
-- Interface en 3 langues : anglais (langue par défaut), français, turc.
-- Détection automatique : Firefox choisit la langue selon sa langue d'interface (`_locales/en`, `_locales/fr`, `_locales/tr`).
+### Non publié (après v0.1) — multi-navigateurs et choix de la langue
+- Choix manuel de la langue dans la popup : Automatique (navigateur), English, Français, Türkçe ; préférence mémorisée (`storage.local`, clé `gozLang`).
+- Compatibilité Chromium : `manifest.chrome.json` (MV3, `action`, `service_worker`, `host_permissions`), alias `api`, état réseau dans `storage.session`.
+- `scripts/build.sh` construit `dist/goz-0.1.0-firefox.xpi`, `dist/goz-0.1.0-chrome.zip`, `dist/firefox/` et `dist/chrome/`.
+- Interface en 3 langues : anglais (langue par défaut), français, turc ; chargées par `i18n.js` (`_locales/en`, `_locales/fr`, `_locales/tr`).
 - Manifeste localisé (`default_locale: "en"`, nom, description et titre de l'action traduits).
 - Crédits auteur dans le manifeste, la popup et le README : David HARPUTOGLU <kasparof57@gmail.com>, avec l'aide d'une IA.
 
-### v0.1 — première version (Firefox uniquement)
+### v0.1 — première version (Firefox)
 - Panneau d'empreinte numérique en 10 sections : général (navigator), écran, préférences et fuseau horaire, Canvas, WebGL, Audio, polices, DOM et stockage, APIs appareils, navigation et timing.
 - Bloc QA « ❓ Est-ce que les sites le savent ? » : 13 questions avec verdicts OUI / PARTIEL / NON.
 - Panneau réseau « 🌐 Ce que le serveur voit » : IP publique, en-têtes HTTP envoyés, requêtes avec cookies, domaines tiers appelés depuis la page.

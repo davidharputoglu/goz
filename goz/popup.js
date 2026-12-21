@@ -2,16 +2,6 @@
 
 "use strict";
 
-/* Traduit une clé i18n de la popup. */
-function t(key, subs) {
-  try {
-    const msg = browser.i18n.getMessage(key, subs);
-    return msg || key;
-  } catch (e) {
-    return key;
-  }
-}
-
 const RISK_KEYS = ["risk_none", "risk_low", "risk_medium", "risk_high", "risk_critical"];
 let lastScan = null;
 
@@ -27,9 +17,9 @@ function riskBadge(risk) {
   return s;
 }
 
-/* ---------- Textes fixes de la popup (selon la langue du navigateur) ---------- */
+/* ---------- Textes fixes de la popup (selon la langue choisie) ---------- */
 function applyStaticI18n() {
-  document.documentElement.lang = (browser.i18n.getUILanguage() || "en").split("-")[0];
+  document.documentElement.lang = GOZ_I18N.lang;
   document.getElementById("subtitle").textContent = t("popup_subtitle");
   document.getElementById("btn-refresh").textContent = t("popup_refresh");
   document.getElementById("btn-copy").textContent = t("popup_copy");
@@ -43,7 +33,8 @@ function applyStaticI18n() {
   document.getElementById("about-2").textContent = t("popup_about2");
   document.getElementById("about-3").textContent = t("popup_about3");
   document.getElementById("about-credits").textContent = t("popup_credits");
-  document.getElementById("status").textContent = t("popup_analyzing");
+  document.getElementById("lang-auto").textContent = t("lang_auto");
+  document.getElementById("lang-select").setAttribute("aria-label", t("lang_label"));
 }
 
 function render(data) {
@@ -173,7 +164,7 @@ async function loadNetwork() {
   el.textContent = t("net_querying");
   let resp;
   try {
-    resp = await browser.runtime.sendMessage({ type: "getNetworkSummary" });
+    resp = await api.runtime.sendMessage({ type: "getNetworkSummary" });
   } catch (e) {
     el.textContent = t("net_bgUnavailable", [e.message]);
     return;
@@ -234,10 +225,25 @@ async function loadNetwork() {
 
 document.getElementById("btn-net-refresh").addEventListener("click", loadNetwork);
 document.getElementById("btn-net-reset").addEventListener("click", async () => {
-  await browser.runtime.sendMessage({ type: "resetNetwork" });
+  await api.runtime.sendMessage({ type: "resetNetwork" });
   loadNetwork();
 });
 
-applyStaticI18n();
-analyze();
-loadNetwork();
+/* ---------- Choix de la langue : auto (navigateur), English, Français, Türkçe ---------- */
+document.getElementById("lang-select").addEventListener("change", async (ev) => {
+  const pref = ev.target.value;
+  await gozSaveLanguage(pref);
+  await gozSetLanguage(pref);
+  applyStaticI18n();
+  await analyze();
+  await loadNetwork();
+});
+
+(async () => {
+  const pref = await gozLoadLanguagePref();
+  await gozSetLanguage(pref);
+  document.getElementById("lang-select").value = GOZ_I18N.pref;
+  applyStaticI18n();
+  await analyze();
+  await loadNetwork();
+})();

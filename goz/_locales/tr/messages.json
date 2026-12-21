@@ -475,5 +475,11 @@
   },
   "verdict_no": {
     "message": "HAYIR"
+  },
+  "lang_auto": {
+    "message": "Otomatik (tarayıcı)"
+  },
+  "lang_label": {
+    "message": "Dil"
   }
 }

@@ -1,20 +1,65 @@
 /* GÖZ — background.js
    Inspecte les requêtes réseau du navigateur (via webRequest) pour révéler
    ce que les sites apprennent de vous SANS JavaScript : IP publique,
-   en-têtes HTTP envoyés, cookies, trackers tiers. 100% local. */
+   en-têtes HTTP envoyés, cookies, trackers tiers. 100% local.
+
+   Compatible Firefox (page d'arrière-plan MV2 non persistante) et
+   Chrome / Edge / Brave / Opera (service worker MV3). L'état est gardé en
+   mémoire et copié dans storage.session quand l'API existe, car un service
+   worker MV3 peut s'arrêter quand il est inactif. */
 
 "use strict";
 
-const state = {
-  publicIp: null,          // { ip, geo } — obtenu via un seul service de confiance
-  requests: [],            // dernières requêtes réseau observées
-  byDomain: {},            // agrégation par domaine visité
-  trackersSeen: {},        // domaines tierces appelés depuis une page
-  startedAt: Date.now(),
-  monitoring: true
-};
-
+const api = (typeof browser !== "undefined") ? browser : chrome;
+const STATE_KEY = "goz.networkState";
 const MAX_REQUESTS = 400;
+
+function defaultState() {
+  return {
+    publicIp: null,          // { ip, geo }
+    requests: [],            // dernières requêtes réseau observées
+    byDomain: {},            // agrégation par domaine visité
+    trackersSeen: {},        // domaines tiers appelés depuis une page
+    monitoring: true
+  };
+}
+
+let state = defaultState();
+let loaded = null;
+let saveTimer = null;
+
+function sessionArea() {
+  return (api.storage && api.storage.session) ? api.storage.session : null;
+}
+
+async function loadState() {
+  const area = sessionArea();
+  if (!area) return;
+  try {
+    const res = await area.get(STATE_KEY);
+    if (res && res[STATE_KEY]) state = Object.assign(defaultState(), res[STATE_KEY]);
+  } catch (e) { /* état en mémoire seulement */ }
+}
+
+function ready() {
+  if (!loaded) loaded = loadState();
+  return loaded;
+}
+
+function saveState(now) {
+  const area = sessionArea();
+  if (!area) return;
+  if (now) {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    try {
+      const p = area.set({ [STATE_KEY]: state });
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignore */ }
+    return;
+  }
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; saveState(true); }, 400);
+}
 
 /* ---------- IP publique + en-têtes vus par le serveur ---------- */
 async function fetchPublicInfo() {
@@ -25,6 +70,7 @@ async function fetchPublicInfo() {
   } catch (e) {
     state.publicIp = { ip: "indisponible", geo: null };
   }
+  saveState(true);
 }
 
 /* Envoie une requête vers un miroir d'en-têtes qui renvoie ce que
@@ -43,58 +89,68 @@ async function fetchSentHeaders() {
 /* ---------- Observateur réseau ---------- */
 function getTabUrl(tabId, cb) {
   if (tabId === -1 || tabId == null) return cb(null);
-  browser.tabs.get(tabId).then(t => cb(t.url || null)).catch(() => cb(null));
+  api.tabs.get(tabId)
+    .then(t => cb(t && t.url ? t.url : null))
+    .catch(() => cb(null));
 }
 
-browser.webRequest.onSendHeaders.addListener(
+function handleRequest(details) {
+  const headers = {};
+  for (const h of details.requestHeaders || []) headers[h.name] = h.value;
+  const entry = {
+    url: details.url,
+    method: details.method,
+    type: details.type,
+    time: Date.now(),
+    tabId: details.tabId,
+    referrer: headers["Referer"] || headers["referer"] || null,
+    cookie: !!headers["Cookie"],
+    dnt: headers["DNT"] || null,
+    ua: headers["User-Agent"] || null
+  };
+  state.requests.push(entry);
+  if (state.requests.length > MAX_REQUESTS) state.requests.shift();
+
+  getTabUrl(details.tabId, (pageUrl) => {
+    if (!pageUrl) return;
+    let pageHost;
+    try { pageHost = new URL(pageUrl).hostname; } catch (e) { return; }
+    let reqHost;
+    try { reqHost = new URL(details.url).hostname; } catch (e) { return; }
+    if (reqHost === pageHost) return;
+
+    const agg = state.byDomain[pageHost] || (state.byDomain[pageHost] = {});
+    agg[reqHost] = (agg[reqHost] || 0) + 1;
+    state.trackersSeen[reqHost] = (state.trackersSeen[reqHost] || 0) + 1;
+    saveState();
+  });
+}
+
+api.webRequest.onSendHeaders.addListener(
   (details) => {
-    if (!state.monitoring) return;
-    const headers = {};
-    for (const h of details.requestHeaders || []) headers[h.name] = h.value;
-    const entry = {
-      url: details.url,
-      method: details.method,
-      type: details.type,
-      time: Date.now(),
-      tabId: details.tabId,
-      referrer: headers["Referer"] || headers["referer"] || null,
-      cookie: !!headers["Cookie"],
-      dnt: headers["DNT"] || null,
-      ua: headers["User-Agent"] || null
-    };
-    state.requests.push(entry);
-    if (state.requests.length > MAX_REQUESTS) state.requests.shift();
-
-    getTabUrl(details.tabId, (pageUrl) => {
-      if (!pageUrl) return;
-      let pageHost;
-      try { pageHost = new URL(pageUrl).hostname; } catch (e) { return; }
-      let reqHost;
-      try { reqHost = new URL(details.url).hostname; } catch (e) { return; }
-      if (reqHost === pageHost) return;
-
-      const agg = state.byDomain[pageHost] || (state.byDomain[pageHost] = {});
-      agg[reqHost] = (agg[reqHost] || 0) + 1;
-      state.trackersSeen[reqHost] = (state.trackersSeen[reqHost] || 0) + 1;
+    ready().then(() => {
+      if (state.monitoring) handleRequest(details);
     });
   },
   { urls: ["<all_urls>"] },
   ["requestHeaders"]
 );
 
-browser.tabs.onRemoved.addListener((tabId) => {
+api.tabs.onRemoved.addListener((tabId) => {
   delete state.byDomain["tab:" + tabId];
+  saveState();
 });
 
 /* ---------- API pour la popup / page complète ---------- */
-browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
+    await ready();
     switch (msg && msg.type) {
       case "getNetworkSummary": {
         // Récupère l'onglet actif pour cibler son domaine
         let pageUrl = null;
         try {
-          const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+          const [tab] = await api.tabs.query({ active: true, currentWindow: true });
           pageUrl = tab ? tab.url : null;
         } catch (e) { /* ignore */ }
         let pageHost = null;
@@ -123,6 +179,7 @@ browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       case "toggleMonitoring": {
         state.monitoring = !state.monitoring;
+        saveState(true);
         sendResponse({ ok: true, monitoring: state.monitoring });
         break;
       }
@@ -130,6 +187,7 @@ browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         state.requests = [];
         state.byDomain = {};
         state.trackersSeen = {};
+        saveState(true);
         sendResponse({ ok: true });
         break;
       }
@@ -140,4 +198,6 @@ browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true; // réponse asynchrone
 });
 
-fetchPublicInfo();
+ready().then(() => {
+  if (!state.publicIp) fetchPublicInfo();
+});
