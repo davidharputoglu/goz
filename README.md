@@ -1,2 +1,400 @@
-# goz
-Extension Firefox vie privée
+# 👁 GÖZ — extension Firefox vie privée
+
+> **GÖZ** signifie « l'œil » en turc : voyez enfin ce que les sites web voient de vous.
+
+**Version 0.1** · Firefox d'abord, Chrome ensuite · 100 % local · Licence MIT
+
+GÖZ est une extension Firefox qui affiche **tout ce qu'un site web peut lire de votre
+navigateur** via JavaScript (le « fingerprinting » ou empreinte numérique), puis calcule
+une **empreinte globale SHA-256**.
+
+- **Firefox d'abord** : la v0.1 cible Firefox 78+ (Manifest V2, API WebExtensions).
+- **Chrome ensuite** : le portage Manifest V3 est prévu pour la v1.0 (voir la feuille de route).
+- **100 % local** : l'analyse tourne dans la popup. Aucune donnée n'est envoyée à un serveur GÖZ.
+  Le panneau réseau interroge seulement deux services publics (`api.ipify.org` et
+  `httpbin.org/header`) pour afficher votre IP publique et les en-têtes réellement envoyés.
+- **Licence** : MIT (voir [LICENSE](LICENSE)).
+
+## Table des matières
+
+- [🔍 Pourquoi GÖZ ?](#-pourquoi-göz-)
+- [✨ Fonctionnalités v0.1](#-fonctionnalités-v01)
+- [✅ Le verdict OUI, PARTIEL ou NON](#-le-verdict-oui-partiel-ou-non)
+- [🚫 Limites honnêtes](#-limites-honnêtes)
+- [🛠 Installation](#-installation)
+- [▶️ Utilisation](#-utilisation)
+- [📁 Structure du projet](#-structure-du-projet)
+- [📦 Emballer et distribuer](#-emballer-et-distribuer)
+- [👩‍💻 Développement](#-développement)
+- [🗺 Feuille de route et TODO](#-feuille-de-route-et-todo)
+- [🌐 Portage vers Chrome](#-portage-vers-chrome)
+- [❓ FAQ](#-faq)
+- [🔗 Ressources externes](#-ressources-externes)
+- [🤝 Contribuer](#-contribuer)
+- [📄 Licence](#-licence)
+
+## 🔍 Pourquoi GÖZ ?
+
+Un site web peut lancer de petits programmes dans votre navigateur. Ces programmes
+lisent des informations que votre navigateur expose librement :
+
+- votre écran, votre système, votre navigateur, vos langues, votre fuseau horaire ;
+- le dessin exact de votre carte graphique (Canvas, WebGL) ;
+- le son que produit votre carte son (AudioContext) ;
+- les polices installées, les API disponibles, la vitesse de votre processeur.
+
+Aucune de ces données n'est secrète. Mais **la combinaison** de toutes ces données est
+souvent unique. Deux sites qui reçoivent la même combinaison peuvent vous reconnaître
+sans cookie, même après un redémarrage du navigateur. C'est le **fingerprinting**.
+
+GÖZ fait ce constat pour vous : il rejoue les mêmes lectures localement, les classe par
+niveau de risque et calcule votre **empreinte globale SHA-256**. Si deux sites
+obtiennent le même hash, ils peuvent vous suivre. Changez vos préférences ou vos
+extensions, et le hash change.
+
+## ✨ Fonctionnalités v0.1
+
+| # | Bloc | Ce qu'il fait |
+|---|---|---|
+| 1 | ❓ Panneau QA « Est-ce que les sites le savent ? » | 13 questions courantes, réponses en français simple avec verdict **OUI / PARTIEL / NON** |
+| 2 | 🧬 Empreinte JavaScript | 10 blocs de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing |
+| 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
+| 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
+| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
+| 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
+| 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
+
+## ✅ Le verdict OUI, PARTIEL ou NON
+
+En haut des résultats, le panneau **« ❓ Est-ce que les sites le savent ? »** répond
+directement à 13 questions. Chaque question reçoit une seule réponse :
+
+| # | Question | Verdict | Réponse de GÖZ (résumé) |
+|---|---|---|---|
+| 1 | Quelle taille d'écran ont-ils ? | **OUI** | `screen.width/height` est lisible. Avec Resist Fingerprinting (Firefox), la valeur est arrondie par paliers de 200 px. |
+| 2 | Quel système d'exploitation ? | **OUI** | Déduit de `User-Agent` et `Platform`. |
+| 3 | Quel navigateur et quelle version ? | **OUI** | `User-Agent` et API spécifiques (Firefox, WebKit, Blink). |
+| 4 | Ma langue et ma région ? | **OUI** | Langues (`navigator.languages`) et fuseau horaire (`Intl.DateTimeFormat`). |
+| 5 | La puissance de mon ordinateur ? | **PARTIEL** | Cœurs CPU et RAM sont arrondis par Firefox. Le renderer graphique réel est masqué si RFP est actif. |
+| 6 | Les polices installées sur mon PC ? | **PARTIEL** | Détection indirecte par mesure de largeur de rendu. Avec RFP, seules les polices standard sont visibles. |
+| 7 | Mon adresse IP ? | **NON** (pour JavaScript) | Le JavaScript de la page ne peut pas la lire. Le serveur, lui, la voit toujours : voir le panneau réseau. |
+| 8 | Ma position GPS exacte ? | **NON** | Jamais sans autorisation explicite (Geolocation API). Zone approximative possible via fuseau, langue et IP. |
+| 9 | Mes fichiers, historique, mots de passe ? | **NON** | Inaccessibles sans action de l'utilisateur. L'astuce CSS `:visited` est corrigée partout depuis les années 2010. |
+| 10 | Ma webcam et mon micro ? | **NON** | Jamais activés sans permission. Le site peut seulement savoir que le matériel existe après autorisation. |
+| 11 | Ma batterie ? | **NON** | L'API Battery a été retirée de Firefox en 2022 à cause du fingerprinting. |
+| 12 | Mon adresse MAC et mes appareils Bluetooth ? | **NON** | L'adresse MAC ne quitte jamais le réseau local. Bluetooth exige une interaction. Les API USB, Serial et HID indiquent seulement leur présence. |
+| 13 | Une empreinte unique me suivant partout ? | **OUI** | Canvas, WebGL, audio, polices et fuseau combinés forment une empreinte quasi unique, même sans cookie. Chaque ligne ●●● est une brique de cette empreinte. |
+
+## 🚫 Limites honnêtes
+
+GÖZ montre ce que **JavaScript côté client** peut lire, et une partie de ce que le
+serveur reçoit. Il ne montre pas tout :
+
+- **Pas d'empreinte TLS / JA3** : la poignée de main TLS n'est pas analysée.
+- **Pas de latence réseau ni de mesure fine du serveur**.
+- **Pas de déductions côté serveur** : GÖZ ne montre pas les croisements que fait un
+  serveur entre votre IP, votre User-Agent et vos requêtes pour deviner votre ville
+  ou votre appareil.
+- **Pas de profil publicitaire** : GÖZ n'interroge aucune base de données publicitaire.
+- **Panneau réseau partiel** : il couvre l'IP publique, les en-têtes HTTP envoyés, le
+  nombre de requêtes et les domaines tiers de la page active. Il ne montre pas les
+  cookies tiers dans le détail.
+- **Pas un bloqueur** : GÖZ observe, il ne bloque pas les traqueurs et ne modifie pas
+  votre empreinte.
+
+Pour compléter, utilisez Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin ou
+Canvas Blocker (voir [Ressources externes](#-ressources-externes)).
+
+## 🛠 Installation
+
+**Prérequis** : Firefox 78 ou plus récent (bureau). L'extension est en Manifest V2.
+
+### Méthode 1 — Module temporaire (développement)
+
+1. Ouvrez Firefox et tapez `about:debugging#/runtime/this-firefox` dans la barre d'adresse.
+2. Cliquez sur **« Charger un module temporaire… »**.
+3. Sélectionnez le fichier `goz/manifest.json`.
+4. Cliquez sur l'icône 👁 GÖZ dans la barre d'outils. L'analyse démarre.
+
+> Un module temporaire est retiré au redémarrage de Firefox. Pour un usage quotidien,
+> utilisez la méthode 2.
+
+### Méthode 2 — Fichier `.xpi` signé (AMO)
+
+1. Créez le fichier `.xpi` (voir [Emballer et distribuer](#-emballer-et-distribuer)).
+2. Créez un compte développeur sur [addons.mozilla.org](https://addons.mozilla.org/developers/).
+3. Cliquez sur **« Soumettre un module »**, choisissez la distribution **« Pour compte personnel »**
+   (non listé) ou **« Sur ce site »**.
+4. Téléversez le `.xpi` (ou le `.zip` produit par `web-ext build`).
+5. Mozilla signe le module. Téléchargez le `.xpi` signé.
+6. Dans Firefox : `about:addons` → roue dentée → **« Installer un module depuis un fichier… »**
+   → choisissez le `.xpi` signé.
+
+## ▶️ Utilisation
+
+Cliquez sur l'icône 👁 GÖZ. La popup s'ouvre (620 px de large, thème sombre) et
+lance deux actions : le scan JavaScript et le chargement du panneau réseau.
+
+De haut en bas :
+
+1. **Ligne d'état** : « Analyse en cours… », puis « Analyse terminée — N donnée(s) très
+   discriminante(s) détectée(s) ».
+2. **Boutons** :
+   - **↻ Réanalyser** : relance le scan JavaScript complet.
+   - **📋 Copier (JSON)** : copie l'analyse complète dans le presse-papiers.
+   - **⬇ Export CSV** : télécharge `fingerprint.csv` (séparateur `;`, colonnes
+     Catégorie, Donnée, Valeur, Risque).
+   - **↻ Actualiser le réseau** : recharge le résumé réseau de la page active.
+   - **🗑 Effacer l'historique observé** : vide les requêtes et domaines tiers observés
+     depuis le démarrage.
+3. **🌐 Ce que le serveur voit (réseau — sans JavaScript)** :
+   - IP publique (via `api.ipify.org`) ;
+   - hôte de la page analysée ;
+   - nombre de requêtes observées et nombre de requêtes avec cookie ;
+   - en-têtes envoyés (via `httpbin.org/header`) : `User-Agent`, `Accept`,
+     `Accept-Language`, `Accept-Encoding`, `DNT`, `Sec-Fetch-Mode`, `Sec-Fetch-Site`,
+     `X-Goz-Probe`, `Cookie` ;
+   - domaines tiers appelés depuis la page active, avec leur nombre d'appels.
+4. **Empreinte globale (SHA-256)** : votre hash global. Deux sites qui obtiennent le même
+   hash peuvent vous identifier sans cookie.
+5. **❓ Est-ce que les sites le savent ?** : les 13 questions et leurs verdicts.
+6. **Les 10 sections de collecte**, chacune dépliable :
+   🧭 Général (navigator) · 🖥️ Écran et affichage · ⚙️ Préférences et fuseau horaire ·
+   🎨 Canvas · 🧊 WebGL · 🔊 Audio · 🔤 Polices installées · 🧬 DOM et stockage ·
+   📡 APIs appareils et capteurs · 🕒 Navigation et timing (avec un benchmark CPU simple).
+   Chaque ligne affiche : libellé, valeur, niveau de risque.
+7. **ℹ️ À propos et limites** (en pied de page) : rappel du fonctionnement et des limites.
+
+Lecture du risque : chaque ligne affiche 1 à 3 points ● colorés (vert → rouge). Le
+survol affiche le libellé : faible, moyen, élevé.
+
+## 📁 Structure du projet
+
+```
+.
+├── README.md            # ce fichier (documentation du dépôt)
+├── LICENSE              # licence MIT
+├── .gitignore           # ignore les fichiers *.xpi
+├── goz/                 # dossier de l'extension (c'est lui qu'on charge dans Firefox)
+│   ├── manifest.json    # manifeste WebExtension MV2 (nom, version, permissions, popup)
+│   ├── background.js    # script d'arrière-plan non persistant : observation webRequest,
+│   │                    #   IP publique, en-têtes envoyés, résumé réseau pour la popup
+│   ├── collect.js       # collecteurs JavaScript (10 sections), calcul SHA-256,
+│   │                    #   construction des 13 réponses QA, runFullScan()
+│   ├── popup.html       # structure de la popup (boutons, panneau réseau, résultats)
+│   ├── popup.js         # rendu des résultats, boutons, exports JSON/CSV, panneau réseau
+│   ├── popup.css        # style sombre de la popup
+│   ├── README.md        # copie de cette documentation + changelog v0.1
+│   └── icons/
+│       ├── icon-48.png  # icône 48×48
+│       └── icon-96.png  # icône 96×96
+└── _docs/               # documentation technique générée (index DocBot, fiches par fichier)
+```
+
+Permissions demandées dans `manifest.json` :
+
+| Permission | Raison |
+|---|---|
+| `activeTab` | Accéder à l'onglet actif quand vous ouvrez la popup |
+| `storage` | Réservée pour les versions futures |
+| `tabs` | Lire l'URL de l'onglet actif pour le panneau réseau |
+| `webRequest` | Observer les en-têtes des requêtes (`onSendHeaders`) |
+| `<all_urls>` | Observer les requêtes de tous les sites |
+
+## 📦 Emballer et distribuer
+
+Un `.xpi` est une simple archive ZIP. Le fichier `manifest.json` doit être **à la
+racine de l'archive**, pas dans un sous-dossier.
+
+Depuis la racine du dépôt :
+
+```bash
+cd goz
+zip -r ../goz-0.1.0.xpi manifest.json background.js collect.js popup.html popup.js popup.css icons
+```
+
+Le fichier `goz-0.1.0.xpi` est créé à la racine du dépôt (ignoré par git via `*.xpi`).
+
+Alternative avec `web-ext` (sans installation) :
+
+```bash
+npx web-ext build --source-dir goz --artifacts-dir web-ext-artifacts
+```
+
+Cela produit `web-ext-artifacts/goz-0.1.0.zip`.
+
+⚠️ **Piège courant** : depuis la racine, ne faites pas
+`zip -r goz-0.1.0.xpi goz/`. L'archive contiendrait un dossier `goz/` au-dessus de
+`manifest.json`, et Firefox refuserait le module. Vérifiez avec :
+
+```bash
+unzip -l goz-0.1.0.xpi
+```
+
+La première ligne utile doit être `manifest.json`, pas `goz/manifest.json`.
+
+Pour distribuer : téléversez le `.xpi` (ou le `.zip`) sur
+[addons.mozilla.org](https://addons.mozilla.org/developers/) pour signature, ou
+hébergez le `.xpi` signé sur votre site. `goz/README.md` est inclus dans le dépôt mais
+n'est pas nécessaire au fonctionnement de l'extension.
+
+## 👩‍💻 Développement
+
+Aucune dépendance, aucun build : JavaScript natif (Firefox 78+).
+
+```bash
+# Vérifier le manifeste et le code
+npx web-ext lint --source-dir goz
+
+# Lancer Firefox avec l'extension chargée automatiquement
+npx web-ext run --source-dir goz
+```
+
+Chargement manuel : `about:debugging#/runtime/this-firefox` → « Charger un module
+temporaire… » → `goz/manifest.json`. Après chaque modification, cliquez sur
+**« Recharger »** dans `about:debugging`.
+
+### Conventions de code
+
+- Deux espaces d'indentation, guillemets doubles, point-virgule, `"use strict"`.
+- Commentaires en français.
+- Dans `collect.js`, chaque collecteur est une méthode `async` de l'objet `Collectors`.
+- `popup.js` construit le DOM avec `document.createElement` et `textContent` (pas de
+  HTML injecté depuis les valeurs collectées).
+- `background.js` garde l'état en mémoire (maximum 400 requêtes) et répond par messages
+  `browser.runtime.sendMessage` : `getNetworkSummary`, `getAllTrackers`,
+  `toggleMonitoring`, `resetNetwork`.
+
+### Ajouter un collecteur
+
+1. Dans `goz/collect.js`, ajoutez une méthode `async maSection()` dans `Collectors`.
+   Elle retourne un tableau d'objets `{ label, value, risk }`.
+   `risk` vaut `0` (banal, partagé par beaucoup d'utilisateurs), `1` (faible),
+   `2` (moyen) ou `3` (très discriminant).
+2. Dans `runFullScan()`, ajoutez une entrée dans le tableau `sections`, par exemple
+   `{ title: "📌 Ma section", fn: Collectors.maSection }`.
+3. Si la donnée mérite une réponse dans le panneau QA, ajoutez un `add(...)` dans
+   `buildQaResults()` avec l'un des verdicts `VERDICTS.KNOWN`, `VERDICTS.PARTIAL` ou
+   `VERDICTS.NO`.
+4. Rechargez l'extension et vérifiez que la section apparaît, que le hash global change
+   et que l'export CSV contient les nouvelles lignes.
+
+## 🗺 Feuille de route et TODO
+
+### v0.1 (actuelle) — Firefox uniquement
+- [x] Scan JavaScript en 10 sections (navigator, écran, préférences, Canvas, WebGL,
+      Audio, polices, DOM, APIs appareils, timing)
+- [x] Empreinte globale SHA-256
+- [x] Panneau QA : 13 questions, verdicts OUI / PARTIEL / NON
+- [x] Panneau réseau : IP publique, en-têtes envoyés, cookies, domaines tiers
+- [x] Exports JSON (presse-papiers) et CSV
+- [x] Page « À propos et limites »
+
+### v0.2 — Bouclier anti-fingerprint
+- [ ] Bouton pour activer / désactiver `privacy.resistFingerprinting` (avec explication)
+- [ ] Recommandations personnalisées selon les risques détectés
+- [ ] Comparaison de deux analyses (avant / après changement de réglages)
+- [ ] Aperçu des en-têtes avant envoi
+
+### v0.3 — Réseau approfondi
+- [ ] Empreinte TLS / JA3
+- [ ] Géolocalisation approximative de l'IP (geo-IP)
+- [ ] Latence et détail par requête (méthode, type, taille)
+- [ ] Historique réseau par onglet
+
+### v1.0 — Distribution
+- [ ] Portage Chrome / Chromium (Manifest V3)
+- [ ] Publication sur addons.mozilla.org (AMO) et Chrome Web Store
+- [ ] Traductions (anglais, turc)
+- [ ] Page d'options
+
+## 🌐 Portage vers Chrome
+
+Correspondances concrètes Manifest V2 (Firefox actuel) vers Manifest V3 (Chrome) :
+
+| Sujet | Firefox MV2 (v0.1) | Chrome MV3 (cible) |
+|---|---|---|
+| Clé de version | `"manifest_version": 2` | `"manifest_version": 3` |
+| Popup | `browser_action` | `action` |
+| Script d'arrière-plan | `background.scripts` + `persistent: false` | `background.service_worker` (un seul fichier, sans état persistant garanti) |
+| API navigateur | `browser.*` (promesses) | `chrome.*` (promesses) ; garder un petit adaptateur si besoin |
+| Permissions d'hôte | `<all_urls>` dans `permissions` | `<all_urls>` déplacé dans `host_permissions` |
+| Observation réseau | `webRequest.onSendHeaders` | même écoute, mais l'état doit vivre dans `chrome.storage.session` ou `storage.local` |
+| Blocage réseau (futur) | `webRequest` bloquant | `declarativeNetRequest` |
+| Identifiant Firefox | `browser_specific_settings.gecko` | à retirer ou ignorer côté Chrome |
+| Minimum | Firefox 78.0 | préciser `minimum_chrome_version` |
+| Signature | AMO (addons.mozilla.org) | Chrome Web Store |
+
+Points d'attention :
+
+- Un service worker s'arrête quand il est inactif. Le tableau `state` de
+  `background.js` doit être sauvegardé dans `chrome.storage.session`.
+- `browser.webRequest` en observation et `browser.tabs` existent aussi sous `chrome.*`,
+  mais les permissions d'hôte doivent être déclarées dans `host_permissions`.
+- `crypto.subtle`, `navigator.clipboard` et les API de collecte (canvas, WebGL, audio)
+  fonctionnent de la même façon dans la popup.
+- Garder le dossier `goz/` comme source unique et n'ajouter qu'un second manifeste pour
+  Chrome, plutôt que de dupliquer le code.
+
+## ❓ FAQ
+
+**GÖZ envoie-t-il mes données quelque part ?**
+Non. L'analyse et les résultats restent dans la popup. Rien n'est stocké sur un serveur.
+Deux services externes sont contactés uniquement pour le panneau réseau :
+`api.ipify.org` (votre IP publique) et `httpbin.org/header` (les en-têtes envoyés).
+Ces services reçoivent la requête, comme n'importe quel site que vous visitez. Le bouton
+« Effacer l'historique observé » vide l'état en mémoire du script d'arrière-plan.
+
+**Quelle est la différence avec Cover Your Tracks (EFF) ?**
+Cover Your Tracks teste votre protection contre le pistage sur son propre site et vous
+donne un score. GÖZ collecte les données brutes dans votre navigateur, les explique en
+français simple (13 questions OUI / PARTIEL / NON), calcule votre hash SHA-256 et montre
+ce que le serveur voit sur la page que vous consultez. Les deux sont complémentaires.
+
+**Comment réduire mon empreinte ?**
+Activez la protection renforcée contre le pistage (Mode strict), activez
+`privacy.resistFingerprinting` dans `about:config` (attention : cela modifie aussi le
+fuseau horaire et la résolution affichés), installez uBlock Origin et éventuellement
+Canvas Blocker, et limitez les polices exotiques. Rouvrez GÖZ ensuite : le hash global
+doit changer.
+
+**Pourquoi le Ö de GÖZ ?**
+GÖZ est le mot turc pour « œil ». Le tréma se prononce comme le « eu » de « fleur ».
+Le mot se dit donc « gueuz ». Sans le tréma, on lirait « goze ».
+
+**Pourquoi GÖZ ne voit-il pas mon adresse IP côté JavaScript ?**
+Parce que le JavaScript d'une page n'a pas accès à l'IP source de la connexion. C'est
+le serveur qui la voit. GÖZ l'affiche dans le panneau réseau, pas dans le scan JavaScript.
+
+**Le hash change à chaque analyse ?**
+Non, le hash est stable si vos données ne changent pas. Il change quand vous modifiez
+vos réglages, extensions, polices, écran ou préférences de langue.
+
+## 🔗 Ressources externes
+
+- [Cover Your Tracks — EFF](https://coveryourtracks.eff.org/) : test d'empreinte et de pistage.
+- [EFF — Comment fonctionne le fingerprinting](https://coveryourtracks.eff.org/learn/) : explications.
+- [BrowserLeaks](https://browserleaks.com/) : tests détaillés (Canvas, WebGL, polices, WebRTC…).
+- [MDN — WebExtensions](https://developer.mozilla.org/fr/docs/Mozilla/Add-ons/WebExtensions) : documentation des API Firefox.
+- [MDN — Manifest V3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json) : référence du manifeste.
+- [MDN — Resist Fingerprinting](https://support.mozilla.org/kb/resist-fingerprinting) : réglage `privacy.resistFingerprinting`.
+- [Mozilla Bugzilla — resistFingerprinting](https://bugzilla.mozilla.org/buglist.cgi?quicksearch=resistFingerprinting) : tickets liés à RFP.
+- [addons.mozilla.org — Développeurs](https://addons.mozilla.org/developers/) : signature et publication.
+
+## 🤝 Contribuer
+
+Les contributions sont bienvenues : nouveau collecteur, correction, traduction, portage
+Chrome.
+
+1. Ouvrez une issue pour décrire le besoin ou le bug.
+2. Créez une branche par sujet.
+3. Suivez les [conventions de code](#-développement).
+4. Lancez `npx web-ext lint --source-dir goz` avant de proposer la modification.
+5. Décrivez dans la demande de fusion ce que vous avez changé et pourquoi.
+
+Ne joignez jamais de données personnelles réelles (IP, empreinte, JSON exporté) dans une
+issue.
+
+## 📄 Licence
+
+MIT — voir le fichier [LICENSE](LICENSE).
