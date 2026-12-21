@@ -1,0 +1,407 @@
+{
+  "entries": {
+    "goz/background.js": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "structural",
+        "file_path": "goz/background.js",
+        "functions": [
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 28,
+            "line_start": 20,
+            "name": "fetchPublicInfo",
+            "qualified_name": "fetchPublicInfo",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Retrieves the client's public IP address and the HTTP headers as observed by the remote server. It performs a network request to obtain the public-facing IP and the set of request headers that the server sees.\n",
+              "returns_summary": "Returns a Promise that resolves to an object containing the public IP and the headers observed by the server (i.e., the server-visible request information)."
+            },
+            "signature": "async def fetchPublicInfo():"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 41,
+            "line_start": 32,
+            "name": "fetchSentHeaders",
+            "qualified_name": "fetchSentHeaders",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Sends a request to a headers mirror service and retrieves the HTTP request headers that the server received (for example User-Agent, Accept-Language, cookies, etc.). It is used to inspect what headers were actually sent to the remote server.\n",
+              "returns_summary": null
+            },
+            "signature": "async def fetchSentHeaders():"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 47,
+            "line_start": 44,
+            "name": "getTabUrl",
+            "qualified_name": "getTabUrl",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Retrieves the URL for a browser tab identified by tabId and provides it to the supplied callback. It is used in the context of a network observer (Observateur r\u00e9seau).\n",
+              "returns_summary": null
+            },
+            "signature": "def getTabUrl(tabId, cb):"
+          }
+        ],
+        "language": "javascript",
+        "overview": {
+          "key_responsibilities": [
+            "fetchPublicInfo: perform an asynchronous request to a public-info endpoint and return the public IP and the HTTP headers as observed by that server.",
+            "fetchSentHeaders: perform an asynchronous request to a headers-mirror endpoint and return the HTTP headers and related data that the server receives.",
+            "getTabUrl: retrieve the URL for a given browser tab so the network observer can associate observed requests with the originating tab."
+          ],
+          "notable_patterns": [
+            "Uses asynchronous functions to perform network requests (async/await).",
+            "Oriented around inspecting network-visible information (public IP and HTTP headers).",
+            "Integrates with browser-tab context to link network observations to tab URLs."
+          ],
+          "summary": "This module implements background functionality for the G\u00d6Z extension that inspects the browser's network interactions to reveal publicly visible information without executing page JavaScript. It exposes three module-level functions: fetchPublicInfo and fetchSentHeaders are asynchronous helpers that perform network requests to external services (a public IP/info endpoint and an headers-mirror endpoint, respectively) to collect what a remote server sees \u2014 public IP, cookies and HTTP headers sent \u2014 while getTabUrl retrieves the URL of a browser tab for use by the network observer. The module is focused on making the external-observable network data available to other parts of the extension so that reports about what sites learn from a given navigation can be produced locally.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1022,
+        "tokens_output": 999
+      },
+      "extraction_quality": "structural",
+      "generated_at": "2026-12-21T22:01:49Z",
+      "model": "gpt-5-mini",
+      "source_sha": "916a6db9d70c1245e51d070ab92b24994f75e9a4"
+    },
+    "goz/collect.js": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "structural",
+        "file_path": "goz/collect.js",
+        "functions": [
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 11,
+            "line_start": 7,
+            "name": "sha256Hex",
+            "qualified_name": "sha256Hex",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Compute the SHA-256 cryptographic hash of the given input string and return the digest encoded as a lowercase hexadecimal string. The function is asynchronous and performs the hashing operation (e.g., using Web Crypto or another async API) before returning the hex representation.\n",
+              "returns_summary": null
+            },
+            "signature": "async def sha256Hex(str):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 299,
+            "line_start": 256,
+            "name": "buildQaResults",
+            "qualified_name": "buildQaResults",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Constructs a structured QA results object from the provided results and an associated fingerprint hash. It uses an inner helper function add to accumulate or attach individual result entries into the final structure.\n",
+              "returns_summary": null
+            },
+            "signature": "def buildQaResults(results, fingerprintHash):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 269,
+            "line_start": 269,
+            "name": "add",
+            "qualified_name": "add",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Adds a new entry composed of a question, its verdict, and the corresponding answer into the module's collection. It associates the provided question, verdict, and answer together for later retrieval or aggregation.\n",
+              "returns_summary": null
+            },
+            "signature": "def add(question, verdict, answer):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 328,
+            "line_start": 301,
+            "name": "runFullScan",
+            "qualified_name": "runFullScan",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Performs a complete, asynchronous collection/scan operation for the module \u2014 coordinating whatever internal steps are required to run a full scan from start to finish. It encapsulates the end-to-end workflow to gather whatever data the goz/collect subsystem is responsible for.\n",
+              "returns_summary": null
+            },
+            "signature": "async def runFullScan():"
+          }
+        ],
+        "language": "javascript",
+        "overview": {
+          "key_responsibilities": [
+            "Compute SHA-256 hashes of inputs and return them as hex strings (sha256Hex).",
+            "Assemble collected measurements into QA-formatted result objects (buildQaResults).",
+            "Perform a complete, asynchronous collection scan and return structured results (runFullScan).",
+            "Ensure every returned measurement object follows the { label, value, risk } contract with risk in the 0..3 range."
+          ],
+          "notable_patterns": [
+            "exports async functions for IO-bound or CPU-bound tasks",
+            "produces structured result objects with a consistent { label, value, risk } schema",
+            "includes a cryptographic hashing helper (SHA-256) for deterministic fingerprints"
+          ],
+          "summary": "This module gathers data points observable by fingerprinting scripts and produces structured results suitable for analysis. Each exported function returns or contributes to objects with the shape { label, value, risk }, where risk is an integer from 0 to 3 indicating how discriminating the data point is (0 = common/shared, 3 = highly discriminating). The module exposes asynchronous utilities for computing SHA-256 hashes and for running a complete scan over available probe points, as well as a function to assemble QA-style result objects from collected inputs.\n\nThe provided functions include an async sha256Hex helper for producing hex-encoded SHA-256 digests, buildQaResults for constructing the QA-formatted results from raw measurements, and an async runFullScan that orchestrates a full collection pass and returns the assembled results. Overall, the file focuses on data collection, deterministic hashing, and packaging of fingerprinting-relevant measurements with an associated privacy risk score.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1131,
+        "tokens_output": 1166
+      },
+      "extraction_quality": "structural",
+      "generated_at": "2026-12-21T22:01:51Z",
+      "model": "gpt-5-mini",
+      "source_sha": "68fc15e32e3b4f12afdadb3fa7199cc88c2a387b"
+    },
+    "goz/popup.css": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "goz/popup.css",
+        "functions": [],
+        "language": "CSS",
+        "overview": {
+          "key_responsibilities": [
+            "Define global variables (custom properties) for theme colors, accents, and risk levels used throughout the popup.",
+            "Set base layout and typographic rules for the popup container, including body size, scroll behavior, font family, and color.",
+            "Style interactive components such as buttons, summary/details blocks, and toolbar elements to provide consistent spacing, borders, and hover behavior.",
+            "Provide structured styles for data presentation elements like fingerprint boxes, tables, and labeled table cells, including monospace and risk-specific color classes.",
+            "Describe visual treatments for specialized panels: a network section (.section-net) with status rows and a Q/A section (.qa-section) with labeled badges for known/partial/no risk states."
+          ],
+          "notable_patterns": [
+            "Extensive use of CSS custom properties for theming and risk-level colors",
+            "Component-oriented class naming (e.g., .fingerprint-box, .qa-section, .section-net) to scope styles by UI area",
+            "Use of semantic HTML elements (details and summary) with custom styling for collapsible content",
+            "Dedicated classes for risk levels (.risk-0 through .risk-3) and badge variants that combine background, color, and border"
+          ],
+          "summary": "This CSS file defines the styling for the G\u00d6Z popup UI. It establishes a dark-themed design system using CSS custom properties for colors and risk levels, sets base rules for layout and typography, and provides specific component styles for header, toolbar, main content, details/summary blocks, tables, and footer. The stylesheet also contains dedicated sections for network and Q/A panels with distinct visual treatments and badges to indicate risk or status.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1852,
+        "tokens_output": 426
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-21T22:01:44Z",
+      "model": "gpt-5-mini",
+      "source_sha": "7ddfee2acc2d8003b83e591f5a5075bafec6d71c"
+    },
+    "goz/popup.html": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "goz/popup.html",
+        "functions": [],
+        "language": "HTML",
+        "overview": {
+          "key_responsibilities": [
+            "Render the popup UI for the G\u00d6Z extension including header, status, toolbar controls, network details panel, main results area and footer information.",
+            "Provide user controls to trigger a re-analysis, copy the collected data as JSON, and export data as CSV.",
+            "Display a network panel that explains and shows server-visible network information and offers buttons to refresh or clear the observed network history.",
+            "Load external scripts (collect.js and popup.js) and a stylesheet (popup.css) that implement data collection, interaction logic, and styling."
+          ],
+          "notable_patterns": [
+            "Uses semantic HTML elements (header, main, footer, details/summary) to structure the popup content.",
+            "UI text is localized in French throughout the document.",
+            "Separates behavior and styling by including external JavaScript and CSS files rather than inline code."
+          ],
+          "summary": "This HTML file defines the popup user interface for the G\u00d6Z browser extension. It provides a localized French UI that displays a header with extension name and version, a status area, controls to re-run analyses, copy results as JSON or export CSV, and a section that shows what a server can see (network-level information) with controls to refresh or clear observed history. The main results area is reserved for detailed fingerprinting output and the footer includes an expandable \"About & limits\" panel explaining what the extension collects, how a fingerprint is computed, and privacy assurances. Two external JavaScript files (collect.js and popup.js) and a stylesheet (popup.css) are referenced to implement runtime behavior and styling.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 979,
+        "tokens_output": 342
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-21T22:01:42Z",
+      "model": "gpt-5-mini",
+      "source_sha": "b5360e1e9b87dbf7a874b0d7efeb86bea099286d"
+    },
+    "goz/popup.js": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "structural",
+        "file_path": "goz/popup.js",
+        "functions": [
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 14,
+            "line_start": 8,
+            "name": "riskBadge",
+            "qualified_name": "riskBadge",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Generate or produce a visual badge representing a given risk level for use in the popup UI. The function maps the provided risk value to an appropriate badge (styling/text) that can be displayed in the extension popup.\n",
+              "returns_summary": "Returns a DOM element (badge) or markup that visually represents the provided risk value for insertion into the popup UI."
+            },
+            "signature": "def riskBadge(risk):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 92,
+            "line_start": 16,
+            "name": "render",
+            "qualified_name": "render",
+            "response": {
+              "parameters_summary": "data is an object or value containing the content or state used to populate the popup UI (e.g., text, flags, lists, or other fields that determine what the popup shows). The function reads this input and maps its properties to DOM updates.",
+              "purpose": "Render the popup UI using the provided data by updating DOM elements inside goz/popup.js. It takes the input data and populates or refreshes the popup's visible content so the popup reflects the current state.\n",
+              "returns_summary": null
+            },
+            "signature": "def render(data):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 98,
+            "line_start": 94,
+            "name": "setStatus",
+            "qualified_name": "setStatus",
+            "response": {
+              "parameters_summary": "text is the message to show in the popup status area; ok is a boolean that determines whether the status should be treated as a success (true) or an error/neutral state (false), typically affecting styling.",
+              "purpose": "Updates the popup's status display using the provided text and a flag indicating success or failure. It sets the visible status message and applies styling or indicators based on the ok boolean.\n",
+              "returns_summary": null
+            },
+            "signature": "def setStatus(text, ok):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 110,
+            "line_start": 100,
+            "name": "analyze",
+            "qualified_name": "analyze",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously performs an analysis routine when invoked from the popup context. It runs the function's internal analysis workflow and completes once that workflow finishes.\n",
+              "returns_summary": "Returns a Promise that resolves when the asynchronous analysis operation has completed."
+            },
+            "signature": "async def analyze():"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 195,
+            "line_start": 136,
+            "name": "loadNetwork",
+            "qualified_name": "loadNetwork",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Populate and manage the network panel in the popup UI to show what the server sees. It gathers and displays network-related information (what the server receives) and contains a nested helper function add to append entries to that panel.\n",
+              "returns_summary": null
+            },
+            "signature": "async def loadNetwork():"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 157,
+            "line_start": 149,
+            "name": "add",
+            "qualified_name": "add",
+            "response": {
+              "parameters_summary": "label is the displayed text for the new popup entry, value is the data or payload associated with that entry, and hint is an optional auxiliary string shown to provide extra context or guidance for the entry.",
+              "purpose": "Adds a new item or field to the popup UI, using the provided label text, associated value, and an optional hint to display additional information. It constructs and inserts the necessary DOM elements or data representation within the popup in goz/popup.js.\n",
+              "returns_summary": null
+            },
+            "signature": "def add(label, value, hint):"
+          }
+        ],
+        "language": "javascript",
+        "overview": {
+          "key_responsibilities": [
+            "Generate a visual risk badge for a given scan result (riskBadge).",
+            "Render scan results and related information into the popup UI (render).",
+            "Update the popup's status text and visual state (setStatus).",
+            "Perform an asynchronous analysis operation that retrieves or computes scan results (analyze).",
+            "Load network information asynchronously for the network panel and populate that view (loadNetwork)."
+          ],
+          "notable_patterns": [
+            "Contains asynchronous functions (analyze and loadNetwork) for background or network operations",
+            "Direct DOM event registrations for UI buttons (getElementById for refresh, copy, CSV, net-refresh, net-reset)",
+            "Separation between rendering/state functions (render, setStatus) and data-fetching functions (analyze, loadNetwork)"
+          ],
+          "summary": "popup.js manages the user-visible popup that displays the results of a scan and a network panel showing what the server sees. The module exposes a handful of functions for generating a risk badge, rendering scan results into the popup UI, updating status text, performing an asynchronous analysis, and loading network information asynchronously for the network panel. It also wires up several DOM buttons to refresh, copy, export CSV, refresh the network panel, and reset the network view.\n\nThe file focuses on UI logic: formatting and injecting scan results into the popup, reflecting status updates, and fetching network-related data to populate the network panel. Two functions are asynchronous (analyze and loadNetwork), indicating that the module performs network or background operations before updating the popup UI, while the synchronous functions handle rendering and UI state changes.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1520,
+        "tokens_output": 1642
+      },
+      "extraction_quality": "structural",
+      "generated_at": "2026-12-21T22:01:56Z",
+      "model": "gpt-5-mini",
+      "source_sha": "d5eedc0a385b81f052897c247de8a57dae581215"
+    }
+  },
+  "schema_version": "1.0.0"
+}
