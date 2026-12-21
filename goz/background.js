@@ -14,11 +14,13 @@
 
 const api = (typeof browser !== "undefined") ? browser : chrome;
 const STATE_KEY = "goz.networkState";
+const GEO_KEY = "gozGeoEnabled";   // préférence : ville approximative par IP (désactivée par défaut)
 const MAX_REQUESTS = 400;
 
 function defaultState() {
   return {
     publicIp: null,          // { ip, geo }
+    geoEnabled: false,       // ville par IP via ipwho.is : seulement si l'utilisateur coche la case
     requests: [],            // dernières requêtes réseau observées
     byDomain: {},            // agrégation par domaine visité
     trackersSeen: {},        // domaines tiers appelés depuis une page
@@ -34,13 +36,24 @@ function sessionArea() {
   return (api.storage && api.storage.session) ? api.storage.session : null;
 }
 
+async function loadGeoPref() {
+  try {
+    const res = await api.storage.local.get(GEO_KEY);
+    return !!(res && res[GEO_KEY]);
+  } catch (e) { return false; }
+}
+
 async function loadState() {
   const area = sessionArea();
-  if (!area) return;
-  try {
-    const res = await area.get(STATE_KEY);
-    if (res && res[STATE_KEY]) state = Object.assign(defaultState(), res[STATE_KEY]);
-  } catch (e) { /* état en mémoire seulement */ }
+  if (area) {
+    try {
+      const res = await area.get(STATE_KEY);
+      if (res && res[STATE_KEY]) state = Object.assign(defaultState(), res[STATE_KEY]);
+    } catch (e) { /* état en mémoire seulement */ }
+  }
+  // Préférence « ville par IP » : stockée dans storage.local, désactivée par défaut
+  state.geoEnabled = await loadGeoPref();
+  if (!state.geoEnabled && state.publicIp) state.publicIp.geo = null; // oublie une ville mémorisée
 }
 
 function ready() {
@@ -66,29 +79,32 @@ function saveState(now) {
 /* ---------- IP publique + ville approximative + en-têtes vus par le serveur ---------- */
 
 /* Services externes contactés (voir popup « À propos & limites ») :
-   - ipwho.is : IP publique + ville approximative (géolocalisation IP) ;
-   - api.ipify.org : IP publique seule, si ipwho.is échoue ;
+   - api.ipify.org : IP publique seule (toujours) ;
+   - ipwho.is : IP publique + ville approximative, UNIQUEMENT si l'utilisateur a coché
+     la case « Rechercher ma ville approximative » dans le panneau réseau ;
    - httpbin.org/header : en-têtes réellement envoyés (fetchSentHeaders). */
 async function fetchPublicInfo() {
   let ip = null;
   let geo = null;
-  try {
-    const r = await fetch("https://ipwho.is/");
-    const j = await r.json();
-    if (j && j.success !== false && j.ip) {
-      ip = String(j.ip);
-      const parts = [j.city, j.region, j.country].filter(p => typeof p === "string" && p.trim());
-      if (parts.length) {
-        geo = {
-          city: j.city || null,
-          region: j.region || null,
-          country: j.country || null,
-          label: parts.join(", "),
-          source: "ipwho.is"
-        };
+  if (state.geoEnabled) {
+    try {
+      const r = await fetch("https://ipwho.is/");
+      const j = await r.json();
+      if (j && j.success !== false && j.ip) {
+        ip = String(j.ip);
+        const parts = [j.city, j.region, j.country].filter(p => typeof p === "string" && p.trim());
+        if (parts.length) {
+          geo = {
+            city: j.city || null,
+            region: j.region || null,
+            country: j.country || null,
+            label: parts.join(", "),
+            source: "ipwho.is"
+          };
+        }
       }
-    }
-  } catch (e) { /* essai suivant */ }
+    } catch (e) { /* essai suivant */ }
+  }
   if (!ip) {
     try {
       const r = await fetch("https://api.ipify.org?format=json");
@@ -188,6 +204,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({
           ok: true,
           publicIp: state.publicIp,
+          geoEnabled: state.geoEnabled,
           pageHost,
           trackers,
           totalRequests: state.requests.length,
@@ -202,6 +219,19 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           .sort((a, b) => b[1] - a[1])
           .map(([host, count]) => ({ host, count }));
         sendResponse({ ok: true, trackers: list, publicIp: state.publicIp });
+        break;
+      }
+      case "setGeoEnabled": {
+        state.geoEnabled = !!msg.enabled;
+        try { await api.storage.local.set({ [GEO_KEY]: state.geoEnabled }); } catch (e) { /* ignore */ }
+        if (state.geoEnabled) {
+          // L'utilisateur vient de demander la ville : interroge ipwho.is maintenant
+          await fetchPublicInfo();
+        } else if (state.publicIp) {
+          state.publicIp.geo = null;   // oublie la ville mémorisée
+          saveState(true);
+        }
+        sendResponse({ ok: true, geoEnabled: state.geoEnabled });
         break;
       }
       case "toggleMonitoring": {

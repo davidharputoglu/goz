@@ -70,6 +70,7 @@ function applyStaticI18n() {
   document.getElementById("lang-select").setAttribute("aria-label", t("lang_label"));
   document.getElementById("links-summary").textContent = t("links_title");
   document.getElementById("links-intro").textContent = t("links_intro");
+  document.getElementById("geo-enabled-text").textContent = t("net_geo_toggle");
   renderTestSites();
 }
 
@@ -221,6 +222,7 @@ async function loadNetwork() {
     return;
   }
   if (!resp || !resp.ok) { el.textContent = t("net_noData"); return; }
+  document.getElementById("geo-enabled").checked = !!resp.geoEnabled;
 
   el.innerHTML = "";
   const add = (label, value, hint) => {
@@ -235,7 +237,9 @@ async function loadNetwork() {
 
   add(t("net_ip"), resp.publicIp ? resp.publicIp.ip : "?", t("net_ipHint"));
   const geo = resp.publicIp && resp.publicIp.geo;
-  add(t("net_city"), geo && geo.label ? geo.label : t("net_cityUnknown"), t("net_cityHint"));
+  const cityValue = !resp.geoEnabled ? t("net_cityOff")
+                  : (geo && geo.label) ? geo.label : t("net_cityUnknown");
+  add(t("net_city"), cityValue, t("net_cityHint"));
   add(t("net_page"), resp.pageHost || t("net_pageUnknown"));
   add(t("net_requests"), String(resp.totalRequests));
   add(t("net_cookies"), String(resp.cookieCount));
@@ -276,6 +280,15 @@ async function loadNetwork() {
     }
   }
 }
+
+/* Case « Rechercher ma ville approximative » : désactivée par défaut (ipwho.is non contacté) */
+document.getElementById("geo-enabled").addEventListener("change", async (ev) => {
+  const enabled = ev.target.checked;
+  try {
+    await api.runtime.sendMessage({ type: "setGeoEnabled", enabled });
+  } catch (e) { /* loadNetwork affiche l'état réel du panneau */ }
+  await loadNetwork();
+});
 
 document.getElementById("btn-net-refresh").addEventListener("click", loadNetwork);
 document.getElementById("btn-net-reset").addEventListener("click", async () => {

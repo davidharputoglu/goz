@@ -135,6 +135,8 @@ footer .credits { margin-top: 6px; font-size: 11px; }
 .net-row strong { color: #9aa4b5; flex: 0 0 40%; }
 .net-tracker span:first-child { color: #ff7b72; }
 .net-ok { color: #7ee787; }
+.geo-toggle { display: flex; gap: 6px; align-items: flex-start; padding: 4px 0 8px; font-size: 11px; color: #9aa4b5; cursor: pointer; line-height: 1.4; }
+.geo-toggle input { margin: 1px 0 0; accent-color: var(--accent); flex: 0 0 auto; }
 
 /* ---------- Bloc Q/A « Est-ce que les sites le savent ? » ---------- */
 .qa-section { margin: 10px 0; border: 1px solid #333846; border-radius: 6px; padding: 6px 10px; }

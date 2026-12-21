@@ -15,10 +15,10 @@ calcule une **empreinte globale SHA-256**.
 - **Langue** : un menu dans la popup permet de choisir Automatique (langue du
   navigateur), English, Français ou Türkçe. Le choix est mémorisé.
 - **100 % local** : l'analyse tourne dans la popup. Aucune donnée n'est envoyée à un serveur GÖZ.
-  Le panneau réseau interroge seulement des services publics : `ipwho.is` (IP publique et ville
-  approximative), `api.ipify.org` (IP seule, en secours) et `httpbin.org/header` (en-têtes
-  réellement envoyés). Les sites de test externes listés dans la popup ne sont contactés que
-  si vous cliquez dessus.
+  Le panneau réseau interroge `api.ipify.org` (IP publique seule) et `httpbin.org/header`
+  (en-têtes réellement envoyés). La ville approximative via `ipwho.is` est une option : elle
+  n'est activée que si vous cochez la case dans le panneau réseau (décochée par défaut).
+  Les sites de test externes listés dans la popup ne sont contactés que si vous cliquez dessus.
 - **Licence** : MIT (voir [LICENSE](LICENSE)).
 
 ## Table des matières
@@ -68,7 +68,7 @@ extensions, et le hash change.
 | 2 | 🧬 Empreinte JavaScript | 12 sections de collecte : Général (navigator), Écran, Préférences et fuseau, Canvas, WebGL, Audio, Polices, DOM et stockage, APIs appareils, Navigation et timing, WebRTC et Client Hints, Cohérence (anti-falsification) |
 | 3 | 🔑 Empreinte globale SHA-256 | Hash SHA-256 de toutes les valeurs collectées (`crypto.subtle`) |
 | 4 | 🚦 Niveaux de risque | Chaque donnée reçoit 1 à 3 points ● (vert, jaune, orange, rouge) selon sa capacité à identifier l'utilisateur |
-| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, ville approximative (via `ipwho.is`), en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
+| 5 | 🌐 Panneau réseau « Ce que le serveur voit » | IP publique, ville approximative en option (case à cocher dans le panneau, via `ipwho.is`, désactivée par défaut), en-têtes HTTP réellement envoyés, nombre de requêtes observées, requêtes avec cookies, domaines tiers appelés depuis la page |
 | 6 | 📤 Exports | Copie de l'analyse complète en JSON dans le presse-papiers, téléchargement CSV (`fingerprint.csv`) |
 | 7 | ↻ Réanalyse | Bouton « Réanalyser » pour relancer le scan après un changement de réglages ; bouton « Actualiser le réseau » et « Effacer l'historique observé » pour le panneau réseau |
 | 8 | 🌍 Langues | Interface en anglais, français et turc ; langue automatique selon le navigateur ou choix manuel dans la popup (mémorisé) |
@@ -113,8 +113,10 @@ serveur reçoit. Il ne montre pas tout :
 - **Pas d'empreinte TLS / JA3 ni de test de fuite DNS** : la poignée de main TLS et les
   requêtes DNS ne sont pas accessibles depuis une extension. Ces tests demandent un serveur :
   la popup donne des liens cliquables vers des sites externes (BrowserLeaks, DNS Leak Test).
-- **Ville approximative par IP** : GÖZ demande la ville au service externe `ipwho.is` (votre IP
-  est envoyée à ce service). C'est une indication de ville, pas une position GPS.
+- **Ville approximative par IP** : sur demande uniquement. Si vous cochez la case du panneau
+  réseau, GÖZ demande la ville au service externe `ipwho.is` (votre IP est alors envoyée à ce
+  service). C'est une indication de ville, pas une position GPS. La case est décochée par
+  défaut : sans elle, l'extension reste locale.
 - **Pas de latence réseau ni de mesure fine du serveur**.
 - **Pas de déductions côté serveur** : GÖZ ne montre pas les croisements que fait un
   serveur entre votre IP, votre User-Agent et vos requêtes pour deviner votre ville
@@ -213,9 +215,11 @@ De haut en bas :
    - **🗑 Effacer l'historique observé** : vide les requêtes et domaines tiers observés
      depuis le démarrage.
 3. **🌐 Ce que le serveur voit (réseau — sans JavaScript)** :
-   - IP publique (via `ipwho.is`, secours `api.ipify.org`) ;
-   - ville approximative (donnée par le service externe `ipwho.is` à partir de l'IP ;
-     ce n'est pas une position GPS) ;
+   - IP publique (via `api.ipify.org`) ;
+   - case à cocher « Rechercher ma ville approximative via ipwho.is » (décochée par défaut) :
+     si elle est cochée, la ville approximative donnée par le service externe `ipwho.is` à
+     partir de l'IP s'affiche (ce n'est pas une position GPS) ; sinon la ligne indique
+     « désactivé ». Le choix est mémorisé ;
    - hôte de la page analysée ;
    - nombre de requêtes observées et nombre de requêtes avec cookie ;
    - en-têtes envoyés (via `httpbin.org/header`) : `User-Agent`, `Accept`,
@@ -427,7 +431,7 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 - [x] État des permissions (géolocalisation, caméra, microphone)
 - [x] Estimation locale d'unicité (entropie en bits, pondérée par la rareté des valeurs)
 - [x] Nouvelle icône : œil orange sur fond sombre (48, 96, 128 px)
-- [x] Ville approximative par IP (service externe `ipwho.is`, avec message clair dans la popup)
+- [x] Ville approximative par IP en option : case à cocher dans le panneau réseau (décochée par défaut, choix mémorisé), service externe `ipwho.is`, message clair
 - [x] Liens cliquables vers les sites de test externes (BrowserLeaks, TLS/JA3, Cover Your Tracks, AmIUnique, CreepJS, DNS Leak Test, Wireshark)
 
 ### v0.2 — Bouclier anti-fingerprint
@@ -438,7 +442,7 @@ langue appelle `gozSetLanguage()` ; la préférence est stockée sous `gozLang`.
 
 ### v0.3 — Réseau approfondi
 - [ ] Empreinte TLS / JA3 (demande un serveur — lien externe fourni dans la popup)
-- [x] Géolocalisation approximative de l'IP (ville via le service externe `ipwho.is`)
+- [x] Géolocalisation approximative de l'IP en option (case à cocher décochée par défaut, ville via le service externe `ipwho.is`)
 - [ ] Latence et détail par requête (méthode, type, taille)
 - [ ] Historique réseau par onglet
 
@@ -486,12 +490,13 @@ Points d'attention :
 
 **GÖZ envoie-t-il mes données quelque part ?**
 Non. L'analyse et les résultats restent dans la popup. Rien n'est stocké sur un serveur.
-Trois services externes sont contactés uniquement pour le panneau réseau :
-`ipwho.is` (votre IP publique et la ville approximative), `api.ipify.org` (votre IP seule,
-en secours) et `httpbin.org/header` (les en-têtes envoyés). Ces services reçoivent la requête,
-comme n'importe quel site que vous visitez. Le bouton « Effacer l'historique observé » vide
-l'état en mémoire du script d'arrière-plan. Les sites de test listés dans la popup
-(BrowserLeaks, Cover Your Tracks…) ne sont contactés que si vous cliquez dessus.
+Deux services externes sont contactés pour le panneau réseau : `api.ipify.org` (votre IP
+publique seule) et `httpbin.org/header` (les en-têtes envoyés). Un troisième, `ipwho.is`
+(ville approximative), n'est contacté que si vous cochez la case « Rechercher ma ville
+approximative » dans le panneau réseau (décochée par défaut). Ces services reçoivent la
+requête, comme n'importe quel site que vous visitez. Le bouton « Effacer l'historique
+observé » vide l'état en mémoire du script d'arrière-plan. Les sites de test listés dans
+la popup (BrowserLeaks, Cover Your Tracks…) ne sont contactés que si vous cliquez dessus.
 
 **Quelle est la différence avec Cover Your Tracks (EFF) ?**
 Cover Your Tracks teste votre protection contre le pistage sur son propre site et vous
@@ -539,7 +544,7 @@ Safari demande une conversion Apple avec Xcode sur macOS (non automatisée).
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
 - Bloc « 🔗 Ce que GÖZ ne voit pas : sites de test externes » dans la popup : liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark.
-- Ville approximative par IP via le service externe `ipwho.is` (IP + ville), affichée dans le panneau réseau avec un message clair ; message « À propos » mis à jour.
+- Ville approximative par IP en option : case à cocher dans le panneau réseau (décochée par défaut, choix mémorisé dans `storage.local`, clé `gozGeoEnabled`) ; le service `ipwho.is` n'est contacté que si la case est cochée ; message « À propos » mis à jour.
 - Estimation locale d'unicité améliorée : les valeurs rares comptent plus que les valeurs courantes (table locale de rareté).
 - Cohérence anti-falsification : `navigator.webdriver`, indice headless, UA / plateforme, tactile / mobile, langues, CPU / RAM.
 - WebRTC : candidats locaux (sans STUN) et détection de fuite d'IP locale ; Client Hints (`userAgentData`, en-têtes `Sec-CH-UA`) ; état des permissions géolocalisation, caméra, microphone.

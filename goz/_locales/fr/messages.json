@@ -51,7 +51,7 @@
     "message": "Limites : le panneau « Ce que le serveur voit » couvre les données réseau (adresse IP publique, ville approximative, en-têtes HTTP réellement envoyés, domaines tiers appelés depuis la page). Il ne couvre pas l'empreinte TLS/JA3, la fuite DNS ni l'unicité réelle : cela demande un serveur. Des sites de test cliquables sont listés dans la popup."
   },
   "popup_about3": {
-    "message": "Aucune donnée d'analyse n'est stockée sur un serveur. Le panneau réseau contacte seulement ipwho.is (IP publique + ville approximative), api.ipify.org (IP seule, si besoin) et httpbin.org/header. Les sites de test listés dans la popup ne sont contactés que si vous cliquez dessus."
+    "message": "Aucune donnée d'analyse n'est stockée sur un serveur. Le panneau réseau contacte api.ipify.org (IP publique seule) et httpbin.org/header. La recherche de ville via ipwho.is (service externe) n'a lieu que si vous cochez la case dans le panneau réseau : votre adresse IP est alors envoyée à ipwho.is. Les sites de test listés dans la popup ne sont contactés que si vous cliquez dessus."
   },
   "popup_credits": {
     "message": "Créé par David HARPUTOGLU <kasparof57@gmail.com> — avec l'aide d'une IA."
@@ -105,10 +105,16 @@
     "message": "Ville approximative (d'après l'IP)"
   },
   "net_cityHint": {
-    "message": "Valeur approximative donnée par le service externe ipwho.is à partir de votre adresse IP. Ce n'est pas votre position GPS."
+    "message": "Valeur approximative donnée par le service externe ipwho.is à partir de votre adresse IP, uniquement si la case est cochée. Ce n'est pas votre position GPS."
   },
   "net_cityUnknown": {
     "message": "(indisponible)"
+  },
+  "net_geo_toggle": {
+    "message": "Rechercher ma ville approximative via ipwho.is (service externe — envoie mon adresse IP à ipwho.is)"
+  },
+  "net_cityOff": {
+    "message": "(désactivé — case décochée)"
   },
   "net_page": {
     "message": "Page analysée"
