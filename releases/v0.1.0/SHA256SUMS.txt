@@ -1,2 +1,2 @@
-badb6d682490cd1c1d74e65db3f53c8ebddba982ede3e14e92ffd2bf523299ba  goz-0.1.0-firefox.xpi
-172c7cea603ba6ce37a0658e703a20141d5e13a188a016e2990fcb322aa223d3  goz-0.1.0-chrome.zip
+f31cd1caffd32de459d1051f464f0c1dcfb9ac301b32f5f80a3b5a6ecebbb128  goz-0.1.0-firefox.xpi
+efd3e0630ea228516fb2ebf0217394c21b828e16e0602509806798905c1b0ddf  goz-0.1.0-chrome.zip

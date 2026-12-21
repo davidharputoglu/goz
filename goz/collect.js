@@ -12,6 +12,29 @@ async function sha256Hex(str) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* Valeur traduite pour l'affichage, avec une forme canonique indépendante de la langue
+   pour le hash global : tv("val_yes") s'affiche « oui » / « yes » / « evet », mais
+   compte toujours comme "val_yes". Les paramètres peuvent être d'autres tv(). */
+function tv(key, subs) {
+  const list = Array.isArray(subs) ? subs : (subs == null ? [] : [subs]);
+  const box = new String(t(key, subs));
+  box.gozKey = key + (list.length
+    ? "(" + list.map(p => (p != null && typeof p === "object" && typeof p.gozKey === "string") ? p.gozKey : String(p)).join(",") + ")"
+    : "");
+  return box;
+}
+
+/* Forme canonique d'une valeur pour le hash global (indépendante de la langue). */
+function hashValue(v) {
+  if (v != null && typeof v === "object" && typeof v.gozKey === "string") return v.gozKey;
+  return String(v);
+}
+
+/* Adresse WebRTC masquée : nom mDNS (.local), 0.0.0.0, :: ou adresse nulle. */
+function isHiddenRtcAddr(a) {
+  return /\.local$/i.test(a) || a === "0.0.0.0" || /^0+:?:?0*$/.test(a) || a === "::";
+}
+
 /* Rassemble les candidats ICE WebRTC (sans serveur STUN : candidats locaux seulement).
    Retourne null si WebRTC est absente, sinon un tableau de chaînes candidates. */
 function gatherWebrtcCandidates() {
@@ -50,14 +73,14 @@ const Collectors = {
     items.push({ id: "os.platform", label: t("gen_platform"), value: n.platform, risk: 2 });
     items.push({ label: t("gen_language"), value: n.language, risk: 1 });
     items.push({ id: "langs", label: t("gen_languages"), value: (n.languages || []).join(", "), risk: 2 });
-    items.push({ label: t("gen_dnt"), value: String(n.doNotTrack || window.doNotTrack || t("val_notDefined")), risk: 0 });
+    items.push({ label: t("gen_dnt"), value: n.doNotTrack || window.doNotTrack || tv("val_notDefined"), risk: 0 });
     items.push({ label: t("gen_cookies"), value: String(n.cookieEnabled), risk: 0 });
     items.push({ label: t("gen_online"), value: String(n.onLine), risk: 0 });
     items.push({ id: "cpu.cores", label: t("gen_cpu"), value: String(n.hardwareConcurrency), risk: 2 });
-    items.push({ id: "mem.ram", label: t("gen_memory"), value: n.deviceMemory ? String(n.deviceMemory) : t("val_notSupported"), risk: 2 });
+    items.push({ id: "mem.ram", label: t("gen_memory"), value: n.deviceMemory ? String(n.deviceMemory) : tv("val_notSupported"), risk: 2 });
     items.push({ label: t("gen_touch"), value: String(n.maxTouchPoints), risk: 1 });
-    items.push({ label: t("gen_vendor"), value: n.vendor || t("val_empty"), risk: 1 });
-    if ("mozKeys" in n) items.push({ label: t("gen_mozkeys"), value: t("val_yes"), risk: 0 });
+    items.push({ label: t("gen_vendor"), value: n.vendor || tv("val_empty"), risk: 1 });
+    if ("mozKeys" in n) items.push({ label: t("gen_mozkeys"), value: tv("val_yes"), risk: 0 });
     return items;
   },
 
@@ -70,9 +93,9 @@ const Collectors = {
     items.push({ label: t("scr_pixelRatio"), value: String(window.devicePixelRatio), risk: 1 });
     items.push({ label: t("scr_colorDepth"), value: `${screen.colorDepth}/${screen.pixelDepth}`, risk: 0 });
     try {
-      items.push({ label: t("scr_mediaColor"), value: matchMedia("(color)").matches ? t("val_color") : t("val_monochrome"), risk: 0 });
+      items.push({ label: t("scr_mediaColor"), value: matchMedia("(color)").matches ? tv("val_color") : tv("val_monochrome"), risk: 0 });
       items.push({ label: t("scr_mediaContrast"), value: matchMedia("(prefers-contrast)").media, risk: 0 });
-      items.push({ label: t("scr_forcedColors"), value: matchMedia("(forced-colors)").matches ? t("val_enabled") : t("val_no"), risk: 0 });
+      items.push({ label: t("scr_forcedColors"), value: matchMedia("(forced-colors)").matches ? tv("val_enabled") : tv("val_no"), risk: 0 });
       items.push({ label: t("scr_update"), value: matchMedia("(update: fast)").matches ? "fast" : (matchMedia("(update: slow)").matches ? "slow" : "normal"), risk: 0 });
     } catch (e) { /* ignore */ }
     return items;
@@ -120,7 +143,7 @@ const Collectors = {
       x2.fillText("abcdefghijklmnopqrstuvwxyz", 2, 25);
       items.push({ label: t("canvas_textHash"), value: await sha256Hex(c2.toDataURL()), risk: 3 });
     } catch (e) {
-      items.push({ label: t("canvas_label"), value: t("val_error", [e.message]), risk: 0 });
+      items.push({ label: t("canvas_label"), value: tv("val_error", [e.message]), risk: 0 });
     }
     return items;
   },
@@ -131,7 +154,7 @@ const Collectors = {
     try {
       const c = document.createElement("canvas");
       const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
-      if (!gl) { items.push({ label: t("webgl_label"), value: t("val_notAvailable"), risk: 0 }); return items; }
+      if (!gl) { items.push({ label: t("webgl_label"), value: tv("val_notAvailable"), risk: 0 }); return items; }
       const dbg = gl.getExtension("WEBGL_debug_renderer_info");
       if (dbg) {
         items.push({ label: t("webgl_vendor"), value: gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL), risk: 3 });
@@ -144,7 +167,7 @@ const Collectors = {
       const exts = gl.getSupportedExtensions() || [];
       items.push({ label: t("webgl_extensions", [String(exts.length)]), value: exts.join(", "), risk: 3 });
     } catch (e) {
-      items.push({ label: t("webgl_label"), value: t("val_error", [e.message]), risk: 0 });
+      items.push({ label: t("webgl_label"), value: tv("val_error", [e.message]), risk: 0 });
     }
     return items;
   },
@@ -154,7 +177,7 @@ const Collectors = {
     const items = [];
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) { items.push({ label: t("audio_label"), value: t("val_notSupported"), risk: 0 }); return items; }
+      if (!Ctx) { items.push({ label: t("audio_label"), value: tv("val_notSupported"), risk: 0 }); return items; }
       const ctx = new Ctx();
       const osc = ctx.createOscillator();
       const comp = ctx.createDynamicsCompressor();
@@ -180,7 +203,7 @@ const Collectors = {
       items.push({ label: t("audio_rate"), value: String(ctx.sampleRate), risk: 2 });
       ctx.close();
     } catch (e) {
-      items.push({ label: t("audio_label"), value: t("val_error", [e.message]), risk: 0 });
+      items.push({ label: t("audio_label"), value: tv("val_error", [e.message]), risk: 0 });
     }
     return items;
   },
@@ -215,7 +238,7 @@ const Collectors = {
       id: "fonts.count",
       count: detected.length,
       label: t("fonts_label", [String(detected.length)]),
-      value: detected.join(", ") || t("val_none"),
+      value: detected.join(", ") || tv("val_none"),
       risk: 3
     });
     return items;
@@ -230,28 +253,28 @@ const Collectors = {
       const emWidth = (() => { div.style.width = "100em"; document.body.appendChild(div); const w = div.clientWidth; div.remove(); return w; })();
       items.push({ label: t("dom_em"), value: String(emWidth), risk: 2 });
     } catch (e) {}
-    try { localStorage.setItem("__fp_test", "1"); localStorage.removeItem("__fp_test"); items.push({ label: t("dom_localStorage"), value: t("val_yes"), risk: 0 }); }
-    catch (e) { items.push({ label: t("dom_localStorage"), value: t("val_noWith", [e.name]), risk: 0 }); }
-    try { indexedDB.open("test", 1).onsuccess = function () { this.result.close(); }; items.push({ label: t("dom_indexeddb"), value: t("val_available"), risk: 0 }); }
-    catch (e) { items.push({ label: t("dom_indexeddb"), value: t("val_unavailable"), risk: 0 }); }
+    try { localStorage.setItem("__fp_test", "1"); localStorage.removeItem("__fp_test"); items.push({ label: t("dom_localStorage"), value: tv("val_yes"), risk: 0 }); }
+    catch (e) { items.push({ label: t("dom_localStorage"), value: tv("val_noWith", [e.name]), risk: 0 }); }
+    try { indexedDB.open("test", 1).onsuccess = function () { this.result.close(); }; items.push({ label: t("dom_indexeddb"), value: tv("val_available"), risk: 0 }); }
+    catch (e) { items.push({ label: t("dom_indexeddb"), value: tv("val_unavailable"), risk: 0 }); }
     const plugins = [...(navigator.plugins || [])].map(p => p.name).join(", ");
-    items.push({ label: t("dom_plugins"), value: plugins || t("val_none"), risk: 1 });
+    items.push({ label: t("dom_plugins"), value: plugins || tv("val_none"), risk: 1 });
     const mimes = [...(navigator.mimeTypes || [])].map(m => m.type).join(", ");
-    items.push({ label: t("dom_mimes"), value: mimes || t("val_none"), risk: 1 });
+    items.push({ label: t("dom_mimes"), value: mimes || tv("val_none"), risk: 1 });
     return items;
   },
 
   /* ---------- API de devices / capteurs ---------- */
   async deviceAPIs() {
     const items = [];
-    const avail = v => v ? t("val_available") : t("val_absent");
+    const avail = v => v ? tv("val_available") : tv("val_absent");
     items.push({ label: t("api_battery"), value: avail(typeof navigator.getBattery === "function"), risk: 1 });
     items.push({ label: t("api_bluetooth"), value: avail("bluetooth" in navigator), risk: 1 });
     items.push({ label: t("api_usb"), value: avail("usb" in navigator), risk: 1 });
     items.push({ label: t("api_serial"), value: avail("serial" in navigator), risk: 1 });
     items.push({ label: t("api_hid"), value: avail("hid" in navigator), risk: 1 });
     const rtc = "RTCPeerConnection" in window;
-    items.push({ label: t("api_webrtc"), value: rtc ? t("api_webrtcOn") : t("val_absent"), risk: rtc ? 3 : 0 });
+    items.push({ label: t("api_webrtc"), value: rtc ? tv("api_webrtcOn") : tv("val_absent"), risk: rtc ? 3 : 0 });
     items.push({ label: t("api_gamepad"), value: avail("getGamepads" in navigator), risk: 0 });
     items.push({ label: t("api_media"), value: avail(!!(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices)), risk: 1 });
     items.push({ label: t("api_speech"), value: avail("speechSynthesis" in window), risk: 1 });
@@ -262,7 +285,7 @@ const Collectors = {
   async navigationInfo() {
     const items = [];
     items.push({ label: t("nav_history"), value: String(history.length), risk: 1 });
-    items.push({ label: t("nav_perf"), value: performance.now().toFixed(3), risk: 1 });
+    items.push({ label: t("nav_perf"), value: performance.now().toFixed(3), risk: 1, volatile: true });
     return items;
   },
 
@@ -272,7 +295,7 @@ const Collectors = {
     let x = 0;
     for (let i = 0; i < 5e6; i++) { x += Math.sqrt(i); }
     const dt = performance.now() - t0;
-    return [{ label: t("nav_bench"), value: t("nav_benchVal", [dt.toFixed(1), x.toFixed(0)]), risk: 1 }];
+    return [{ label: t("nav_bench"), value: t("nav_benchVal", [dt.toFixed(1), x.toFixed(0)]), risk: 1, volatile: true }];
   },
 
   /* ---------- WebRTC + Client Hints + permissions ---------- */
@@ -282,23 +305,23 @@ const Collectors = {
     // Client Hints (User-Agent Client Hints)
     const uad = navigator.userAgentData;
     if (uad) {
-      const brands = (uad.brands || []).map(b => b.brand + " " + b.version).join(", ") || t("val_none");
+      const brands = (uad.brands || []).map(b => b.brand + " " + b.version).join(", ") || tv("val_none");
       items.push({ label: t("hints_brands"), value: brands, risk: 2 });
-      items.push({ label: t("hints_mobile"), value: uad.mobile ? t("val_yes") : t("val_no"), risk: 1 });
-      items.push({ label: t("hints_platform"), value: uad.platform || t("val_unknown"), risk: 2 });
+      items.push({ label: t("hints_mobile"), value: uad.mobile ? tv("val_yes") : tv("val_no"), risk: 1 });
+      items.push({ label: t("hints_platform"), value: uad.platform || tv("val_unknown"), risk: 2 });
     } else {
-      items.push({ label: t("hints_brands"), value: t("val_notSupported"), risk: 0 });
+      items.push({ label: t("hints_brands"), value: tv("val_notSupported"), risk: 0 });
     }
 
     // État des permissions sensibles (demandées ou non à l'utilisateur)
     const permState = async (name) => {
       try {
-        if (!navigator.permissions || !navigator.permissions.query) return t("val_unknown");
+        if (!navigator.permissions || !navigator.permissions.query) return tv("val_unknown");
         const st = await navigator.permissions.query({ name });
-        if (st.state === "granted") return t("val_granted");
-        if (st.state === "denied") return t("val_denied");
-        return t("val_prompt");
-      } catch (e) { return t("val_unknown"); }
+        if (st.state === "granted") return tv("val_granted");
+        if (st.state === "denied") return tv("val_denied");
+        return tv("val_prompt");
+      } catch (e) { return tv("val_unknown"); }
     };
     items.push({ label: t("perm_geo"), value: await permState("geolocation"), risk: 1 });
     items.push({ label: t("perm_camera"), value: await permState("camera"), risk: 1 });
@@ -307,25 +330,25 @@ const Collectors = {
     // Candidats WebRTC : une IP locale non masquée est une fuite possible
     const cands = await gatherWebrtcCandidates();
     if (!cands || !cands.length) {
-      items.push({ label: t("rtc_candidates"), value: t("val_none"), risk: 0 });
-      items.push({ label: t("rtc_leak"), value: t("rtc_leakNo"), risk: 0 });
+      items.push({ label: t("rtc_candidates"), value: tv("val_none"), risk: 0, volatile: true });
+      items.push({ label: t("rtc_leak"), value: tv("rtc_leakNo"), risk: 0 });
     } else {
       const parsed = cands.map(c => {
         const p = c.split(" ");
         return { addr: p[4] || "?", typ: p[7] || "?" };
       });
-      const hidden = a => /^\.local$/i.test(a) || a === "0.0.0.0" || /^0+:?:?0*$/.test(a) || a === "::";
-      const real = parsed.filter(x => x.addr && x.addr !== "?" && !hidden(x.addr) && x.typ !== "relay");
+      const real = parsed.filter(x => x.addr && x.addr !== "?" && !isHiddenRtcAddr(x.addr) && x.typ !== "relay");
       const mdns = parsed.filter(x => /\.local$/i.test(x.addr));
       const shown = [...new Set(parsed.map(x => x.addr + " (" + x.typ + ")"))].join(", ");
-      items.push({ label: t("rtc_candidates"), value: shown, risk: real.length ? 3 : 1 });
+      // Les noms mDNS (.local) sont aléatoires à chaque scan : cette ligne est exclue du hash global.
+      items.push({ label: t("rtc_candidates"), value: shown, risk: real.length ? 3 : 1, volatile: true });
       if (real.length) {
         const ips = [...new Set(real.map(x => x.addr))].join(", ");
-        items.push({ label: t("rtc_leak"), value: t("rtc_leakYes", [ips]), risk: 3 });
+        items.push({ label: t("rtc_leak"), value: tv("rtc_leakYes", [ips]), risk: 3 });
       } else if (mdns.length) {
-        items.push({ label: t("rtc_leak"), value: t("rtc_mdns"), risk: 0 });
+        items.push({ label: t("rtc_leak"), value: tv("rtc_mdns"), risk: 0 });
       } else {
-        items.push({ label: t("rtc_leak"), value: t("rtc_leakNo"), risk: 0 });
+        items.push({ label: t("rtc_leak"), value: tv("rtc_leakNo"), risk: 0 });
       }
     }
     return items;
@@ -342,12 +365,12 @@ const Collectors = {
     // 1. navigator.webdriver : signal d'automatisation
     const wd = !!n.webdriver;
     if (wd) bad++;
-    details.push({ label: t("coh_webdriver"), value: wd ? t("coh_webdriverOn") : t("coh_webdriverOff"), risk: wd ? 3 : 0 });
+    details.push({ label: t("coh_webdriver"), value: wd ? tv("coh_webdriverOn") : tv("coh_webdriverOff"), risk: wd ? 3 : 0 });
 
     // 2. Indice headless dans le User-Agent
     const hl = /headless/i.test(ua);
     if (hl) bad++;
-    details.push({ label: t("coh_headless"), value: hl ? t("val_yes") : t("val_no"), risk: hl ? 3 : 0 });
+    details.push({ label: t("coh_headless"), value: hl ? tv("val_yes") : tv("val_no"), risk: hl ? 3 : 0 });
 
     // 3. Cohérence User-Agent / navigator.platform
     let uaOs = "unknown";
@@ -369,7 +392,7 @@ const Collectors = {
     if (!osOk) bad++;
     details.push({
       label: t("coh_uaPlatform"),
-      value: osOk ? t("coh_consistent") : t("coh_uaMismatch", [t("os_" + uaOs), t("os_" + platOs)]),
+      value: osOk ? tv("coh_consistent") : tv("coh_uaMismatch", [tv("os_" + uaOs), tv("os_" + platOs)]),
       risk: osOk ? 0 : 2
     });
 
@@ -380,7 +403,7 @@ const Collectors = {
     if (!touchOk) bad++;
     details.push({
       label: t("coh_touch"),
-      value: touchOk ? t("coh_consistent") : t("coh_touchMismatch", [String(touch), mobileUa ? t("val_yes") : t("val_no")]),
+      value: touchOk ? tv("coh_consistent") : tv("coh_touchMismatch", [String(touch), mobileUa ? tv("val_yes") : tv("val_no")]),
       risk: touchOk ? 0 : 2
     });
 
@@ -391,7 +414,7 @@ const Collectors = {
     if (!langOk) bad++;
     details.push({
       label: t("coh_lang"),
-      value: langOk ? t("coh_consistent") : t("coh_langMismatch", [lang, langs.join(", ")]),
+      value: langOk ? tv("coh_consistent") : tv("coh_langMismatch", [lang, langs.join(", ")]),
       risk: langOk ? 0 : 1
     });
 
@@ -404,13 +427,13 @@ const Collectors = {
     if (!hwOk) bad++;
     details.push({
       label: t("coh_cpu"),
-      value: hwOk ? t("coh_consistent") : t("coh_cpuMismatch", [String(cores), ram === null ? t("val_notSupported") : String(ram)]),
+      value: hwOk ? tv("coh_consistent") : tv("coh_cpuMismatch", [String(cores), ram === null ? tv("val_notSupported") : String(ram)]),
       risk: hwOk ? 0 : 2
     });
 
     const summary = {
       label: t("coh_summary", [String(bad)]),
-      value: bad ? t("coh_some", [String(bad)]) : t("coh_none"),
+      value: bad ? tv("coh_some", [String(bad)]) : tv("coh_none"),
       risk: bad ? 3 : 0
     };
     return [summary, ...details];
@@ -508,6 +531,17 @@ function rarityFactor(item) {
   return 1.0;
 }
 
+/* Texte canonique haché pour l'empreinte globale : indépendant de la langue de
+   l'interface et stable entre deux scans (les valeurs marquées volatile sont exclues). */
+function fingerprintInput(results) {
+  const parts = [];
+  results.forEach((r, si) => r.items.forEach((it, ii) => {
+    if (it.volatile) return;
+    parts.push((it.id || ("s" + si + "." + ii)) + "=" + hashValue(it.value));
+  }));
+  return parts.join("|");
+}
+
 async function runFullScan() {
   const sections = [
     { title: t("sec_general"), fn: Collectors.general },
@@ -531,9 +565,11 @@ async function runFullScan() {
     results.push({ title: s.title, items });
   }
 
-  // Empreinte globale = hash de toutes les valeurs (les libellés ne changent pas entre deux scans)
-  const allValues = results.flatMap(r => r.items.map(i => i.label + "=" + i.value)).join("|");
-  const fingerprintHash = await sha256Hex(allValues);
+  // Empreinte globale = hash stable des données, indépendant de la langue de GÖZ.
+  // - les libellés traduits ne comptent pas : on utilise des clés fixes (id ou position) ;
+  // - les valeurs traduites passent par tv() : même forme canonique dans les 3 langues ;
+  // - les valeurs volatiles (temps de mesure, noms mDNS aléatoires) sont exclues.
+  const fingerprintHash = await sha256Hex(fingerprintInput(results));
 
   // Estimation locale d'unicité : poids de base (risk) × rareté locale de la valeur.
   // Une valeur courante (Windows, 1920×1080, 4 cœurs…) compte moins ; une valeur rare compte plus.

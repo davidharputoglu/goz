@@ -675,6 +675,8 @@ Firefox 78+ ve Chromium tarayıcıları (Chrome, Edge, Brave, Opera, Vivaldi) i�
 ## 📝 Changelog (français)
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- Correction du hash global : il reste identique entre deux scans et quand on change la langue de GÖZ (clés stables, valeurs traduites canoniques via `tv()`, exclusion des valeurs volatiles : temps de mesure et noms mDNS WebRTC).
+- WebRTC : les noms mDNS `.local` sont reconnus comme adresses masquées (plus de fausse alerte de fuite d'IP locale).
 - README trilingue (🇬🇧 anglais, 🇫🇷 français, 🇹🇷 turc) : présentation, fonctionnalités, installation détaillée pour Firefox, Chrome, Edge, Brave, Opera, Vivaldi et Safari, utilisation, vie privée, limites, FAQ et « À propos / About / Hakkında » dans les trois langues.
 - Page d'options (`options.html`, `options.js`, `options.css`) en anglais, français et turc : langue de l'interface et case « ville approximative par IP » ; bouton « ⚙️ Réglages » dans la popup (`runtime.openOptionsPage()`) et `options_ui` dans les deux manifestes.
 - Bloc « 🔗 Ce que GÖZ ne voit pas : sites de test externes » dans la popup : liens cliquables vers BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test et Wireshark.
