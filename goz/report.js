@@ -12,7 +12,7 @@ function gozFormatDate(ms) {
     " " + gozPad2(d.getHours()) + ":" + gozPad2(d.getMinutes()) + ":" + gozPad2(d.getSeconds());
 }
 
-/* Nom de fichier sûr à partir du nom d'hôte : goz-example.com.txt */
+/* Nom de fichier sûr à partir du nom d'hôte : example.com.txt */
 function gozSafeFileName(host) {
   const s = String(host || "")
     .replace(/[^a-zA-Z0-9._-]+/g, "_")

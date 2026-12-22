@@ -238,7 +238,7 @@ async function exportSiteReports() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "goz-" + gozSafeFileName(site.host) + ".txt";
+    a.download = gozSafeFileName(site.host) + ".txt";
     document.body.appendChild(a);
     a.click();
     a.remove();
