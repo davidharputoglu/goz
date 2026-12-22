@@ -721,5 +721,74 @@
   },
   "report_sectionFingerprint": {
     "message": "BROWSER FINGERPRINT"
+  },
+  "report_len_short": {
+    "message": "Short"
+  },
+  "report_len_medium": {
+    "message": "Medium"
+  },
+  "report_len_long": {
+    "message": "Long"
+  },
+  "report_fmt_report": {
+    "message": "Written report"
+  },
+  "report_fmt_table": {
+    "message": "Table"
+  },
+  "report_len_label": {
+    "message": "Report length"
+  },
+  "report_fmt_label": {
+    "message": "Report layout"
+  },
+  "report_sectionQA": {
+    "message": "QUESTIONS — WHAT WEBSITES KNOW"
+  },
+  "report_sectionFPData": {
+    "message": "FINGERPRINT DATA (main values)"
+  },
+  "report_risk": {
+    "message": "Risk"
+  },
+  "report_p_intro": {
+    "message": "Report for site $1, generated on $2."
+  },
+  "report_p_visit": {
+    "message": "First visit: $1; last visit: $2."
+  },
+  "report_p_ip": {
+    "message": "Your public IP address is $1. Approximate city (from IP): $2."
+  },
+  "report_p_count": {
+    "message": "Requests observed for this site: $1, of which $2 with cookies."
+  },
+  "report_p_thirdCount": {
+    "message": "Number of third-party domains called: $1."
+  },
+  "report_p_third": {
+    "message": "Third-party domains called from this page: $1."
+  },
+  "report_p_headers": {
+    "message": "Headers sent (seen by a test server): $1."
+  },
+  "report_p_headersNA": {
+    "message": "Headers sent: httpbin.org mirror unreachable — check your connection."
+  },
+  "report_p_fp": {
+    "message": "Your browser's global fingerprint (SHA-256): $1."
+  },
+  "report_p_entropy": {
+    "message": "Local uniqueness estimate (entropy): $1."
+  },
+  "report_bullet": {
+    "message": "• $1: $2 (risk: $3/3)"
+  },
+  "report_qa_bullet": {
+    "message": "• $1 — $2 ($3)"
+  },
+  "report_none": {
+    "message": "none"
   }
 }

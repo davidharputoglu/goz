@@ -721,5 +721,74 @@
   },
   "report_sectionFingerprint": {
     "message": "TARAYICI PARMAK İZİ"
+  },
+  "report_len_short": {
+    "message": "Kısa"
+  },
+  "report_len_medium": {
+    "message": "Orta"
+  },
+  "report_len_long": {
+    "message": "Uzun"
+  },
+  "report_fmt_report": {
+    "message": "Yazılı rapor"
+  },
+  "report_fmt_table": {
+    "message": "Tablo"
+  },
+  "report_len_label": {
+    "message": "Rapor uzunluğu"
+  },
+  "report_fmt_label": {
+    "message": "Rapor düzeni"
+  },
+  "report_sectionQA": {
+    "message": "SORULAR — SİTELERİN BİLDİKLERİ"
+  },
+  "report_sectionFPData": {
+    "message": "PARMAK İZİ VERİLERİ (ana değerler)"
+  },
+  "report_risk": {
+    "message": "Risk"
+  },
+  "report_p_intro": {
+    "message": "Site $1 için rapor, oluşturulma: $2."
+  },
+  "report_p_visit": {
+    "message": "İlk ziyaret: $1; son ziyaret: $2."
+  },
+  "report_p_ip": {
+    "message": "Genel IP adresiniz $1. Yaklaşık şehir (IP'den): $2."
+  },
+  "report_p_count": {
+    "message": "Bu site için gözlenen istekler: $1, bunlardan $2 tanesi çerezli."
+  },
+  "report_p_thirdCount": {
+    "message": "Çağrılan üçüncü taraf alan adı sayısı: $1."
+  },
+  "report_p_third": {
+    "message": "Bu sayfadan çağrılan üçüncü taraf alan adları: $1."
+  },
+  "report_p_headers": {
+    "message": "Gönderilen başlıklar (bir test sunucusunun gördüğü): $1."
+  },
+  "report_p_headersNA": {
+    "message": "Gönderilen başlıklar: httpbin.org aynasına ulaşılamıyor — bağlantınızı kontrol edin."
+  },
+  "report_p_fp": {
+    "message": "Tarayıcınızın genel parmak izi (SHA-256): $1."
+  },
+  "report_p_entropy": {
+    "message": "Yerel benzersizlik tahmini (entropi): $1."
+  },
+  "report_bullet": {
+    "message": "• $1: $2 (risk: $3/3)"
+  },
+  "report_qa_bullet": {
+    "message": "• $1 — $2 ($3)"
+  },
+  "report_none": {
+    "message": "yok"
   }
 }

@@ -58,6 +58,16 @@ function applyStaticI18n() {
   document.getElementById("btn-copy").textContent = t("popup_copy");
   document.getElementById("btn-csv").textContent = t("popup_csv");
   document.getElementById("btn-report").textContent = t("popup_report");
+  document.getElementById("report-len-short").textContent = t("report_len_short");
+  document.getElementById("report-len-medium").textContent = t("report_len_medium");
+  document.getElementById("report-len-long").textContent = t("report_len_long");
+  document.getElementById("report-fmt-report").textContent = t("report_fmt_report");
+  document.getElementById("report-fmt-table").textContent = t("report_fmt_table");
+  for (const [id, labelKey] of [["report-length", "report_len_label"], ["report-format", "report_fmt_label"]]) {
+    const sel = document.getElementById(id);
+    sel.title = t(labelKey);
+    sel.setAttribute("aria-label", t(labelKey));
+  }
   document.getElementById("btn-options").textContent = t("options_heading");
   document.getElementById("network-summary").textContent = t("popup_networkTitle");
   document.getElementById("network-content").textContent = t("net_loading");
@@ -231,9 +241,12 @@ async function exportSiteReports() {
   const sites = resp.sites || [];
   if (!sites.length) { setStatus(t("report_noSites"), false); return; }
 
+  // Choix de l'utilisateur au moment de l'export (non mémorisé : défaut à chaque ouverture)
+  const length = document.getElementById("report-length").value || "medium";
+  const format = document.getElementById("report-format").value || "report";
   const now = Date.now();
   for (const site of sites) {
-    const text = gozSiteReportText(site, resp, lastScan, t, now);
+    const text = gozSiteReportText(site, resp, lastScan, t, now, { length, format });
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -721,5 +721,74 @@
   },
   "report_sectionFingerprint": {
     "message": "EMPREINTE DU NAVIGATEUR"
+  },
+  "report_len_short": {
+    "message": "Court"
+  },
+  "report_len_medium": {
+    "message": "Moyen"
+  },
+  "report_len_long": {
+    "message": "Long"
+  },
+  "report_fmt_report": {
+    "message": "Rapport rédigé"
+  },
+  "report_fmt_table": {
+    "message": "Tableau"
+  },
+  "report_len_label": {
+    "message": "Longueur du rapport"
+  },
+  "report_fmt_label": {
+    "message": "Présentation du rapport"
+  },
+  "report_sectionQA": {
+    "message": "QUESTIONS — CE QUE LES SITES SAVENT"
+  },
+  "report_sectionFPData": {
+    "message": "DONNÉES D'EMPREINTE (valeurs principales)"
+  },
+  "report_risk": {
+    "message": "Risque"
+  },
+  "report_p_intro": {
+    "message": "Rapport pour le site $1, généré le $2."
+  },
+  "report_p_visit": {
+    "message": "Première visite : $1 ; dernière visite : $2."
+  },
+  "report_p_ip": {
+    "message": "Votre adresse IP publique est $1. Ville approximative (d'après l'IP) : $2."
+  },
+  "report_p_count": {
+    "message": "Requêtes observées pour ce site : $1, dont $2 avec cookies."
+  },
+  "report_p_thirdCount": {
+    "message": "Nombre de domaines tiers appelés : $1."
+  },
+  "report_p_third": {
+    "message": "Domaines tiers appelés depuis cette page : $1."
+  },
+  "report_p_headers": {
+    "message": "En-têtes envoyés (vus par un serveur test) : $1."
+  },
+  "report_p_headersNA": {
+    "message": "En-têtes envoyés : miroir httpbin.org inaccessible — vérifiez votre connexion."
+  },
+  "report_p_fp": {
+    "message": "Empreinte globale de votre navigateur (SHA-256) : $1."
+  },
+  "report_p_entropy": {
+    "message": "Estimation locale d'unicité (entropie) : $1."
+  },
+  "report_bullet": {
+    "message": "• $1 : $2 (risque : $3/3)"
+  },
+  "report_qa_bullet": {
+    "message": "• $1 — $2 ($3)"
+  },
+  "report_none": {
+    "message": "aucun"
   }
 }

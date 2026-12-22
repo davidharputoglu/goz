@@ -68,6 +68,16 @@ button {
   font-size: 12px;
 }
 button:hover { border-color: var(--accent); }
+.toolbar select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #44454e;
+  border-radius: 6px;
+  padding: 5px 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.toolbar select:hover { border-color: var(--accent); }
 .badge { margin-left: auto; color: var(--muted); }
 
 main { padding: 0 16px; }
