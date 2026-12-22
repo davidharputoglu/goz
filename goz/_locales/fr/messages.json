@@ -692,8 +692,17 @@
   "report_noSites": {
     "message": "Aucun site visité pour l'instant. Ouvrez une page web, puis réessayez."
   },
+  "report_noPage": {
+    "message": "Aucune donnée réseau pour la page actuelle. Rechargez la page, puis réessayez."
+  },
   "report_exported": {
-    "message": "$1 rapport(s) de site téléchargé(s) (.txt)."
+    "message": "$1 téléchargé."
+  },
+  "report_file_report": {
+    "message": "rapport"
+  },
+  "report_file_table": {
+    "message": "tableau"
   },
   "report_title": {
     "message": "GÖZ — Rapport de site"

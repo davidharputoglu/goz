@@ -692,8 +692,17 @@
   "report_noSites": {
     "message": "No site visited yet. Open a web page, then try again."
   },
+  "report_noPage": {
+    "message": "No network data for the current page. Reload the page, then try again."
+  },
   "report_exported": {
-    "message": "$1 site report(s) downloaded (.txt)."
+    "message": "$1 downloaded."
+  },
+  "report_file_report": {
+    "message": "report"
+  },
+  "report_file_table": {
+    "message": "table"
   },
   "report_title": {
     "message": "GÖZ — Site report"

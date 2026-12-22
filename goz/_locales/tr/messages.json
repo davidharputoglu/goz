@@ -692,8 +692,17 @@
   "report_noSites": {
     "message": "Henüz ziyaret edilen site yok. Bir web sayfası açıp yeniden deneyin."
   },
+  "report_noPage": {
+    "message": "Geçerli sayfa için ağ verisi yok. Sayfayı yenileyip yeniden deneyin."
+  },
   "report_exported": {
-    "message": "$1 site raporu (.txt) indirildi."
+    "message": "$1 indirildi."
+  },
+  "report_file_report": {
+    "message": "rapor"
+  },
+  "report_file_table": {
+    "message": "tablo"
   },
   "report_title": {
     "message": "GÖZ — Site raporu"

@@ -227,7 +227,7 @@ document.getElementById("btn-csv").addEventListener("click", () => {
   URL.revokeObjectURL(a.href);
 });
 
-/* ---------- Export « Rapport .txt » : un fichier par site visité ---------- */
+/* ---------- Export « Rapport .txt » : un seul fichier, celui de la page actuelle ---------- */
 async function exportSiteReports() {
   if (!lastScan) { setStatus(t("report_noScan"), false); return; }
   let resp;
@@ -239,27 +239,27 @@ async function exportSiteReports() {
   }
   if (!resp || !resp.ok) { setStatus(t("net_noData"), false); return; }
   const sites = resp.sites || [];
-  if (!sites.length) { setStatus(t("report_noSites"), false); return; }
+  if (!sites.length) { setStatus(t("report_noPage"), false); return; }
+  const site = sites[0];
 
   // Choix de l'utilisateur au moment de l'export (non mémorisé : défaut à chaque ouverture)
   const length = document.getElementById("report-length").value || "medium";
   const format = document.getElementById("report-format").value || "report";
   const now = Date.now();
-  for (const site of sites) {
-    const text = gozSiteReportText(site, resp, lastScan, t, now, { length, format });
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = gozSafeFileName(site.host) + ".txt";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    // petit délai pour que le navigateur traite chaque téléchargement séparément
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  setStatus(t("report_exported", [String(sites.length)]), true);
+  const text = gozSiteReportText(site, resp, lastScan, t, now, { length, format });
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  // « rapport » ou « tableau » dans le nom, selon la langue, pour séparer les fichiers
+  const kind = format === "table" ? t("report_file_table") : t("report_file_report");
+  const fileName = gozSafeFileName(site.host) + "-" + gozSafeFileName(kind) + ".txt";
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setStatus(t("report_exported", [fileName]), true);
 }
 
 document.getElementById("btn-report").addEventListener("click", exportSiteReports);

@@ -232,23 +232,31 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       }
       case "getSiteReports": {
-        // Rapport .txt par site visité : infos réseau communes + stats de chaque site
+        // Rapport .txt de la page actuelle uniquement : infos réseau communes + stats de son site
+        let pageUrl = null;
+        try {
+          const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+          pageUrl = tab ? tab.url : null;
+        } catch (e) { /* ignore */ }
+        let pageHost = null;
+        try { pageHost = new URL(pageUrl).hostname; } catch (e) {}
         const sent = await fetchSentHeaders();
-        const sites = Object.values(state.sites || {})
-          .sort((a, b) => b.lastSeen - a.lastSeen)
-          .map(s => ({
-            host: s.host,
-            firstSeen: s.firstSeen,
-            lastSeen: s.lastSeen,
-            requests: s.requests,
-            cookies: s.cookies,
-            thirdParty: Object.entries(s.thirdParty || {}).sort((a, b) => b[1] - a[1])
-          }));
+        const allSites = state.sites || {};
+        const site = (pageHost && Object.prototype.hasOwnProperty.call(allSites, pageHost)) ? allSites[pageHost] : null;
+        const sites = site ? [{
+          host: site.host,
+          firstSeen: site.firstSeen,
+          lastSeen: site.lastSeen,
+          requests: site.requests,
+          cookies: site.cookies,
+          thirdParty: Object.entries(site.thirdParty || {}).sort((a, b) => b[1] - a[1])
+        }] : [];
         sendResponse({
           ok: true,
           publicIp: state.publicIp,
           geoEnabled: state.geoEnabled,
           sentHeaders: sent ? sent.headers : null,
+          pageHost,
           sites
         });
         break;
