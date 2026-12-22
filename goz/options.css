@@ -66,6 +66,7 @@ select:hover { border-color: var(--accent); }
   transition: opacity .2s;
 }
 .status.visible { opacity: 1; }
+.status.warn { color: var(--accent); }
 
 footer { margin-top: 18px; color: var(--muted); }
 .credits { font-size: 12px; }

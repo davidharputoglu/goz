@@ -198,10 +198,10 @@ Safari cannot load the Firefox or Chrome packages directly. A conversion with Xc
 ### Privacy: what leaves your browser
 
 - **The analysis stays on your device.** No account, no GÖZ server, no analytics, no telemetry.
-- **Network panel** contacts `api.ipify.org` (public IP only) and `httpbin.org/header` (the headers really sent). The city lookup via `ipwho.is` happens **only** when you tick the checkbox in the network panel or in the settings page: your IP address is then sent to `ipwho.is`. These requests reveal your IP address to those services, like any website you visit.
+- **Network panel** contacts `api.ipify.org` (public IP only) and `httpbin.org/header` (the headers really sent). The city lookup via `ipwho.is` happens **only** when you tick the checkbox in the network panel or in the settings page **and accept the location data consent request** (Firefox built-in consent): your IP address is then sent to `ipwho.is`. Without this consent, `ipwho.is` is never contacted. These requests reveal your IP address to those services, like any website you visit.
 - **External test sites** are contacted only when you click their link.
 - **Storage**: `storage.local` keeps your language (`gozLang`) and the city checkbox (`gozGeoEnabled`). `storage.session` keeps the network state for the session. No browsing history is stored.
-- **Firefox data collection declaration**: the manifest sets `data_collection_permissions` with `required: ["none"]`. GÖZ collects no personal data for the developer and transmits no analysis result.
+- **Firefox data collection declaration**: the manifest sets `data_collection_permissions` with `required: ["none"]` and `optional: ["locationInfo"]`. GÖZ collects no personal data for the developer and transmits no analysis result. The city is requested from `ipwho.is` only after you agree to the location data request (`permissions.request`). If you remove this permission in `about:addons`, the checkbox is cleared and `ipwho.is` is no longer contacted.
 - **Uninstall**: removing the extension deletes this local data.
 
 ### Limitations (honest)
@@ -221,7 +221,7 @@ To go further: Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canvas Bloc
 ### Quick FAQ
 
 **Does GÖZ send my data somewhere?**
-No. The analysis and results stay in the popup. The network panel contacts `api.ipify.org` (IP only) and `httpbin.org/header` (headers). `ipwho.is` (city) is called only if you tick the city checkbox. External test sites open only when you click them. There is no GÖZ server.
+No. The analysis and results stay in the popup. The network panel contacts `api.ipify.org` (IP only) and `httpbin.org/header` (headers). `ipwho.is` (city) is called only if you tick the city checkbox and accept the location data consent request. External test sites open only when you click them. There is no GÖZ server.
 
 **Why doesn't JavaScript see my IP address?**
 A page script cannot read the source IP address of its connection; the server sees it. GÖZ shows it in the network panel, not in the JavaScript scan.
@@ -440,9 +440,10 @@ Safari ne peut pas charger directement les paquets Firefox ou Chrome. Une conver
 ### Vie privée : ce qui sort de votre navigateur
 
 - **L'analyse reste sur votre appareil.** Aucun compte, aucun serveur GÖZ, aucune analyse d'audience, aucune télémétrie.
-- **Panneau réseau** : contacte `api.ipify.org` (IP publique seule) et `httpbin.org/header` (les en-têtes réellement envoyés). La recherche de ville via `ipwho.is` a lieu **uniquement** si vous cochez la case dans le panneau réseau ou dans la page d'options : votre adresse IP est alors envoyée à `ipwho.is`. Ces requêtes révèlent votre adresse IP à ces services, comme n'importe quel site que vous visitez.
+- **Panneau réseau** : contacte `api.ipify.org` (IP publique seule) et `httpbin.org/header` (les en-têtes réellement envoyés). La recherche de ville via `ipwho.is` a lieu **uniquement** si vous cochez la case dans le panneau réseau ou dans la page d'options **et acceptez la demande de partage de la localisation** (consentement intégré à Firefox) : votre adresse IP est alors envoyée à `ipwho.is`. Sans cet accord, `ipwho.is` n'est jamais contacté. Ces requêtes révèlent votre adresse IP à ces services, comme n'importe quel site que vous visitez.
 - **Sites de test externes** : contactés seulement quand vous cliquez sur leur lien.
 - **Stockage** : `storage.local` garde votre langue (`gozLang`) et la case ville (`gozGeoEnabled`). `storage.session` garde l'état réseau de la session. Aucun historique de navigation n'est stocké.
+- **Déclaration de collecte de données Firefox** : le manifeste déclare `data_collection_permissions` avec `required: ["none"]` et `optional: ["locationInfo"]`. GÖZ ne collecte aucune donnée personnelle pour le développeur et ne transmet aucun résultat d'analyse. La ville n'est demandée à `ipwho.is` qu'après votre accord au partage de la localisation (`permissions.request`). Si vous retirez cette autorisation dans `about:addons`, la case est décochée et `ipwho.is` n'est plus contacté.
 - **Désinstallation** : retirer l'extension supprime ces données locales.
 
 ### Limites honnêtes
@@ -462,7 +463,7 @@ Pour compléter : Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canvas B
 ### FAQ rapide
 
 **GÖZ envoie-t-il mes données quelque part ?**
-Non. L'analyse et les résultats restent dans la popup. Le panneau réseau contacte `api.ipify.org` (IP seule) et `httpbin.org/header` (en-têtes). `ipwho.is` (ville) n'est appelé que si vous cochez la case ville. Les sites de test externes ne s'ouvrent que si vous cliquez dessus. Il n'y a pas de serveur GÖZ.
+Non. L'analyse et les résultats restent dans la popup. Le panneau réseau contacte `api.ipify.org` (IP seule) et `httpbin.org/header` (en-têtes). `ipwho.is` (ville) n'est appelé que si vous cochez la case ville et acceptez le partage de la localisation. Les sites de test externes ne s'ouvrent que si vous cliquez dessus. Il n'y a pas de serveur GÖZ.
 
 **Pourquoi JavaScript ne voit-il pas mon adresse IP ?**
 Le script d'une page n'a pas accès à l'IP source de la connexion ; c'est le serveur qui la voit. GÖZ l'affiche dans le panneau réseau, pas dans l'analyse JavaScript.
@@ -678,9 +679,10 @@ Safari, Firefox veya Chrome paketlerini doğrudan yükleyemez. Mac'te Xcode ile 
 ### Gizlilik: tarayıcınızdan neler çıkar?
 
 - **Analiz cihazınızda kalır.** Hesap yok, GÖZ sunucusu yok, analitik yok, telemetri yok.
-- **Ağ paneli**: `api.ipify.org` (yalnızca genel IP) ve `httpbin.org/header` (gerçekten gönderilen başlıklar) adreslerine bağlanır. `ipwho.is` ile şehir araması **yalnızca** ağ panelindeki veya ayarlar sayfasındaki kutuyu işaretlerseniz yapılır: IP adresiniz o zaman `ipwho.is`'e gönderilir. Bu istekler, ziyaret ettiğiniz her site gibi IP adresinizi bu servislere gösterir.
+- **Ağ paneli**: `api.ipify.org` (yalnızca genel IP) ve `httpbin.org/header` (gerçekten gönderilen başlıklar) adreslerine bağlanır. `ipwho.is` ile şehir araması **yalnızca** ağ panelindeki veya ayarlar sayfasındaki kutuyu işaretler **ve konum paylaşımı isteğini kabul ederseniz** (Firefox'un yerleşik izni) yapılır: IP adresiniz o zaman `ipwho.is`'e gönderilir. Bu izin olmadan `ipwho.is`'e hiç bağlanılmaz. Bu istekler, ziyaret ettiğiniz her site gibi IP adresinizi bu servislere gösterir.
 - **Harici test siteleri** yalnızca bağlantılarına tıkladığınızda açılır.
 - **Depolama**: `storage.local` dilinizi (`gozLang`) ve şehir onay kutusunu (`gozGeoEnabled`) saklar. `storage.session` oturumun ağ durumunu saklar. Gezinti geçmişi saklanmaz.
+- **Firefox veri toplama bildirimi**: manifest `data_collection_permissions` anahtarını `required: ["none"]` ve `optional: ["locationInfo"]` ile bildirir. GÖZ geliştirici için hiçbir kişisel veri toplamaz ve hiçbir analiz sonucu göndermez. Şehir, `ipwho.is`'ten yalnızca konum paylaşımını kabul ettikten sonra istenir (`permissions.request`). Bu izni `about:addons` içinde kaldırırsanız onay kutusu temizlenir ve `ipwho.is`'e artık bağlanılmaz.
 - **Kaldırma**: uzantıyı kaldırmak bu yerel verileri siler.
 
 ### Sınırlar (dürüstçe)
@@ -700,7 +702,7 @@ Daha fazlası için: Cover Your Tracks (EFF), BrowserLeaks, uBlock Origin, Canva
 ### Kısa SSS
 
 **GÖZ verilerimi bir yere gönderiyor mu?**
-Hayır. Analiz ve sonuçlar açılır pencerede kalır. Ağ paneli `api.ipify.org` (yalnızca IP) ve `httpbin.org/header` (başlıklar) adreslerine bağlanır. `ipwho.is` (şehir) yalnızca şehir onay kutusunu işaretlerseniz çağrılır. Harici test siteleri yalnızca tıkladığınızda açılır. GÖZ sunucusu yoktur.
+Hayır. Analiz ve sonuçlar açılır pencerede kalır. Ağ paneli `api.ipify.org` (yalnızca IP) ve `httpbin.org/header` (başlıklar) adreslerine bağlanır. `ipwho.is` (şehir) yalnızca şehir onay kutusunu işaretler ve konum paylaşımını kabul ederseniz çağrılır. Harici test siteleri yalnızca tıkladığınızda açılır. GÖZ sunucusu yoktur.
 
 **JavaScript neden IP adresimi göremiyor?**
 Sayfa betiği bağlantının kaynak IP adresine erişemez; onu sunucu görür. GÖZ bunu JavaScript taramasında değil, ağ panelinde gösterir.
@@ -731,7 +733,8 @@ Firefox 140+ (bilgisayar), Firefox for Android 142+ ve Chromium tarayıcıları 
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
 - Compatibilité Firefox pour Android : `browser_specific_settings.gecko_android` (`strict_min_version` 142.0) ; popup adaptée aux petits écrans (`max-width: 100%`, marges réduites, balise `viewport` sur la popup et la page d'options) ; README mis à jour (encadré Android dans les trois langues).
-- Déclaration de collecte de données pour addons.mozilla.org : `browser_specific_settings.gecko.data_collection_permissions` avec `required: ["none"]` (aucune donnée personnelle collectée ni transmise) ; version minimale Firefox portée à 140.0 (ordinateur) et 142.0 (Android), seules versions qui gèrent cette déclaration.
+- Consentement « locationInfo » pour la ville via ipwho.is : `data_collection_permissions.optional = ["locationInfo"]` dans le manifeste ; la case demande l'accord avec `permissions.request({ data_collection: ["locationInfo"] })` dans la popup et la page d'options ; `ipwho.is` n'est contacté que si l'accord est donné (contrôlé aussi au démarrage et dans le fond) ; si l'accord est retiré dans about:addons, la case est décochée et la ville oubliée ; README (3 langues) et messages mis à jour.
+- Déclaration de collecte de données pour addons.mozilla.org : `browser_specific_settings.gecko.data_collection_permissions` avec `required: ["none"]` et `optional: ["locationInfo"]` (aucune donnée requise ; localisation seulement si l'utilisateur accepte) ; version minimale Firefox portée à 140.0 (ordinateur) et 142.0 (Android), seules versions qui gèrent cette déclaration.
 - Export « Rapport .txt » : bouton « ⬇ Rapport .txt » dans la popup ; un seul fichier texte, celui de la page actuelle (`<hôte>-rapport.txt` ou `<hôte>-tableau.txt`, libellé localisé : `report`/`table`, `rapport`/`tableau`, `rapor`/`tablo`) avec la date du rapport, la première et la dernière visite, l'hôte, l'IP publique, la ville approximative (uniquement si la case est cochée), les requêtes observées et les requêtes avec cookies, les en-têtes envoyés, les domaines tiers avec leurs nombres, le hash global et l'entropie. Choix par l'utilisateur au moment de l'export (non mémorisé) : longueur (court, moyen, long) et présentation (rapport rédigé ou tableau), dans la langue de l'interface (langue du navigateur par défaut). Nouvelle collecte `sites` dans le background (message `getSiteReports`, filtré sur l'hôte de l'onglet actif) et fichier `goz/report.js`.
 - Correction du hash global : il reste identique entre deux scans et quand on change la langue de GÖZ (clés stables, valeurs traduites canoniques via `tv()`, exclusion des valeurs volatiles : temps de mesure et noms mDNS WebRTC).
 - WebRTC : les noms mDNS `.local` sont reconnus comme adresses masquées (plus de fausse alerte de fuite d'IP locale).

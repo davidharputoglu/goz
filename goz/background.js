@@ -54,6 +54,7 @@ async function loadState() {
   }
   // Préférence « ville par IP » : stockée dans storage.local, désactivée par défaut
   state.geoEnabled = await loadGeoPref();
+  await syncGeoConsent();
   if (!state.geoEnabled && state.publicIp) state.publicIp.geo = null; // oublie une ville mémorisée
 }
 
@@ -79,15 +80,39 @@ function saveState(now) {
 
 /* ---------- IP publique + ville approximative + en-têtes vus par le serveur ---------- */
 
+/* Consentement « locationInfo » : la ville par IP envoie l'IP à ipwho.is.
+   Déclaré dans le manifeste (data_collection_permissions.optional) et demandé
+   par permissions.request() depuis la popup ou la page d'options. Sans accord,
+   ipwho.is n'est jamais contacté. Sur Chromium, pas de consentement intégré. */
+async function hasGeoConsent() {
+  try {
+    if (!api.permissions || !api.permissions.getAll) return true;
+    const all = await api.permissions.getAll();
+    if (!all || !Array.isArray(all.data_collection)) return true; // Chromium : pas de consentement intégré
+    return all.data_collection.includes("locationInfo");
+  } catch (e) { return false; }
+}
+
+/* Si l'accord a été retiré (about:addons), oublie la case et la ville mémorisée. */
+async function syncGeoConsent() {
+  if (state.geoEnabled && !(await hasGeoConsent())) {
+    state.geoEnabled = false;
+    try { await api.storage.local.set({ [GEO_KEY]: false }); } catch (e) { /* ignore */ }
+    if (state.publicIp) state.publicIp.geo = null;
+    saveState(true);
+  }
+  return state.geoEnabled;
+}
+
 /* Services externes contactés (voir popup « À propos & limites ») :
    - api.ipify.org : IP publique seule (toujours) ;
    - ipwho.is : IP publique + ville approximative, UNIQUEMENT si l'utilisateur a coché
-     la case « Rechercher ma ville approximative » dans le panneau réseau ;
+     la case « Rechercher ma ville approximative » ET accepté le partage de la localisation ;
    - httpbin.org/header : en-têtes réellement envoyés (fetchSentHeaders). */
 async function fetchPublicInfo() {
   let ip = null;
   let geo = null;
-  if (state.geoEnabled) {
+  if (state.geoEnabled && (await hasGeoConsent())) {
     try {
       const r = await fetch("https://ipwho.is/");
       const j = await r.json();
@@ -200,6 +225,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     await ready();
     switch (msg && msg.type) {
       case "getNetworkSummary": {
+        await syncGeoConsent();
         // Récupère l'onglet actif pour cibler son domaine
         let pageUrl = null;
         try {
@@ -232,6 +258,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       }
       case "getSiteReports": {
+        await syncGeoConsent();
         // Rapport .txt de la page actuelle uniquement : infos réseau communes + stats de son site
         let pageUrl = null;
         try {
@@ -262,10 +289,13 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       }
       case "setGeoEnabled": {
-        state.geoEnabled = !!msg.enabled;
-        try { await api.storage.local.set({ [GEO_KEY]: state.geoEnabled }); } catch (e) { /* ignore */ }
-        if (state.geoEnabled) {
-          // L'utilisateur vient de demander la ville : interroge ipwho.is maintenant
+        // La ville par IP n'est activée que si l'accord « locationInfo » est donné
+        const want = !!msg.enabled;
+        const allowed = want && (await hasGeoConsent());
+        state.geoEnabled = allowed;
+        try { await api.storage.local.set({ [GEO_KEY]: allowed }); } catch (e) { /* ignore */ }
+        if (allowed) {
+          // L'utilisateur a accepté le partage de localisation : interroge ipwho.is maintenant
           await fetchPublicInfo();
         } else if (state.publicIp) {
           state.publicIp.geo = null;   // oublie la ville mémorisée

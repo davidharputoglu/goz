@@ -51,7 +51,7 @@
     "message": "Limitations: the “What the server sees” panel covers network data (public IP address, approximate city, HTTP headers really sent, third-party domains called from the page). It does not cover TLS/JA3 fingerprinting, DNS leaks or real uniqueness: these need a server. Clickable test sites are listed in the popup."
   },
   "popup_about3": {
-    "message": "No analysis data is stored on a server. The network panel contacts api.ipify.org (public IP only) and httpbin.org/header. The city lookup via ipwho.is (external service) happens only if you tick the checkbox in the network panel: your IP address is then sent to ipwho.is. The external test sites listed in the popup are contacted only when you click them."
+    "message": "No analysis data is stored on a server. The network panel contacts api.ipify.org (public IP only) and httpbin.org/header. The city lookup via ipwho.is (external service) happens only if you tick the checkbox in the network panel and accept the location data consent request: your IP address is then sent to ipwho.is. The external test sites listed in the popup are contacted only when you click them."
   },
   "popup_credits": {
     "message": "Created by David HARPUTOGLU <kasparof57@gmail.com> — with AI assistance."
@@ -105,13 +105,16 @@
     "message": "Approximate city (from IP)"
   },
   "net_cityHint": {
-    "message": "Approximate value given by ipwho.is (external service) from your IP address, only when the checkbox is checked. It is not your GPS position."
+    "message": "Approximate value given by ipwho.is (external service) from your IP address, only when the checkbox is checked and you accept the location data consent request. It is not your GPS position."
   },
   "net_cityUnknown": {
     "message": "(unavailable)"
   },
   "net_geo_toggle": {
     "message": "Look up my approximate city via ipwho.is (external service — sends my IP address to ipwho.is)"
+  },
+  "geo_consent_denied": {
+    "message": "Location data sharing was declined. GÖZ does not contact ipwho.is."
   },
   "net_cityOff": {
     "message": "(off — checkbox not checked)"

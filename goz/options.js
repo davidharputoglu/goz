@@ -7,12 +7,17 @@
 const GEO_KEY = "gozGeoEnabled";   // même clé que background.js (désactivée par défaut)
 let statusTimer = null;
 
-function showSaved() {
+function showMessage(text, ms, warn) {
   const el = document.getElementById("status");
-  el.textContent = t("options_saved");
+  el.textContent = text;
+  el.classList.toggle("warn", !!warn);
   el.classList.add("visible");
   if (statusTimer) clearTimeout(statusTimer);
-  statusTimer = setTimeout(() => el.classList.remove("visible"), 1800);
+  statusTimer = setTimeout(() => el.classList.remove("visible"), ms || 1800);
+}
+
+function showSaved() {
+  showMessage(t("options_saved"), 1800, false);
 }
 
 function applyStaticI18n() {
@@ -56,8 +61,16 @@ document.getElementById("opt-lang").addEventListener("change", async (ev) => {
   showSaved();
 });
 
-document.getElementById("geo-enabled").addEventListener("change", (ev) => {
-  saveGeoEnabled(ev.target.checked);
+document.getElementById("geo-enabled").addEventListener("change", async (ev) => {
+  const box = ev.target;
+  const enabled = box.checked;
+  if (enabled && !(await gozRequestGeoConsent())) {
+    box.checked = false;
+    showMessage(t("geo_consent_denied"), 3200, true);
+    await saveGeoEnabled(false);
+    return;
+  }
+  await saveGeoEnabled(enabled);
   showSaved();
 });
 
@@ -66,5 +79,6 @@ document.getElementById("geo-enabled").addEventListener("change", (ev) => {
   await gozSetLanguage(pref);
   document.getElementById("opt-lang").value = GOZ_I18N.pref;
   applyStaticI18n();
-  document.getElementById("geo-enabled").checked = await loadGeoEnabled();
+  const prefGeo = await loadGeoEnabled();
+  document.getElementById("geo-enabled").checked = prefGeo && (await gozHasGeoConsent());
 })();

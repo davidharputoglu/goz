@@ -51,7 +51,7 @@
     "message": "Sınırlar: “Sunucunun gördükleri” paneli ağ verilerini (genel IP adresi, yaklaşık şehir, gerçekten gönderilen HTTP başlıkları, sayfadan çağrılan üçüncü taraf alan adları) kapsar. TLS/JA3 parmak izini, DNS sızıntısını veya gerçek benzersizliği kapsamaz: bunlar bir sunucu gerektirir. Tıklanabilir test siteleri açılır pencerede listelenir."
   },
   "popup_about3": {
-    "message": "Hiçbir analiz verisi bir sunucuda saklanmaz. Ağ paneli api.ipify.org (yalnızca genel IP) ve httpbin.org/header adreslerine bağlanır. ipwho.is (harici servis) üzerinden şehir araması yalnızca ağ panelindeki kutuyu işaretlerseniz yapılır: IP adresiniz o zaman ipwho.is'e gönderilir. Açılır penceredeki test sitelerine yalnızca siz tıkladığınızda bağlanılır."
+    "message": "Hiçbir analiz verisi bir sunucuda saklanmaz. Ağ paneli api.ipify.org (yalnızca genel IP) ve httpbin.org/header adreslerine bağlanır. ipwho.is (harici servis) üzerinden şehir araması yalnızca ağ panelindeki kutuyu işaretler ve konum paylaşımı isteğini kabul ederseniz yapılır: IP adresiniz o zaman ipwho.is'e gönderilir. Açılır penceredeki test sitelerine yalnızca siz tıkladığınızda bağlanılır."
   },
   "popup_credits": {
     "message": "David HARPUTOGLU <kasparof57@gmail.com> tarafından yapay zekâ desteğiyle oluşturuldu."
@@ -105,13 +105,16 @@
     "message": "Yaklaşık şehir (IP'den)"
   },
   "net_cityHint": {
-    "message": "Harici ipwho.is servisinin IP adresinizden verdiği yaklaşık değer; yalnızca kutu işaretliyse. GPS konumunuz değildir."
+    "message": "Harici ipwho.is servisinin IP adresinizden verdiği yaklaşık değer; yalnızca kutu işaretliyse ve konum paylaşımını kabul ederseniz. GPS konumunuz değildir."
   },
   "net_cityUnknown": {
     "message": "(kullanılamıyor)"
   },
   "net_geo_toggle": {
     "message": "ipwho.is üzerinden yaklaşık şehrimi bul (harici servis — IP adresimi ipwho.is'e gönderir)"
+  },
+  "geo_consent_denied": {
+    "message": "Konum paylaşımı reddedildi. GÖZ, ipwho.is sitesine başvurmaz."
   },
   "net_cityOff": {
     "message": "(kapalı — kutu işaretli değil)"

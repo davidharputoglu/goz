@@ -81,3 +81,29 @@ async function gozSaveLanguage(pref) {
     await api.storage.local.set({ [GOZ_STORAGE_KEY]: pref });
   } catch (e) { /* ignore */ }
 }
+
+/* ---------- Consentement « locationInfo » (ville via ipwho.is) ----------
+   Firefox 140+ / Android 142+ : donnée déclarée dans le manifeste
+   (data_collection_permissions.optional = ["locationInfo"]).
+   Sans accord, ipwho.is n'est jamais contacté. Sur Chromium, il n'y a pas de
+   consentement intégré : la fonction retourne true. */
+async function gozHasGeoConsent() {
+  try {
+    if (!api.permissions || !api.permissions.getAll) return true;
+    const all = await api.permissions.getAll();
+    if (!all || !Array.isArray(all.data_collection)) return true; // Chromium : pas de consentement intégré
+    return all.data_collection.includes("locationInfo");
+  } catch (e) { return false; }
+}
+
+/* Demande l'accord à l'utilisateur (à appeler depuis un gestionnaire de clic ou
+   de changement, la case cochée). Retourne true si l'accord est donné. */
+async function gozRequestGeoConsent() {
+  if (await gozHasGeoConsent()) return true;
+  try {
+    const granted = await api.permissions.request({ data_collection: ["locationInfo"] });
+    return !!granted;
+  } catch (e) {
+    return false;
+  }
+}

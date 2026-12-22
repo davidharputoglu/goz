@@ -335,9 +335,18 @@ async function loadNetwork() {
   }
 }
 
-/* Case « Rechercher ma ville approximative » : désactivée par défaut (ipwho.is non contacté) */
+/* Case « Rechercher ma ville approximative » : désactivée par défaut.
+   L'accord « locationInfo » est demandé (permissions.request) ; sans accord,
+   ipwho.is n'est pas contacté et la case reste décochée. */
 document.getElementById("geo-enabled").addEventListener("change", async (ev) => {
-  const enabled = ev.target.checked;
+  const box = ev.target;
+  const enabled = box.checked;
+  if (enabled && !(await gozRequestGeoConsent())) {
+    box.checked = false;
+    setStatus(t("geo_consent_denied"), false);
+    await loadNetwork();
+    return;
+  }
   try {
     await api.runtime.sendMessage({ type: "setGeoEnabled", enabled });
   } catch (e) { /* loadNetwork affiche l'état réel du panneau */ }
