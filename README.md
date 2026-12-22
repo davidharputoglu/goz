@@ -4,7 +4,7 @@
 
 **🇬🇧 English** · [🇫🇷 Français](#-français) · [🇹🇷 Türkçe](#-türkçe)
 
-**Version 0.1.0** · Firefox 78+ · Chrome, Edge, Brave, Opera, Vivaldi · 100 % local · MIT License
+**Version 0.1.0** · Firefox 140+ (computer) · Firefox for Android 142+ · Chrome, Edge, Brave, Opera, Vivaldi · 100 % local · MIT License
 
 This README is available in three languages: 🇬🇧 English (first), 🇫🇷 French, and 🇹🇷 Turkish.
 
@@ -79,7 +79,7 @@ The script creates:
 
 #### Step 2 — Load GÖZ in your browser
 
-##### 🦊 Firefox (78 and later)
+##### 🦊 Firefox (140 and later, computer)
 
 GÖZ uses `goz/manifest.json` (Manifest V2). You have two methods.
 
@@ -100,6 +100,22 @@ GÖZ uses `goz/manifest.json` (Manifest V2). You have two methods.
 
 > Developers: `npx --yes web-ext run --source-dir dist/firefox` starts a test Firefox
 > with GÖZ already loaded.
+
+##### 🤖 Firefox for Android (142 and later)
+
+GÖZ works on Firefox for Android 142 and later. The manifest declares
+`browser_specific_settings.gecko_android` (minimum version `142.0`), and the popup
+fits the phone screen: on Android it opens as an overlay from the browser menu.
+
+1. Install GÖZ from addons.mozilla.org (listed or unlisted) in Firefox for Android:
+   open the add-on page on the phone and tap **Add to Firefox**. Submit
+   `dist/goz-0.1.0-firefox.xpi` to AMO.
+2. In Firefox for Android, open the menu ⋮ → **Extensions** → **GÖZ**.
+3. The popup opens over the page and runs the scan. The **⬇ Report (.txt)** button
+   saves the file in the phone's Downloads folder.
+
+> Developers: `npx --yes web-ext run --source-dir dist/firefox --target firefox-android`
+> runs GÖZ on a connected Android phone (USB debugging on).
 
 ##### 🟠 Chrome (and Chromium)
 
@@ -185,6 +201,7 @@ Safari cannot load the Firefox or Chrome packages directly. A conversion with Xc
 - **Network panel** contacts `api.ipify.org` (public IP only) and `httpbin.org/header` (the headers really sent). The city lookup via `ipwho.is` happens **only** when you tick the checkbox in the network panel or in the settings page: your IP address is then sent to `ipwho.is`. These requests reveal your IP address to those services, like any website you visit.
 - **External test sites** are contacted only when you click their link.
 - **Storage**: `storage.local` keeps your language (`gozLang`) and the city checkbox (`gozGeoEnabled`). `storage.session` keeps the network state for the session. No browsing history is stored.
+- **Firefox data collection declaration**: the manifest sets `data_collection_permissions` with `required: ["none"]`. GÖZ collects no personal data for the developer and transmits no analysis result.
 - **Uninstall**: removing the extension deletes this local data.
 
 ### Limitations (honest)
@@ -219,7 +236,7 @@ No. The hash is stable as long as your data does not change. It changes when you
 By default (“Automatic”), GÖZ follows the browser interface language: French → French, Turkish → Turkish, otherwise English. You can force English, Français or Türkçe in the popup menu or in the options page. The choice is remembered.
 
 **Does GÖZ work on all browsers?**
-It is ready for Firefox 78+ and Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi). Safari needs a conversion with Xcode on macOS (not automated here).
+It is ready for Firefox 140+ on a computer, Firefox for Android 142+, and Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi). Safari needs a conversion with Xcode on macOS (not automated here).
 
 ### About and credits
 
@@ -302,7 +319,7 @@ Le script crée :
 
 #### Étape 2 — Charger GÖZ dans votre navigateur
 
-##### 🦊 Firefox (78 et plus)
+##### 🦊 Firefox (140 et plus, ordinateur)
 
 GÖZ utilise `goz/manifest.json` (Manifest V2). Deux méthodes existent.
 
@@ -323,6 +340,24 @@ GÖZ utilise `goz/manifest.json` (Manifest V2). Deux méthodes existent.
 
 > Développeurs : `npx --yes web-ext run --source-dir dist/firefox` lance un Firefox de
 > test avec GÖZ déjà chargé.
+
+##### 🤖 Firefox pour Android (142 et plus)
+
+GÖZ fonctionne sur Firefox pour Android 142 et plus. Le manifeste déclare
+`browser_specific_settings.gecko_android` (version minimale `142.0`), et la popup
+s'adapte à l'écran du téléphone : sur Android, elle s'ouvre en plein écran depuis le
+menu du navigateur.
+
+1. Installez GÖZ depuis addons.mozilla.org (listé ou non listé) dans Firefox pour
+   Android : ouvrez la page du module sur le téléphone et touchez **« Ajouter à
+   Firefox »**. Téléversez `dist/goz-0.1.0-firefox.xpi` sur AMO.
+2. Dans Firefox pour Android, ouvrez le menu ⋮ → **Extensions** → **GÖZ**.
+3. La popup s'ouvre par-dessus la page et lance l'analyse. Le bouton
+   **⬇ Rapport (.txt)** enregistre le fichier dans le dossier Téléchargements du
+   téléphone.
+
+> Développeurs : `npx --yes web-ext run --source-dir dist/firefox --target firefox-android`
+> lance GÖZ sur un téléphone Android connecté (débogage USB activé).
 
 ##### 🟠 Chrome (et Chromium)
 
@@ -442,7 +477,7 @@ Non. Le hash est stable tant que vos données ne changent pas. Il change quand v
 Par défaut (« Automatique »), GÖZ suit la langue d'interface du navigateur : français → français, turc → turc, sinon anglais. Vous pouvez forcer English, Français ou Türkçe dans le menu de la popup ou dans la page d'options. Le choix est mémorisé.
 
 **L'extension marche-t-elle sur tous les navigateurs ?**
-Elle est prête pour Firefox 78+ et les navigateurs Chromium (Chrome, Edge, Brave, Opera, Vivaldi). Safari demande une conversion avec Xcode sur macOS (non automatisée ici).
+Elle est prête pour Firefox 140+ sur ordinateur, Firefox pour Android 142+ et les navigateurs Chromium (Chrome, Edge, Brave, Opera, Vivaldi). Safari demande une conversion avec Xcode sur macOS (non automatisée ici).
 
 ### Auteur et crédits
 
@@ -523,7 +558,7 @@ Betik şunları oluşturur:
 
 #### 2. Adım — GÖZ'ü tarayıcınıza yükleyin
 
-##### 🦊 Firefox (78 ve üzeri)
+##### 🦊 Firefox (140 ve üzeri, bilgisayar)
 
 GÖZ `goz/manifest.json` (Manifest V2) dosyasını kullanır. İki yöntem vardır.
 
@@ -544,6 +579,23 @@ GÖZ `goz/manifest.json` (Manifest V2) dosyasını kullanır. İki yöntem vard�
 
 > Geliştiriciler için: `npx --yes web-ext run --source-dir dist/firefox` komutu GÖZ
 > yüklü bir test Firefox'u başlatır.
+
+##### 🤖 Android için Firefox (142 ve üzeri)
+
+GÖZ, Firefox for Android 142 ve üzeri sürümlerde çalışır. Manifest
+`browser_specific_settings.gecko_android` anahtarını (en düşük sürüm `142.0`) bildirir
+ve açılır pencere telefon ekranına uyar: Android'de tarayıcı menüsünden tam ekran
+açılır.
+
+1. GÖZ'ü Firefox for Android'de addons.mozilla.org üzerinden (listelenmiş ya da
+   listelenmemiş) kurun: telefonunuzda eklenti sayfasını açıp **“Add to Firefox”**
+   düğmesine dokunun. AMO'ya `dist/goz-0.1.0-firefox.xpi` dosyasını yükleyin.
+2. Firefox for Android'de ⋮ menüsü → **Extensions** (Uzantılar) → **GÖZ** yolunu izleyin.
+3. Açılır pencere sayfanın üzerinde açılır ve taramayı başlatır.
+   **⬇ Rapor (.txt)** düğmesi dosyayı telefonun İndirilenler klasörüne kaydeder.
+
+> Geliştiriciler için: `npx --yes web-ext run --source-dir dist/firefox --target firefox-android`
+> komutu GÖZ'ü bağlı bir Android telefonda çalıştırır (USB hata ayıklama açık olmalı).
 
 ##### 🟠 Chrome (ve Chromium)
 
@@ -663,7 +715,7 @@ Hayır. Verileriniz değişmediği sürece özet aynı kalır. Ayarlarınızı, 
 Varsayılan olarak (“Otomatik”), GÖZ tarayıcının arayüz dilini izler: Fransızca → Fransızca, Türkçe → Türkçe, aksi halde İngilizce. Açılır penceredeki menüden veya Ayarlar sayfasından English, Français ya da Türkçe seçebilirsiniz. Seçim hatırlanır.
 
 **Uzantı tüm tarayıcılarda çalışır mı?**
-Firefox 78+ ve Chromium tarayıcıları (Chrome, Edge, Brave, Opera, Vivaldi) için hazırdır. Safari, macOS'ta Xcode ile dönüştürme ister (burada otomatik değildir).
+Firefox 140+ (bilgisayar), Firefox for Android 142+ ve Chromium tarayıcıları (Chrome, Edge, Brave, Opera, Vivaldi) için hazırdır. Safari, macOS'ta Xcode ile dönüştürme ister (burada otomatik değildir).
 
 ### Hakkında ve emeği geçenler
 

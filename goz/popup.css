@@ -16,6 +16,7 @@
 
 body {
   width: 620px;
+  max-width: 100%;
   max-height: 580px;
   overflow-y: auto;
   margin: 0;
@@ -172,3 +173,21 @@ footer .credits { margin-top: 6px; font-size: 11px; }
 .site-row a { color: var(--accent); font-weight: 600; font-size: 12px; text-decoration: none; }
 .site-row a:hover { text-decoration: underline; }
 .site-desc { color: var(--muted); font-size: 11px; }
+
+/* ---------- Petits écrans (Firefox pour Android : la popup s'ouvre en plein écran) ---------- */
+@media (max-width: 480px) {
+  body { width: auto; }
+  header { padding: 10px 12px 4px; padding-right: 122px; }
+  .status { margin: 8px 12px; }
+  .toolbar { padding: 0 12px 8px; gap: 6px; }
+  main { padding: 0 12px; }
+  footer { padding: 8px 12px 12px; }
+  td { padding: 5px 8px; }
+  td.label { width: 42%; }
+  button, .toolbar select, .lang-picker select { min-height: 34px; }
+}
+
+@media (pointer: coarse) {
+  button, select { min-height: 38px; }
+  button { padding: 8px 12px; }
+}
