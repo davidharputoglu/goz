@@ -57,6 +57,7 @@ function applyStaticI18n() {
   document.getElementById("btn-refresh").textContent = t("popup_refresh");
   document.getElementById("btn-copy").textContent = t("popup_copy");
   document.getElementById("btn-csv").textContent = t("popup_csv");
+  document.getElementById("btn-report").textContent = t("popup_report");
   document.getElementById("btn-options").textContent = t("options_heading");
   document.getElementById("network-summary").textContent = t("popup_networkTitle");
   document.getElementById("network-content").textContent = t("net_loading");
@@ -215,6 +216,40 @@ document.getElementById("btn-csv").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
+
+/* ---------- Export « Rapport .txt » : un fichier par site visité ---------- */
+async function exportSiteReports() {
+  if (!lastScan) { setStatus(t("report_noScan"), false); return; }
+  let resp;
+  try {
+    resp = await api.runtime.sendMessage({ type: "getSiteReports" });
+  } catch (e) {
+    setStatus(t("net_bgUnavailable", [e.message]), false);
+    return;
+  }
+  if (!resp || !resp.ok) { setStatus(t("net_noData"), false); return; }
+  const sites = resp.sites || [];
+  if (!sites.length) { setStatus(t("report_noSites"), false); return; }
+
+  const now = Date.now();
+  for (const site of sites) {
+    const text = gozSiteReportText(site, resp, lastScan, t, now);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "goz-" + gozSafeFileName(site.host) + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    // petit délai pour que le navigateur traite chaque téléchargement séparément
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  setStatus(t("report_exported", [String(sites.length)]), true);
+}
+
+document.getElementById("btn-report").addEventListener("click", exportSiteReports);
 
 /* ---------- Panneau réseau : ce que le serveur voit ---------- */
 async function loadNetwork() {

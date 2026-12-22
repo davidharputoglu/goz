@@ -42,7 +42,7 @@ Change your settings or extensions, and the hash changes.
 - **⚖️ Local uniqueness estimate (entropy)** — in bits, with more weight for rare values than for common ones.
 - **🛡️ Consistency, WebRTC and Client Hints** — detects simple inconsistencies (webdriver, headless, UA/platform, touch, languages, CPU/RAM), local WebRTC candidates and local IP leak, Client Hints (`userAgentData`, `Sec-CH-UA`), permission states.
 - **🔗 External test sites** — clickable links (new tab) for what GÖZ cannot see alone: BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
-- **📤 Exports** — full JSON to the clipboard, CSV file `fingerprint.csv`.
+- **📤 Exports** — full JSON to the clipboard, CSV file `fingerprint.csv`, and one `.txt` report per visited site (date, host, public IP, city if the checkbox is on, requests and cookies, headers sent, third-party domains with counts, global hash and entropy).
 - **🌍 Languages** — English (default), French, Turkish. Automatic from the browser language, or manual choice, remembered.
 - **⚙️ Options page** — language and the IP-city checkbox, saved automatically.
 - **Credits** — David HARPUTOGLU, with AI assistance; MIT license.
@@ -163,7 +163,8 @@ Safari cannot load the Firefox or Chrome packages directly. A conversion with Xc
 
 1. Click **👁 GÖZ** in the toolbar. The scan starts automatically; the status line says “Analysis complete — N very discriminating data point(s) detected.”
 2. Top blocks: the **global fingerprint hash**, the **local entropy estimate**, and the **13-question quick answers** block (❓ Do websites know it?).
-3. Toolbar buttons: **↻ Re-analyze**, **📋 Copy (JSON)**, **⬇ Export CSV**, **⚙️ Settings**.
+3. Toolbar buttons: **↻ Re-analyze**, **📋 Copy (JSON)**, **⬇ Export CSV**, **⬇ Report (.txt)**, **⚙️ Settings**.
+   The **⬇ Report (.txt)** button downloads one text file per site visited since the extension started (`goz-<host>.txt`): report date, host, first and last visit, public IP, approximate city (only if the checkbox is on), requests observed and requests with cookies, headers sent, third-party domains with their counts, global hash and entropy.
 4. **🌐 What the server sees** (network panel):
    - public IP address;
    - approximate city — shown only when the checkbox is ticked; otherwise the row says “off”;
@@ -263,7 +264,7 @@ risque et calcule votre hash. Changez vos réglages ou vos extensions, et le has
 - **⚖️ Estimation locale d'unicité (entropie)** — en bits, avec plus de poids pour les valeurs rares que pour les valeurs courantes.
 - **🛡️ Cohérence, WebRTC et Client Hints** — repère les incohérences simples (webdriver, headless, UA/plateforme, tactile, langues, CPU/RAM), les candidats WebRTC locaux et la fuite d'IP locale, les Client Hints (`userAgentData`, `Sec-CH-UA`), l'état des permissions.
 - **🔗 Sites de test externes** — liens cliquables (nouvel onglet) pour ce que GÖZ ne voit pas seul : BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
-- **📤 Exports** — JSON complet dans le presse-papiers, fichier CSV `fingerprint.csv`.
+- **📤 Exports** — JSON complet dans le presse-papiers, fichier CSV `fingerprint.csv`, et un rapport `.txt` par site visité (date, hôte, IP publique, ville si la case est cochée, requêtes et cookies, en-têtes envoyés, domaines tiers avec leurs nombres, hash global et entropie).
 - **🌍 Langues** — anglais (par défaut), français, turc. Automatique selon la langue du navigateur, ou choix manuel mémorisé.
 - **⚙️ Page d'options** — langue et case ville par IP, enregistrées automatiquement.
 - **Crédits** — David HARPUTOGLU, avec l'aide d'une IA ; licence MIT.
@@ -385,7 +386,8 @@ Safari ne peut pas charger directement les paquets Firefox ou Chrome. Une conver
 
 1. Cliquez sur **👁 GÖZ** dans la barre d'outils. L'analyse démarre seule ; la ligne d'état affiche « Analyse terminée — N donnée(s) très discriminante(s) détectée(s) ».
 2. Blocs du haut : le **hash global de l'empreinte**, l'**estimation locale d'unicité** et le bloc **13 questions** (❓ Est-ce que les sites le savent ?).
-3. Boutons : **↻ Réanalyser**, **📋 Copier (JSON)**, **⬇ Export CSV**, **⚙️ Réglages**.
+3. Boutons : **↻ Réanalyser**, **📋 Copier (JSON)**, **⬇ Export CSV**, **⬇ Rapport .txt**, **⚙️ Réglages**.
+   Le bouton **⬇ Rapport .txt** télécharge un fichier texte par site visité depuis le démarrage de l'extension (`goz-<hôte>.txt`) : date du rapport, hôte, première et dernière visite, IP publique, ville approximative (uniquement si la case est cochée), requêtes observées et requêtes avec cookies, en-têtes envoyés, domaines tiers avec leurs nombres, hash global et entropie.
 4. **🌐 Ce que le serveur voit** (panneau réseau) :
    - adresse IP publique ;
    - ville approximative — affichée seulement si la case est cochée ; sinon la ligne indique « désactivé » ;
@@ -484,7 +486,7 @@ tanıyabilir. GÖZ bu okumaları yerel olarak tekrarlar, risk düzeyine göre s�
 - **⚖️ Yerel benzersizlik tahmini (entropi)** — bit cinsinden; nadir değerler yaygın değerlerden daha fazla ağırlık taşır.
 - **🛡️ Tutarlılık, WebRTC ve Client Hints** — basit tutarsızlıkları bulur (webdriver, headless, UA/platform, dokunma, diller, CPU/RAM); yerel WebRTC adayları ve yerel IP sızıntısı; Client Hints (`userAgentData`, `Sec-CH-UA`); izin durumları.
 - **🔗 Harici test siteleri** — GÖZ'ün tek başına göremedikleri için tıklanabilir bağlantılar (yeni sekme): BrowserLeaks, BrowserLeaks TLS/JA3, Cover Your Tracks (EFF), AmIUnique, CreepJS, DNS Leak Test, Wireshark.
-- **📤 Dışa aktarma** — panoya tam JSON, `fingerprint.csv` CSV dosyası.
+- **📤 Dışa aktarma** — panoya tam JSON, `fingerprint.csv` CSV dosyası ve ziyaret edilen her site için bir `.txt` raporu (tarih, ana makine, genel IP, kutu işaretliyse şehir, istekler ve çerezler, gönderilen başlıklar, üçüncü taraf alan adları ve sayıları, genel özet ve entropi).
 - **🌍 Diller** — İngilizce (varsayılan), Fransızca, Türkçe. Tarayıcı diline göre otomatik ya da hatırlanan elle seçim.
 - **⚙️ Ayarlar sayfası** — dil ve IP-şehir onay kutusu, otomatik kaydedilir.
 - **Emeği geçenler** — David HARPUTOGLU, yapay zekâ desteğiyle; MIT lisansı.
@@ -605,7 +607,8 @@ Safari, Firefox veya Chrome paketlerini doğrudan yükleyemez. Mac'te Xcode ile 
 
 1. Araç çubuğunda **👁 GÖZ**'e tıklayın. Tarama kendiliğinden başlar; durum satırı “Analiz tamamlandı — N çok ayırt edici veri noktası bulundu.” yazar.
 2. Üst bloklar: **genel parmak izi özeti**, **yerel entropi tahmini** ve **13 soruluk hızlı yanıtlar** bloğu (❓ Siteler bunları biliyor mu?).
-3. Araç çubuğu düğmeleri: **↻ Yeniden analiz et**, **📋 Kopyala (JSON)**, **⬇ CSV indir**, **⚙️ Ayarlar**.
+3. Araç çubuğu düğmeleri: **↻ Yeniden analiz et**, **📋 Kopyala (JSON)**, **⬇ CSV indir**, **⬇ Rapor (.txt)**, **⚙️ Ayarlar**.
+   **⬇ Rapor (.txt)** düğmesi, eklenti başladığından beri ziyaret edilen her site için bir metin dosyası indirir (`goz-<ana makine>.txt`): rapor tarihi, ana makine, ilk ve son ziyaret, genel IP, yaklaşık şehir (yalnızca kutu işaretliyse), gözlenen istekler ve çerezli istekler, gönderilen başlıklar, üçüncü taraf alan adları ve sayıları, genel özet ve entropi.
 4. **🌐 Sunucunun gördükleri** (ağ paneli):
    - genel IP adresi;
    - yaklaşık şehir — yalnızca kutu işaretliyse gösterilir; değilse satır “kapalı” yazar;
@@ -675,6 +678,7 @@ Firefox 78+ ve Chromium tarayıcıları (Chrome, Edge, Brave, Opera, Vivaldi) i�
 ## 📝 Changelog (français)
 
 ### Non publié (après v0.1) — analyse locale avancée, icône et multi-navigateurs
+- Export « Rapport .txt » : bouton « ⬇ Rapport .txt » dans la popup ; un fichier texte par site visité (`goz-<hôte>.txt`) avec la date du rapport, la première et la dernière visite, l'hôte, l'IP publique, la ville approximative (uniquement si la case est cochée), les requêtes observées et les requêtes avec cookies, les en-têtes envoyés, les domaines tiers avec leurs nombres, le hash global et l'entropie. Nouvelle collecte `sites` dans le background (message `getSiteReports`) et fichier `goz/report.js`.
 - Correction du hash global : il reste identique entre deux scans et quand on change la langue de GÖZ (clés stables, valeurs traduites canoniques via `tv()`, exclusion des valeurs volatiles : temps de mesure et noms mDNS WebRTC).
 - WebRTC : les noms mDNS `.local` sont reconnus comme adresses masquées (plus de fausse alerte de fuite d'IP locale).
 - README trilingue (🇬🇧 anglais, 🇫🇷 français, 🇹🇷 turc) : présentation, fonctionnalités, installation détaillée pour Firefox, Chrome, Edge, Brave, Opera, Vivaldi et Safari, utilisation, vie privée, limites, FAQ et « À propos / About / Hakkında » dans les trois langues.

@@ -23,6 +23,7 @@ function defaultState() {
     geoEnabled: false,       // ville par IP via ipwho.is : seulement si l'utilisateur coche la case
     requests: [],            // dernières requêtes réseau observées
     byDomain: {},            // agrégation par domaine visité
+    sites: {},               // stats par site visité : { host, firstSeen, lastSeen, requests, cookies, thirdParty }
     trackersSeen: {},        // domaines tiers appelés depuis une page
     monitoring: true
   };
@@ -160,8 +161,17 @@ function handleRequest(details) {
     try { pageHost = new URL(pageUrl).hostname; } catch (e) { return; }
     let reqHost;
     try { reqHost = new URL(details.url).hostname; } catch (e) { return; }
-    if (reqHost === pageHost) return;
+    // Statistiques par site visité (servent à l'export « Rapport .txt »)
+    const site = state.sites[pageHost] || (state.sites[pageHost] = {
+      host: pageHost, firstSeen: entry.time, lastSeen: entry.time,
+      requests: 0, cookies: 0, thirdParty: {}
+    });
+    site.lastSeen = entry.time;
+    site.requests += 1;
+    if (entry.cookie) site.cookies += 1;
+    if (reqHost === pageHost) { saveState(); return; }
 
+    site.thirdParty[reqHost] = (site.thirdParty[reqHost] || 0) + 1;
     const agg = state.byDomain[pageHost] || (state.byDomain[pageHost] = {});
     agg[reqHost] = (agg[reqHost] || 0) + 1;
     state.trackersSeen[reqHost] = (state.trackersSeen[reqHost] || 0) + 1;
@@ -221,6 +231,28 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({ ok: true, trackers: list, publicIp: state.publicIp });
         break;
       }
+      case "getSiteReports": {
+        // Rapport .txt par site visité : infos réseau communes + stats de chaque site
+        const sent = await fetchSentHeaders();
+        const sites = Object.values(state.sites || {})
+          .sort((a, b) => b.lastSeen - a.lastSeen)
+          .map(s => ({
+            host: s.host,
+            firstSeen: s.firstSeen,
+            lastSeen: s.lastSeen,
+            requests: s.requests,
+            cookies: s.cookies,
+            thirdParty: Object.entries(s.thirdParty || {}).sort((a, b) => b[1] - a[1])
+          }));
+        sendResponse({
+          ok: true,
+          publicIp: state.publicIp,
+          geoEnabled: state.geoEnabled,
+          sentHeaders: sent ? sent.headers : null,
+          sites
+        });
+        break;
+      }
       case "setGeoEnabled": {
         state.geoEnabled = !!msg.enabled;
         try { await api.storage.local.set({ [GEO_KEY]: state.geoEnabled }); } catch (e) { /* ignore */ }
@@ -243,6 +275,7 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "resetNetwork": {
         state.requests = [];
         state.byDomain = {};
+        state.sites = {};
         state.trackersSeen = {};
         saveState(true);
         sendResponse({ ok: true });

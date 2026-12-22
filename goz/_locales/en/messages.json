@@ -682,5 +682,44 @@
   },
   "options_saved": {
     "message": "Saved ✔"
+  },
+  "popup_report": {
+    "message": "⬇ Report (.txt)"
+  },
+  "report_noScan": {
+    "message": "Fingerprint not available yet — run the analysis first."
+  },
+  "report_noSites": {
+    "message": "No site visited yet. Open a web page, then try again."
+  },
+  "report_exported": {
+    "message": "$1 site report(s) downloaded (.txt)."
+  },
+  "report_title": {
+    "message": "GÖZ — Site report"
+  },
+  "report_date": {
+    "message": "Report date"
+  },
+  "report_host": {
+    "message": "Host"
+  },
+  "report_firstVisit": {
+    "message": "First visit"
+  },
+  "report_lastVisit": {
+    "message": "Last visit"
+  },
+  "report_sectionNetwork": {
+    "message": "NETWORK"
+  },
+  "report_requests": {
+    "message": "Requests observed for this site"
+  },
+  "report_headers": {
+    "message": "Headers sent (seen by a test server)"
+  },
+  "report_sectionFingerprint": {
+    "message": "BROWSER FINGERPRINT"
   }
 }

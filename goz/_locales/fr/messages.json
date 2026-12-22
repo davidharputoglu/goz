@@ -682,5 +682,44 @@
   },
   "options_saved": {
     "message": "Enregistré ✔"
+  },
+  "popup_report": {
+    "message": "⬇ Rapport .txt"
+  },
+  "report_noScan": {
+    "message": "Empreinte pas encore disponible — lancez d'abord l'analyse."
+  },
+  "report_noSites": {
+    "message": "Aucun site visité pour l'instant. Ouvrez une page web, puis réessayez."
+  },
+  "report_exported": {
+    "message": "$1 rapport(s) de site téléchargé(s) (.txt)."
+  },
+  "report_title": {
+    "message": "GÖZ — Rapport de site"
+  },
+  "report_date": {
+    "message": "Date du rapport"
+  },
+  "report_host": {
+    "message": "Hôte"
+  },
+  "report_firstVisit": {
+    "message": "Première visite"
+  },
+  "report_lastVisit": {
+    "message": "Dernière visite"
+  },
+  "report_sectionNetwork": {
+    "message": "RÉSEAU"
+  },
+  "report_requests": {
+    "message": "Requêtes observées pour ce site"
+  },
+  "report_headers": {
+    "message": "En-têtes envoyés (vus par un serveur test)"
+  },
+  "report_sectionFingerprint": {
+    "message": "EMPREINTE DU NAVIGATEUR"
   }
 }

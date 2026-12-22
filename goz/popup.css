@@ -53,6 +53,7 @@ h1 .ver { font-size: 11px; font-weight: normal; color: #8a8f98; vertical-align: 
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   padding: 0 16px 10px;

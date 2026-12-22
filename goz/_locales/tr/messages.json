@@ -682,5 +682,44 @@
   },
   "options_saved": {
     "message": "Kaydedildi ✔"
+  },
+  "popup_report": {
+    "message": "⬇ Rapor (.txt)"
+  },
+  "report_noScan": {
+    "message": "Parmi izi henüz yok — önce analizi çalıştırın."
+  },
+  "report_noSites": {
+    "message": "Henüz ziyaret edilen site yok. Bir web sayfası açıp yeniden deneyin."
+  },
+  "report_exported": {
+    "message": "$1 site raporu (.txt) indirildi."
+  },
+  "report_title": {
+    "message": "GÖZ — Site raporu"
+  },
+  "report_date": {
+    "message": "Rapor tarihi"
+  },
+  "report_host": {
+    "message": "Ana makine"
+  },
+  "report_firstVisit": {
+    "message": "İlk ziyaret"
+  },
+  "report_lastVisit": {
+    "message": "Son ziyaret"
+  },
+  "report_sectionNetwork": {
+    "message": "AĞ"
+  },
+  "report_requests": {
+    "message": "Bu site için gözlenen istekler"
+  },
+  "report_headers": {
+    "message": "Gönderilen başlıklar (bir test sunucusunun gördüğü)"
+  },
+  "report_sectionFingerprint": {
+    "message": "TARAYICI PARMAK İZİ"
   }
 }
